@@ -1,0 +1,85 @@
+﻿
+@{
+    ViewData["Title"] = "CancellationPolicyList";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item">
+            <a href="javascript:" onclick="clearPropertyCookie()">Properties</a>
+        </li>
+        <li class="breadcrumb-item">
+            <a class="cursor-pointer" onclick="SWitchDashbord()">Switchboard</a>
+        </li>
+        <li class="breadcrumb-item">Cancellation Policy</li>
+    </ol>
+</nav>
+
+<div class="content d-flex flex-column flex-column-fluid"
+     id="kt_content">
+    <div class="container-fluid">
+        <div class="caption font-dark pull-left d-flex">
+            <h1 class="main-header-name">Cancellation Policy List</h1>
+            <a class="btn btn-circle btn-icon-only btn-default" onclick="openModal('', true)"><i class="fas fa-plus-circle"></i></a>
+        </div>
+        <div class="table-responsive">
+            <table id="CancellationPolicyDatatable" class="table table-dashboard dt-responsive nowrap" width="100%" cellspacing="0">
+                <thead>
+                    <tr>
+                        @*<th>#</th>*@
+                        <th class="type-width">Min Days</th>
+                        <th>Max Days</th>
+                        <th>Deposit Cancellation Charges</th>
+                        <th>Rent Cancellation Charges</th>
+                        <th class="action-width">Action</th>
+                    </tr>
+                </thead>
+            </table>
+        </div>
+        <div class="no-reocrd-img hide" id="norecoadpage">
+            <img src="~/media/Error-images/no-record-found.svg" />
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="myModal" role="dialog" data-backdrop="false"></div>
+
+@section scripts
+    {
+
+    <script src="~/view_Js/CancellationPolicy.js"></script>
+    @*<script type="text/Javascript">
+
+            //$(document).ready(function () {
+            //    getCancellationPolicy();
+            //});
+
+
+
+            //function DeletecancellationPolicy(cancellationPolicyID, updatelog) {
+            //    $.ajax({
+            //        type: "GET",
+            //        url: `${baseURL}/CancellationPolicy/DeleteCancellationPolicy?${$.param({ "CancellationPolicyID": cancellationPolicyID, "updateLog": updatelog })}`,
+            //        contentType: "application/json;charset=utf-8",
+            //        dataType: "json",
+            //        headers: {
+            //            'Authorization': 'Bearer ' + tokenvalue
+            //        },
+            //        success: function (data) {
+            //            notify("success", "Success", data.message);
+            //            window.location.reload();
+            //        },
+            //        error: function (response) {
+            //            //toastr.error('Error', response);
+            //            notify("error", "Error", response.message);
+            //        }
+            //    });
+            //}
+
+
+        </script>*@
+}
+
+

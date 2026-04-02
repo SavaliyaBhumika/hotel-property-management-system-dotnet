@@ -1,0 +1,151 @@
+﻿@model DBconnection.Model.DayEndListModal
+@{
+    ViewData["Title"] = "DayEnd";
+    Layout = "~/Views/Shared/_ReservationHeaderMenu.cshtml";
+}
+<style>
+    .house-keeping-areas.history-area {
+        height: calc(100vh - 399px) !important;
+        border: none;
+    }
+</style>
+<div class="content content-less-height d-flex flex-column flex-column-fluid">
+    <div class="container-fluid">
+        <div class="caption font-dark pull-left d-flex">
+        </div>
+        <div class="row m-0">
+            <div class="col-1"></div>
+            <div class="col-11">
+                <h1 class="main-header-name">Day End</h1>
+            </div>
+            <div class="col-1"></div>
+            <div class="col-3">
+                <div class="house-keeping-areas history-area">
+                    <div class="history-body-main house-keeping-areas-main-body">
+                        @*<div class="house-keeping-areas-body">*@
+                        <div id="checkOut" class="mt-2 pl-2 cursor-pointer" onclick="checkOutDayEnd('Check Out')">
+                            @if (Model.isCheckOut)
+                            {
+                                <img id="checkOutimg" data-valid="true" src="../../media/local-images/icons/status-confirm.svg">
+                            }
+                            else
+                            {
+                                <img id="checkOutimg" data-valid="false" src="../../media/local-images/icons/status-unConfirm.svg">
+                            }
+                            <b class="ml-2">CHECK-OUT</b>
+                        </div>
+                        <div id="checkIn" class="mt-2 pl-2 cursor-pointer" onclick="checkinList('Check In')">
+                            @if (Model.isCheckIn)
+                            {
+                                <img id="checkInimg" data-valid="true" src="../../media/local-images/icons/status-confirm.svg">
+                            }
+                            else
+                            {
+                                <img id="checkInimg" data-valid="false" src="../../media/local-images/icons/status-unConfirm.svg">
+                            }
+                            @*<img id="checkInimg" data-valid="false" src="../../media/local-images/icons/status-unConfirm.svg">*@
+                            <b class="ml-2">CHECK-IN</b>
+                        </div>
+                        <div id="postcharges" class="mt-2 pl-2 cursor-pointer" onclick="accomodationcharges('Post Accomodation Charges')">
+                            @if (Model.isAccomodation)
+                            {
+                                <img id="accomodationimg" data-valid="true" src="../../media/local-images/icons/status-confirm.svg">
+                            }
+                            else
+                            {
+                                <img id="accomodationimg" data-valid="false" src="../../media/local-images/icons/status-unConfirm.svg">
+                            }
+                            @*<img id="accomodationimg" data-valid="true" src="../../media/local-images/icons/status-confirm.svg">*@
+                            <b class="ml-2">Post Accomodation Charges</b>
+                        </div>
+                        <div id="serviceCharge" class="mt-2 pl-2 cursor-pointer" onclick="servicecharges('Post Service Charges')">
+                            @if (Model.isService)
+                            {
+                                <img id="serviceimg" data-valid="true" src="../../media/local-images/icons/status-confirm.svg">
+                            }
+                            else
+                            {
+                                <img id="serviceimg" data-valid="false" src="../../media/local-images/icons/status-unConfirm.svg">
+                            }
+                            @*<img id="serviceimg" data-valid="false" src="../../media/local-images/icons/status-unConfirm.svg">*@
+                            <b class="ml-2">Post Service Charges</b>
+                        </div>
+                        <div id="acBalance" class="mt-2 pl-2 cursor-pointer">
+                            @if (Model.isBalance)
+                            {
+                                <img id="balanceimg" data-valid="true" src="../../media/local-images/icons/status-confirm.svg">
+                            }
+                            else
+                            {
+                                <img id="balanceimg" data-valid="false" src="../../media/local-images/icons/status-unConfirm.svg">
+                            }
+                            @*<img id="balanceimg" data-valid="true" src="../../media/local-images/icons/status-confirm.svg">*@
+                            <b class="ml-2">A/C Balance Sheet</b>
+                        </div>
+                        <div class="mt-2 pl-2 cursor-pointer" onclick="GetAllOpenCounter('Close Counter')">
+                            @if (Model.isOpenCounter)
+                            {
+                                <img id="counterimg" data-valid="true" src="../../media/local-images/icons/status-confirm.svg">
+                            }
+                            else
+                            {
+                                <img id="counterimg" data-valid="false" src="../../media/local-images/icons/status-unConfirm.svg">
+                            }
+                            @*<img id="counterimg" data-valid="false" src="../../media/local-images/icons/status-unConfirm.svg">*@
+                            <b class="ml-2">Close Counter</b>
+                        </div>
+                        @*</div>*@
+                    </div>
+                </div>
+            </div>
+            <div class="col-7">
+                <button type="button" class="btn btn-secondary float-end mb-2 div-hide hideshow-post" onclick="postDayEndBulkService()">Post All</button>
+                <h4 id="selectItemName" class="mb-2"></h4>
+                <div class="table-responsive">
+                    <table id="dayEndDatatable" class="table table-dashboard dt-responsive nowrap" width="100%" cellspacing="0">
+                        <thead>
+                            <tr>
+                                <td>Item</td>
+                                <td>Action</td>
+                            </tr>
+                        </thead>
+                    </table>
+                </div>
+            </div>
+            <div class="col-1"></div>
+            <div class="col-1"></div>
+            <div class="col-1 mt-2">
+                <label class="mt-1" for="">Note :</label>
+            </div>
+            <div class="col-9 mt-2">
+                <textarea type="text" class="input-field-custom-textarea" id="closecounterRemark" rows="3" cols="150"></textarea>
+            </div>
+            <div class="col-1"></div>
+            <div class="col-11">
+                <div class="d-flex align-items-center justify-content-end p-4">
+                    <button id="btn_pre_check" type="button" class="btn btn-secondary" onclick="dayEndPrecheck()">Pre Check
+                    </button>
+                    <button id="saveDayEnd" type="button" class="btn btn-primary" onclick="saveDayEnd()" disabled accesskey="">Day End</button>
+                    <button type="button" class="btn btn-primary" onclick="dayEndHistory()">History</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal" id="modalCheckInReservation" role="dialog" data-backdrop="false">
+
+</div>
+<div class="modal" id="modalRoomAvailabilityExtendReservation" role="dialog" data-backdrop="false">
+
+</div>
+<div class="modal" id="modalDayEndHistory" role="dialog" data-backdrop="false">
+
+</div>
+<div class="modal" id="modalDayEndExtendReservation" role="dialog" data-backdrop="false" data-keyboard="false">
+
+</div>
+<div class="modal" id="modalDayEndCancelReservation" role="dialog" data-backdrop="false">
+
+</div>
+
+<script src="~/view_Js/DayEnd.js"></script>

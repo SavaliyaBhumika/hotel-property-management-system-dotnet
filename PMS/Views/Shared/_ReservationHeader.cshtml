@@ -1,0 +1,233 @@
+﻿@{
+    var controllerName = ViewContext.RouteData.Values["Controller"].ToString().ToLower();
+}
+
+<div class="sub-menu">
+    <ul>
+        <li>
+            <a class="@(controllerName == "dashboard" ? "menu-link active" : "menu-link")" href="~/frontdesk/dashboard/index">
+                <span class="menu-bullet">
+                    <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <g clip-path="url(#clip0)">
+                            <path d="M14.6481 6.55435L9.33688 0.812478C9.1028 0.559217 8.81886 0.357124 8.5029 0.218907C8.18694 0.0806901 7.8458 0.00933838 7.50094 0.00933838C7.15607 0.00933838 6.81493 0.0806901 6.49898 0.218907C6.18302 0.357124 5.89908 0.559217 5.665 0.812478L0.363125 6.55248C0.130445 6.78674 -9.71908e-05 7.10355 5.42916e-08 7.43373V13.125C5.42916e-08 13.6223 0.197544 14.0992 0.549175 14.4508C0.900806 14.8024 1.37772 15 1.875 15H4.375V11.25C4.37709 10.6886 4.53083 10.1382 4.81995 9.65701C5.10907 9.17581 5.52283 8.78166 6.0175 8.51623C6.04875 8.49873 6.08 8.48123 6.1125 8.46435C6.22919 8.40622 6.34943 8.3555 6.4725 8.31248C6.55687 8.28185 6.6425 8.2556 6.73063 8.23248C6.81875 8.20935 6.925 8.18873 7.025 8.16998C7.08 8.16123 7.13125 8.14248 7.1875 8.13685C7.28375 8.12748 7.375 8.1256 7.47187 8.12498C7.48187 8.12498 7.49063 8.12185 7.5 8.12185H7.51125C7.70472 8.12335 7.89763 8.14281 8.0875 8.17998C8.10875 8.18435 8.13 8.18623 8.15 8.1906C8.32815 8.2295 8.50256 8.28388 8.67125 8.3531C8.695 8.36248 8.71875 8.37123 8.7425 8.38185C8.90389 8.45189 9.05903 8.53552 9.20625 8.63185L9.27562 8.6781C9.41852 8.77743 9.55294 8.88844 9.6775 9.00998C9.6975 9.02935 9.71625 9.04873 9.73562 9.06873C9.85764 9.19404 9.96926 9.32907 10.0694 9.47248L10.1119 9.53498C10.2102 9.68435 10.2957 9.84179 10.3675 10.0056C10.3756 10.0256 10.3825 10.0456 10.3906 10.0681C10.462 10.2409 10.5177 10.4197 10.5569 10.6025C10.5569 10.6162 10.5613 10.6306 10.5638 10.6444C10.6039 10.8437 10.6244 11.0466 10.625 11.25V15H13.125C13.6223 15 14.0992 14.8024 14.4508 14.4508C14.8025 14.0992 15 13.6223 15 13.125V7.42435C15.0002 7.09966 14.874 6.78765 14.6481 6.55435Z" fill="black" fill-opacity="0.4" />
+                            <path d="M7.5 9.375C7.00272 9.375 6.52581 9.57254 6.17417 9.92417C5.82254 10.2758 5.625 10.7527 5.625 11.25V15H9.375V11.25C9.375 10.7527 9.17746 10.2758 8.82583 9.92417C8.47419 9.57254 7.99728 9.375 7.5 9.375Z" fill="black" fill-opacity="0.4" />
+                        </g>
+                        <defs>
+                            <clipPath id="clip0">
+                                <rect width="15" height="15" fill="white" />
+                            </clipPath>
+                        </defs>
+                    </svg>
+                </span>
+                Dashboard
+            </a>
+        </li>
+        <span>|</span>
+        <li>
+            <div class="dropdown show">
+                <a class="@(controllerName == "reservation" ? "btn dropdown-toggle menu-link active" : "btn dropdown-toggle menu-link")" href="#" role="button" id="dropdownMenuLink" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                    <span class="menu-bullet">
+                        <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M0 5.625V11.25C0.000992411 12.0785 0.330551 12.8728 0.916387 13.4586C1.50222 14.0444 2.2965 14.374 3.125 14.375H11.875C12.7035 14.374 13.4978 14.0444 14.0836 13.4586C14.6694 12.8728 14.999 12.0785 15 11.25V5.625H0ZM8.75 11.875H3.75C3.58424 11.875 3.42527 11.8092 3.30806 11.6919C3.19085 11.5747 3.125 11.4158 3.125 11.25C3.125 11.0842 3.19085 10.9253 3.30806 10.8081C3.42527 10.6908 3.58424 10.625 3.75 10.625H8.75C8.91576 10.625 9.07473 10.6908 9.19194 10.8081C9.30915 10.9253 9.375 11.0842 9.375 11.25C9.375 11.4158 9.30915 11.5747 9.19194 11.6919C9.07473 11.8092 8.91576 11.875 8.75 11.875ZM11.25 9.375H3.75C3.58424 9.375 3.42527 9.30915 3.30806 9.19194C3.19085 9.07473 3.125 8.91576 3.125 8.75C3.125 8.58424 3.19085 8.42527 3.30806 8.30806C3.42527 8.19085 3.58424 8.125 3.75 8.125H11.25C11.4158 8.125 11.5747 8.19085 11.6919 8.30806C11.8092 8.42527 11.875 8.58424 11.875 8.75C11.875 8.91576 11.8092 9.07473 11.6919 9.19194C11.5747 9.30915 11.4158 9.375 11.25 9.375ZM15 4.375V3.75C14.999 2.9215 14.6694 2.12722 14.0836 1.54139C13.4978 0.955551 12.7035 0.625992 11.875 0.625H3.125C2.2965 0.625992 1.50222 0.955551 0.916387 1.54139C0.330551 2.12722 0.000992411 2.9215 0 3.75L0 4.375H15ZM6.25 1.875C6.37361 1.875 6.49445 1.91166 6.59723 1.98033C6.70001 2.04901 6.78012 2.14662 6.82742 2.26082C6.87473 2.37503 6.88711 2.50069 6.86299 2.62193C6.83888 2.74317 6.77935 2.85453 6.69194 2.94194C6.60453 3.02935 6.49317 3.08887 6.37193 3.11299C6.25069 3.13711 6.12503 3.12473 6.01082 3.07742C5.89662 3.03012 5.79901 2.95001 5.73033 2.84723C5.66166 2.74445 5.625 2.62361 5.625 2.5C5.625 2.33424 5.69085 2.17527 5.80806 2.05806C5.92527 1.94085 6.08424 1.875 6.25 1.875V1.875ZM4.375 1.875C4.49861 1.875 4.61945 1.91166 4.72223 1.98033C4.82501 2.04901 4.90512 2.14662 4.95242 2.26082C4.99973 2.37503 5.01211 2.50069 4.98799 2.62193C4.96388 2.74317 4.90435 2.85453 4.81694 2.94194C4.72953 3.02935 4.61817 3.08887 4.49693 3.11299C4.37569 3.13711 4.25003 3.12473 4.13582 3.07742C4.02162 3.03012 3.92401 2.95001 3.85533 2.84723C3.78666 2.74445 3.75 2.62361 3.75 2.5C3.75 2.33424 3.81585 2.17527 3.93306 2.05806C4.05027 1.94085 4.20924 1.875 4.375 1.875ZM2.5 1.875C2.62361 1.875 2.74445 1.91166 2.84723 1.98033C2.95001 2.04901 3.03012 2.14662 3.07742 2.26082C3.12473 2.37503 3.13711 2.50069 3.11299 2.62193C3.08888 2.74317 3.02935 2.85453 2.94194 2.94194C2.85453 3.02935 2.74317 3.08887 2.62193 3.11299C2.50069 3.13711 2.37503 3.12473 2.26082 3.07742C2.14662 3.03012 2.04901 2.95001 1.98033 2.84723C1.91166 2.74445 1.875 2.62361 1.875 2.5C1.875 2.33424 1.94085 2.17527 2.05806 2.05806C2.17527 1.94085 2.33424 1.875 2.5 1.875V1.875Z" fill="black" fill-opacity="0.4" />
+                        </svg>
+                    </span>
+                    Reservation
+                </a>
+                <div class="dropdown-menu margin-neg2 p-0" aria-labelledby="dropdownMenuLink">
+                    <a class="dropdown-item p-2" href="~/frontdesk/reservation/list">
+                        Reservation List
+                    </a>
+                    <a class="dropdown-item p-2" href="~/frontdesk/Reservation/Details">
+                        New Reservation
+                    </a>
+                    <a class="dropdown-item p-2" href="~/frontdesk/Reservation/Enquiry">
+                        Enquiry
+                    </a>
+
+                    @*<a class="dropdown-item p-2" href="#">
+                        Amend Reservation
+                    </a>
+                    <a class="dropdown-item p-2" href="#">
+                        Assign Room
+                    </a>*@
+                    <a class="dropdown-item p-2" href="javascript:;" onclick="fnOpenSearchReservationModalPopup('Cancel Reservation','CANCELRESERVATION');">
+                        Cancel Reservation
+                    </a>
+                    <a class="dropdown-item p-2" href="~/frontdesk/Reservation/RoomAvailability">
+                        Room Availability
+                    </a>
+                </div>
+            </div>
+        </li>
+        <span>|</span>
+        <li>
+            <div class="dropdown show">
+                <a class="@(controllerName == "checkin" ? "btn dropdown-toggle menu-link active" : "btn dropdown-toggle menu-link")" href="#" role="button" id="dropdownMenuLink" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                    <span class="menu-bullet">
+                        <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <g clip-path="url(#clip0)">
+                                <path d="M1.25 4.48565V11.875C1.25099 12.7035 1.58055 13.4978 2.16639 14.0836C2.75222 14.6695 3.5465 14.999 4.375 15H10.625C11.4535 14.999 12.2478 14.6695 12.8336 14.0836C13.4195 13.4978 13.749 12.7035 13.75 11.875V4.48565C13.75 4.15133 13.6605 3.8231 13.491 3.53496C13.3214 3.24683 13.0779 3.00927 12.7856 2.8469L7.80375 0.0787757C7.71085 0.0271131 7.6063 0 7.5 0C7.3937 0 7.28915 0.0271131 7.19625 0.0787757L2.21438 2.8469C1.92213 3.00927 1.67861 3.24683 1.50905 3.53496C1.33949 3.8231 1.25005 4.15133 1.25 4.48565V4.48565ZM7.5 3.43753C7.68542 3.43753 7.86668 3.49251 8.02085 3.59552C8.17502 3.69854 8.29518 3.84495 8.36614 4.01626C8.43709 4.18757 8.45566 4.37607 8.41949 4.55792C8.38331 4.73978 8.29403 4.90683 8.16291 5.03794C8.0318 5.16905 7.86476 5.25834 7.6829 5.29451C7.50104 5.33069 7.31254 5.31212 7.14123 5.24116C6.96993 5.17021 6.82351 5.05004 6.7205 4.89587C6.61748 4.7417 6.5625 4.56045 6.5625 4.37503C6.5625 4.12639 6.66127 3.88793 6.83709 3.71211C7.0129 3.5363 7.25136 3.43753 7.5 3.43753V3.43753Z" fill="#8A8B91" />
+                            </g>
+                            <defs>
+                                <clipPath id="clip0">
+                                    <rect width="15" height="15" fill="white" />
+                                </clipPath>
+                            </defs>
+                        </svg>
+
+                    </span>
+                    Check-In
+                </a>
+                <div class="dropdown-menu margin-neg2 p-0" aria-labelledby="dropdownMenuLink">
+                    <a class="dropdown-item p-2" href="~/frontdesk/CheckIn/List">
+                        Arrival List
+                    </a>
+                    <a class="dropdown-item p-2" href="javascript:" onclick="openOtherReportModel('Deposit')">
+                        Deposit
+                    </a>
+                    <a class="dropdown-item p-2" href="~/frontdesk/CheckIn/GRCForm">
+                        GRC Form
+                    </a>
+                </div>
+            </div>
+        </li>
+        <span>|</span>
+        <li>
+            <div class="dropdown show">
+                <a class="@(controllerName == "folio" ||controllerName == "member"? "btn dropdown-toggle menu-link active" : "btn dropdown-toggle menu-link")" href="#" role="button" id="dropdownMenuLink" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                    <span class="menu-bullet">
+                        <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M14.9144 4.3L0 4.36938V3.75C0.000992411 2.9215 0.330551 2.12722 0.916387 1.54139C1.50222 0.955551 2.2965 0.625992 3.125 0.625H4.705C4.99588 0.625241 5.28275 0.692841 5.54313 0.8225L7.51562 1.8125C7.6028 1.85426 7.69834 1.87564 7.795 1.875H11.875C12.5811 1.8764 13.2658 2.11688 13.8178 2.55723C14.3697 2.99759 14.7562 3.61187 14.9144 4.3V4.3ZM15 5.55V11.25C14.999 12.0785 14.6694 12.8728 14.0836 13.4586C13.4978 14.0444 12.7035 14.374 11.875 14.375H3.125C2.2965 14.374 1.50222 14.0444 0.916387 13.4586C0.330551 12.8728 0.000992411 12.0785 0 11.25L0 5.61938L15 5.55ZM10 10C10 9.83424 9.93415 9.67527 9.81694 9.55806C9.69973 9.44085 9.54076 9.375 9.375 9.375H8.125V8.125C8.125 7.95924 8.05915 7.80027 7.94194 7.68306C7.82473 7.56585 7.66576 7.5 7.5 7.5C7.33424 7.5 7.17527 7.56585 7.05806 7.68306C6.94085 7.80027 6.875 7.95924 6.875 8.125V9.375H5.625C5.45924 9.375 5.30027 9.44085 5.18306 9.55806C5.06585 9.67527 5 9.83424 5 10C5 10.1658 5.06585 10.3247 5.18306 10.4419C5.30027 10.5592 5.45924 10.625 5.625 10.625H6.875V11.875C6.875 12.0408 6.94085 12.1997 7.05806 12.3169C7.17527 12.4342 7.33424 12.5 7.5 12.5C7.66576 12.5 7.82473 12.4342 7.94194 12.3169C8.05915 12.1997 8.125 12.0408 8.125 11.875V10.625H9.375C9.54076 10.625 9.69973 10.5592 9.81694 10.4419C9.93415 10.3247 10 10.1658 10 10Z" fill="black" fill-opacity="0.4" />
+                        </svg>
+                    </span>
+                    Member Management
+                </a>
+                <div class="dropdown-menu margin-neg2 p-0" aria-labelledby="dropdownMenuLink">
+                    <a class="dropdown-item p-2" href="~/frontdesk/member/list">
+                        Member List
+                    </a>
+                    <a class="dropdown-item p-2" href="~/frontdesk/folio/list">
+                        Folio List
+                    </a>
+                    <a class="dropdown-item p-2" href="javascript:;" onclick="fnOpenSearchReservationModalPopup('Extend Stay','RESERVATIONEXTEND');">
+                        Extend Stay
+                    </a>
+                    <a class="dropdown-item p-2" href="javascript:;" onclick="fnOpenSearchReservationModalPopup('Move Room','RESERVATIONMOVEROOM');">
+                        Move Room
+                    </a>
+                    <a class="dropdown-item p-2" href="~/frontdesk/member/blockroomlist">
+                        Block Room
+                    </a>
+                    <a class="dropdown-item p-2" href="~/frontdesk/member/noticelist">
+                        Notice List
+                    </a>
+                    <a class="dropdown-item p-2" href="~/frontdesk/Member/TicketList">
+                        Ticket
+                    </a>
+
+                    @*<a class="dropdown-item p-2" href="#">
+            Rent Receipt
+        </a>
+        <a class="dropdown-item p-2" href="#">
+            Payment Receipt
+        </a>*@
+                </div>
+            </div>
+        </li>
+        <span>|</span>
+        <li>
+            <div class="dropdown show">
+                <a class="@(controllerName == "checkout" ? "btn dropdown-toggle menu-link active" : "btn dropdown-toggle menu-link")" href="#" role="button" id="dropdownMenuLink" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                    <span class="menu-bullet">
+                        <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <g clip-path="url(#clip0)">
+                                <path d="M1.25 4.48565V11.875C1.25099 12.7035 1.58055 13.4978 2.16639 14.0836C2.75222 14.6695 3.5465 14.999 4.375 15H10.625C11.4535 14.999 12.2478 14.6695 12.8336 14.0836C13.4195 13.4978 13.749 12.7035 13.75 11.875V4.48565C13.75 4.15133 13.6605 3.8231 13.491 3.53496C13.3214 3.24683 13.0779 3.00927 12.7856 2.8469L7.80375 0.0787757C7.71085 0.0271131 7.6063 0 7.5 0C7.3937 0 7.28915 0.0271131 7.19625 0.0787757L2.21438 2.8469C1.92213 3.00927 1.67861 3.24683 1.50905 3.53496C1.33949 3.8231 1.25005 4.15133 1.25 4.48565V4.48565ZM7.5 3.43753C7.68542 3.43753 7.86668 3.49251 8.02085 3.59552C8.17502 3.69854 8.29518 3.84495 8.36614 4.01626C8.43709 4.18757 8.45566 4.37607 8.41949 4.55792C8.38331 4.73978 8.29403 4.90683 8.16291 5.03794C8.0318 5.16905 7.86476 5.25834 7.6829 5.29451C7.50104 5.33069 7.31254 5.31212 7.14123 5.24116C6.96993 5.17021 6.82351 5.05004 6.7205 4.89587C6.61748 4.7417 6.5625 4.56045 6.5625 4.37503C6.5625 4.12639 6.66127 3.88793 6.83709 3.71211C7.0129 3.5363 7.25136 3.43753 7.5 3.43753V3.43753Z" fill="#8A8B91" />
+                            </g>
+                            <defs>
+                                <clipPath id="clip0">
+                                    <rect width="15" height="15" fill="white" />
+                                </clipPath>
+                            </defs>
+                        </svg>
+                    </span>
+                    Check-Out
+                </a>
+                <div class="dropdown-menu margin-neg2 p-0" aria-labelledby="dropdownMenuLink">
+                    <a class="dropdown-item p-2" href="javascript:;" onclick="fnOpenSearchReservationModalPopup('Check-Out','CHECKOUT');">
+                        Check-Out
+                    </a>
+                    <a class="dropdown-item p-2" href="~/frontdesk/CheckOut/List">
+                        Departure List
+                    </a>
+                </div>
+            </div>
+        </li>
+        <span>|</span>
+        <li>
+            <div class="dropdown show">
+                <a class="@(controllerName == "dayend" ? "btn dropdown-toggle menu-link active" : "btn dropdown-toggle menu-link")" href="#" role="button" id="dropdownMenuLink" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                    <span class="menu-bullet">
+                        <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <g clip-path="url(#clip0)">
+                                <path d="M5 0C4.1715 0.000992411 3.37722 0.330551 2.79139 0.916387C2.20555 1.50222 1.87599 2.2965 1.875 3.125V14.375C1.87509 14.4887 1.90618 14.6002 1.96493 14.6975C2.02367 14.7948 2.10785 14.8743 2.2084 14.9273C2.30895 14.9804 2.42206 15.005 2.53555 14.9985C2.64904 14.992 2.75863 14.9547 2.8525 14.8906L4.16875 13.9912L5.485 14.8906C5.58899 14.9618 5.71209 14.9999 5.83812 14.9999C5.96416 14.9999 6.08726 14.9618 6.19125 14.8906L7.50375 13.9912L8.81625 14.8906C8.92031 14.962 9.04352 15.0002 9.16969 15.0002C9.29586 15.0002 9.41907 14.962 9.52313 14.8906L10.8356 13.9919L12.1481 14.89C12.2419 14.9539 12.3514 14.9911 12.4648 14.9975C12.5781 15.0039 12.691 14.9793 12.7915 14.9263C12.8919 14.8734 12.976 14.7941 13.0348 14.697C13.0935 14.5998 13.1247 14.4885 13.125 14.375V3.125C13.124 2.2965 12.7944 1.50222 12.2086 0.916387C11.6228 0.330551 10.8285 0.000992411 10 0L5 0ZM8.75 8.75H5C4.83424 8.75 4.67527 8.68415 4.55806 8.56694C4.44085 8.44973 4.375 8.29076 4.375 8.125C4.375 7.95924 4.44085 7.80027 4.55806 7.68306C4.67527 7.56585 4.83424 7.5 5 7.5H8.75C8.91576 7.5 9.07473 7.56585 9.19194 7.68306C9.30915 7.80027 9.375 7.95924 9.375 8.125C9.375 8.29076 9.30915 8.44973 9.19194 8.56694C9.07473 8.68415 8.91576 8.75 8.75 8.75ZM10.625 5.625C10.625 5.79076 10.5592 5.94973 10.4419 6.06694C10.3247 6.18415 10.1658 6.25 10 6.25H5C4.83424 6.25 4.67527 6.18415 4.55806 6.06694C4.44085 5.94973 4.375 5.79076 4.375 5.625C4.375 5.45924 4.44085 5.30027 4.55806 5.18306C4.67527 5.06585 4.83424 5 5 5H10C10.1658 5 10.3247 5.06585 10.4419 5.18306C10.5592 5.30027 10.625 5.45924 10.625 5.625Z" fill="black" fill-opacity="0.4" />
+                            </g>
+                            <defs>
+                                <clipPath id="clip0">
+                                    <rect width="15" height="15" fill="white" />
+                                </clipPath>
+                            </defs>
+                        </svg>
+
+                    </span>
+                    Night Audit
+                </a>
+                <div class="dropdown-menu margin-neg2 p-0" aria-labelledby="dropdownMenuLink">
+                    <a class="dropdown-item p-2 cursor-pointer" onclick="openCounterClose()">
+                        Close Counter
+                    </a>
+                    <a class="dropdown-item p-2" href="/frontdesk/DayEnd/DayEnd">
+                        Day End
+                    </a>
+                </div>
+            </div>
+        </li>
+        <span>|</span>
+        <li>
+            <div class="dropdown show">
+                <a class="btn dropdown-toggle" href="#" role="button" id="dropdownMenuLink" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                    <span class="menu-bullet">
+                        <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M9.375 4.99998H13.4625C13.2443 4.42178 12.9053 3.89678 12.4681 3.45998L10.2906 1.28123C9.85331 0.844545 9.32816 0.50581 8.75 0.287476V4.37498C8.75 4.54074 8.81585 4.69971 8.93306 4.81692C9.05027 4.93413 9.20924 4.99998 9.375 4.99998Z" fill="black" fill-opacity="0.4" />
+                            <path d="M13.735 6.25H9.375C8.87772 6.25 8.40081 6.05246 8.04917 5.70083C7.69754 5.34919 7.5 4.87228 7.5 4.375V0.015C7.39938 0.008125 7.29875 0 7.19688 0H4.375C3.5465 0.000992411 2.75222 0.330551 2.16639 0.916387C1.58055 1.50222 1.25099 2.2965 1.25 3.125V11.875C1.25099 12.7035 1.58055 13.4978 2.16639 14.0836C2.75222 14.6694 3.5465 14.999 4.375 15H10.625C11.4535 14.999 12.2478 14.6694 12.8336 14.0836C13.4194 13.4978 13.749 12.7035 13.75 11.875V6.55312C13.75 6.45125 13.7419 6.35062 13.735 6.25Z" fill="black" fill-opacity="0.4" />
+                        </svg>
+
+                    </span>
+                    Report
+                </a>
+                <div class="dropdown-menu margin-neg2 p-0" aria-labelledby="dropdownMenuLink">
+                    <a class="dropdown-item p-2" href="~/frontdesk/StatisticReport/ReservetionStatusSummary" target="_blank">
+                        Today Reservation Status Summary Report
+                    </a>
+                    @*<a class="dropdown-item p-2" href="~/frontdesk/StatisticReport/DailyCollectionReport" target="_blank">
+                        Daily Collection Report
+                    </a>
+                    <a class="dropdown-item p-2" href="~/frontdesk/StatisticReport/DailyIncomeReport" target="_blank">
+                        Daily Income Report
+                    </a>*@
+                    <a class="dropdown-item p-2" href="javascript:" onclick="openOtherReportModel('Other')">
+                        Other Report
+                    </a>
+                    @*<a class="dropdown-item p-2" href="#">
+                        Cancellation Report
+                    </a>
+                    <a class="dropdown-item p-2" href="#">
+                        Daily Collection Report
+                    </a>
+                    <a class="dropdown-item p-2" href="#">
+                        Adjustment Report
+                    </a>*@
+                </div>
+            </div>
+        </li>
+    </ul>
+</div>

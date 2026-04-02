@@ -1,0 +1,207 @@
+﻿@model DBconnection.Model.ViewModel.PurchaseorderViewModel
+<div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content">
+        <form id="frmPurchaseorder">
+            <div class="modal-header">
+                <h2 id="Add" class="modal-heading"><span>Add</span> | Purchase order</h2>
+                <h2 id="Edit" class="modal-heading"><span>Edit</span> | Purchase order</h2>
+
+                <div class="btn btn-sm btn-icon btn-active-color-primary popup-close-img">
+                    <span class="svg-icon svg-icon-1 " onclick="closePurchaseorderModal()">
+                        <img src="~/media/local-images/icons/cancel_black.png" />
+                    </span>
+                </div>
+            </div>
+            @Html.HiddenFor(c => c.Pro.PurchaseOrderID)
+            @Html.HiddenFor(c => c.Pro.CompanyID)
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+
+
+                        <div class="row">
+
+                            <div class="col-2 mb-3">
+                                <label class="label-custom">PurchaseOrder No#</label>
+                            </div>
+                            <div class="col-4 mb-3">
+                                @Html.TextBoxFor(c => c.Pro.PurchaseOrderNo, new { @class = "input-field-custom", @required = "required" })
+                                @Html.ValidationMessageFor(c => c.Pro.PurchaseOrderNo, "", new { @class = "text-danger" })
+                            </div>
+
+                            <div class="col-2 mb-3">
+                                <label class="label-custom">VendorID</label>
+                            </div>
+                            <div class="col-4 mb-3">
+                                @Html.DropDownListFor(c => c.Pro.VendorID, new SelectList(Model.VendorsNameList.Select(x => new { Value = x.VendorID, Text = x.CompanyName }), "Value", "Text"), "Select Vendor Name", new { @class = "select-menu" })
+                            </div>
+
+                            <div class="col-2 mb-3">
+                                <label class="label-custom">VendorName<span class="text-danger font-weight-bold">*</span></label>
+                            </div>
+                            <div class="col-4 mb-3">
+                                @Html.TextBoxFor(c => c.Pro.VendorName, new { @class = "input-field-custom", @required = "required" })
+                                @Html.ValidationMessageFor(c => c.Pro.VendorName, "", new { @class = "text-danger" })
+                            </div>
+
+                            <div class="col-2 mb-3">
+                                <label class="label-custom">PurchaseOrder Date</label>
+                            </div>
+                            <div class="col-4 mb-3">
+                                @Html.TextBoxFor(c => c.Pro.PurchaseOrderDate, new { @class = "input-field-listing-date datepicker", type = "text", @placeholder = "start", @name = "RequestedDate", @required = "required" })
+                                @Html.ValidationMessageFor(c => c.Pro.PurchaseOrderDate, "", new { @class = "text-danger" })
+                            </div>
+
+                            <div class="col-2 mb-3">
+                                <label class="label-custom">PurchaseOrder Status</label>
+                            </div> 
+                            <div class="col-4 mb-3">
+                                @Html.DropDownListFor(c => c.Pro.Status_Term, new SelectList(ViewBag.lstPurchaseorderStatus, "Text", "Value"), "Select Status", new { @tabindex = "7" })
+                                @Html.ValidationMessageFor(c => c.Pro.Status_Term, "", new { @class = "text-danger" })
+                            </div>
+
+                        </div>
+                        <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                            <div class="row mb-3">
+                                <div class="col-2">
+                                    <label class="label-custom" for="">Item</label>
+                                </div>
+                                <div class="col-2">
+                                    <label class="label-custom" for="">Qty</label>
+                                </div>
+                                <div class="col-2">
+                                    <label class="label-custom" for="">Rate</label>
+                                </div>
+                                <div class="col-2">
+                                    <label class="label-custom" for="">TAX</label>
+                                </div>
+                                <div class="col-2">
+                                    <label class="label-custom" for="">ItemDetail</label>
+                                </div>
+
+                            </div>
+                        </div>
+
+                        <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                            <div class="row mb-3">
+                                <div class="col-2">
+                                    <select id="itemId" onChange="getTax()" class="select-menu">
+                                        <option value="">Select Item</option>
+                                        @{int iteration = 0;}
+                                        @foreach (var item in Model.Itemlist)
+                                        {
+                                            <option value=@Model.Itemlist[iteration].ItemID Tax=@Model.Itemlist[iteration].TAX amount=@Model.Itemlist[iteration].SalesPrice itemName=@Model.Itemlist[iteration].ItemName>@Model.Itemlist[iteration].ItemName</option>
+                                            iteration = iteration + 1;
+                                        }
+                                    </select>
+
+                                </div>
+                                <div class="col-2">
+                                    <input type="number" id="qty" name="qty" class="input-field-custom text-right" value="1">
+                                </div>
+
+                                <div class="col-2">
+                                    <input type="number" id="rate" name="rate" class="input-field-custom text-right">
+                                </div>
+                                <div class="col-2">
+                                    <input type="number" id="tex" name="tex" class="input-field-custom text-right">
+                                </div>
+                                <div class="col-2">
+                                    <input type="text" id="ItemDetail" name="ItemDetail" class="input-field-custom">
+                                </div>
+                                <div class="col-2">
+                                    <button type="button" class="btn btn-primary" onclick="addNewRecord()">Add</button>
+                                </div>
+
+                            </div>
+                        </div>
+
+                        <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                            <div class="row mb-3">
+                                <div class="col-12">
+                                    <div class="table-responsive mt-3">
+                                        <table id="tblPurchaserorder" class="table table-dashboard service-package-last-center">
+                                            <thead>
+                                                <tr>
+                                                    <th class="hide">Itemid</th>
+                                                    <th>Items</th>
+                                                    <th>Qty</th>
+                                                    <th>Rate</th>
+                                                    <th>TAX</th>
+                                                    <th>ItemDetail</th>
+                                                    <th>Total</th>
+                                                    <th class="action-width">Action</th>
+                                                </tr>
+
+                                            </thead>
+
+                                            <tbody>
+                                                @{
+                                                    decimal allTotal = 0m;
+                                                }
+                                                @{int iteration1 = 0; }
+                                                @foreach (var Item in Model.Prodetail)
+                                                {
+                                                    <tr id="RowId_@iteration1">
+                                                        <td id="itemId_@iteration1" class="hide">
+                                                            @Html.DisplayFor(c => Model.Prodetail[iteration1].ItemID, new { @class = "input-field-custom", @maxlength = "160", @id = "Itemid" + iteration })
+                                                        </td>
+
+                                                        <td id="itemName_@iteration1">
+                                                            @Html.DisplayFor(c => Model.Prodetail[iteration1].ItemName, new { @class = "input-field-custom", @maxlength = "160", @id = "ItemName" + iteration })
+                                                        </td>
+
+                                                        <td id="qty_@iteration1">
+                                                            @Html.DisplayFor(c => Model.Prodetail[iteration1].Qty, new { @class = "input-field-custom", @maxlength = "160", @id = "tex" + iteration })
+                                                        </td>
+
+                                                        <td id="rate_@iteration1">
+                                                            @Html.DisplayFor(c => Model.Prodetail[iteration1].Rate, new { @class = "input-field-custom", @maxlength = "160", @id = "qty" + iteration })
+                                                        </td>
+                                                        <td id="tex_@iteration1">
+                                                            @Html.DisplayFor(c => Model.Prodetail[iteration1].TAX, new { @class = "input-field-custom", @maxlength = "160", @id = "Purchaseredetail_UOM_Term" + iteration })
+                                                        </td>
+                                                        <td id="ItemDetail_@iteration1">
+                                                            @Html.DisplayFor(c => Model.Prodetail[iteration1].ItemDetail, new { @class = "input-field-custom", @maxlength = "160", @id = "Purchaseredetail_UOM_Term" + iteration })
+                                                        </td>
+
+                                                        <td id="total_@iteration1">
+                                                            @Html.DisplayFor(c => Model.Prodetail[iteration1].Total, new { @class = "input-field-custom", @maxlength = "160", @id = "Purchaseredetail_UOM_Term" + iteration })
+                                                        </td>
+
+                                                        <td>
+                                                            <a class="btn table-btns table-delete-button" onclick="deleteRaw(@iteration1)"></a>
+                                                        </td>
+                                                    </tr>
+                                                    allTotal += decimal.Parse(Model.Prodetail[iteration1].Total.ToString(), System.Globalization.NumberStyles.Any);
+                                                    iteration1 = iteration1 + 1;
+                                                }
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                            <div class="row mb-3">
+                                <div class="col-9">
+                                    <label class="label-custom float-end" for="">Total</label>
+                                </div>
+                                <div class="col-2 conte">
+                                    <span id="total">@allTotal</span>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+        </form>
+        <div class="modal-footer">
+            <button type="button" class="btn cstm-secondary" onclick="closePurchaseorderModal()">Cancel</button>
+            <button id="btn_save" type="button" class="btn btn-primary" onclick="SubmitForm();">Save</button>
+        </div>
+    </div>
+</div>

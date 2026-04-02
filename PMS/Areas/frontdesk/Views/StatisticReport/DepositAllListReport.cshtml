@@ -1,0 +1,206 @@
+﻿@model List<dynamic>
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/css/bootstrap.min.css">
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <title>DepositAllList</title>
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-size: 0.9rem !important;
+        }
+
+        .padding-50px {
+            margin: 50px 50px;
+            padding: 1.5rem;
+        }
+
+        .outline-main {
+            outline: 3px solid black;
+        }
+
+        .table td, .table th {
+            padding: 0 !important;
+            vertical-align: middle;
+            border-top: none !important;
+        }
+
+        .table tbody tr {
+            height: 40px;
+        }
+
+        .height-25px {
+            height: 25px !important;
+        }
+
+        .table thead th, .table tfoot th {
+            vertical-align: middle;
+            border-bottom: 2px solid #dee2e6 !important;
+            border-top: 2px solid #dee2e6 !important;
+        }
+
+        .div-background {
+            background-color: #CFD2E3;
+        }
+
+            .div-background h4 {
+                line-height: 2;
+            }
+
+        .buttonclass {
+            position: absolute;
+        }
+
+        .btn.btn-primary {
+            background: #01136e;
+            color: #ffffff;
+            border-radius: 0;
+            border-color: #01136e;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            line-height: 1.33;
+            font-weight: 500;
+            width: 100px;
+            height: 40px;
+        }
+
+        .label-Color {
+            color: #01136e;
+        }
+
+        .img-Hight {
+            height: 100px !important;
+            margin-top: -58px;
+        }
+
+        @@media print {
+
+            body {
+                font-size: 0.6rem !important;
+            }
+        }
+    </style>
+    <script type="text/javascript">
+        $(document).ready(function () {
+            $("[data-convert-date]").each(function () {
+                if ($(this).attr("data-convert-date") != "") {
+                    $(this).text($.fn.datepicker.DPGlobal.formatDate(new Date($(this).attr("data-convert-date")), getDateFormat(), "en"))
+                }
+            });
+        });
+        function printClick() {
+            $(".btn-primary").hide();
+            window.print();
+            $(".btn-primary").show();
+        }
+    </script>
+</head>
+<body>
+    <div class="container-fluid position-relative">
+        <div class="row justify-content-center position-relative mt-3">
+            <div class="col-11 buttonclass">
+                <input type="button" class="btn btn-primary float-right" value="Print" onclick="printClick()" />
+            </div>
+        </div>
+    </div>
+    <div class="padding-50px outline-main">
+
+        <table class="table">
+            <tbody>
+                <tr>
+                    <td>
+                        <table class="table">
+                            <tbody>
+                                <tr>
+                                    <td>
+                                        <h2 class="text-center">All Deposit List</h2>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="vertical-align: top;">
+                                        <img class="img-Hight" src="~/media/logos/Locl-Logo2.png" />
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </td>
+                </tr>
+                <tr>
+                    <td id="chargeTable">
+                        <table class="table linebreakonspecificline">
+                            <thead>
+                                <tr>
+                                    <th>Book#</th>
+                                    <th>Receipt#</th>
+                                    <th>Date</th>
+                                    <th>Deposit Name</th>
+                                    <th>Room#</th>
+                                    <th>Room Type</th>
+                                    <th>Member Name</th>
+                                    <th>Pay Type</th>
+                                    <th class="text-right">Deposit</th>
+                                    <th class="text-right">Transferred</th>
+                                    <th class="text-right">Refund</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @{
+                                    decimal depositTotal = 0m;
+                                    decimal transferTotal = 0m;
+                                    decimal refundTotal = 0m;
+                                }
+                                @{int interation = 0;}
+                                @foreach (var item in Model)
+                                {
+                                    <tr class="pagebreaktr">
+                                        <td>@Model[interation].BookNo</td>
+                                        <td>@Model[interation].ReceiptNo</td>
+                                        <td data-convert-date="@Model[interation].EntryDate">@Model[interation].EntryDate</td>
+                                        <td>@Model[interation].DepositName</td>
+                                        <td>@Model[interation].RoomNo</td>
+                                        <td>@Model[interation].RoomTypeName</td>
+                                        <td>@Model[interation].MemberName</td>
+                                        <td>@Model[interation].AccountName</td>
+                                        <td class="text-right">@Model[interation].Amt.ToString("0.00")</td>
+                                        <td class="text-right">@Model[interation].Transferred.ToString("0.00")</td>
+                                        <td class="text-right">@Model[interation].Refund.ToString("0.00")</td>
+                                    </tr>
+                                    depositTotal += decimal.Parse((Model[interation].Amt == null ? "0" : Model[interation].Amt.ToString()), System.Globalization.NumberStyles.Any);
+                                    transferTotal += decimal.Parse((Model[interation].Transferred == null ? "0" : Model[interation].Transferred.ToString()), System.Globalization.NumberStyles.Any);
+                                    refundTotal += decimal.Parse((Model[interation].Refund == null ? "0" : Model[interation].Refund.ToString()), System.Globalization.NumberStyles.Any);
+                                    interation = interation + 1;
+                                }
+
+                                <tr>
+                                    <th colspan="8">Total</th>
+                                    <th class="text-right">@depositTotal.ToString("0.00")</th>
+                                    <th class="text-right">@transferTotal.ToString("0.00")</th>
+                                    <th class="text-right">@refundTotal.ToString("0.00")</th>
+                                </tr>
+                            </tbody>
+
+                        </table>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+</body>
+</html>

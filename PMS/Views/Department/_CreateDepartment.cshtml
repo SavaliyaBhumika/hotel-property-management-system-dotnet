@@ -1,0 +1,67 @@
+﻿
+@model DBconnection.Model.DepartmentModel
+
+<div class="modal-dialog mw-650px modal-dialog-centered">
+    <div class="modal-content" id="myModalContent">
+        <div class="modal-header p-3">
+            <h2 id="Add" class="modal-heading"><span>Add</span> | Department</h2>
+            <h2 id="Edit" class="modal-heading"><span>Edit</span> | Department</h2>
+            <div class="btn btn-sm btn-icon btn-active-color-primary popup-close-img">
+                <span class="svg-icon svg-icon-1 " onclick="closeModal()">
+                    <img src="~/media/local-images/icons/cancel_black.png" />
+
+                </span>
+            </div>
+        </div>
+        @*<div class="content d-flex flex-column flex-column-fluid" id="kt_content">*@
+        <div class="modal-body m-0 p-3 pl-4">
+
+            <form id="frmEmail" class="">
+                <div class="row">
+                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                        <div class="row mb-3">
+                            <div class="col-3">
+                                @Html.HiddenFor(c => c.DepartmentID)
+                                @Html.HiddenFor(c => c.CompanyID)
+                                @Html.HiddenFor(c => c.Updatelog)
+                                @Html.HiddenFor(c => c.jsonOldData)
+                                <label class="label-custom" for="">Department Code</label>
+                            </div>
+                            <div class="col-9">
+                                @Html.TextBoxFor(c => c.DepartmentCode, new { @class = "input-field-custom", @required = "required" })
+                                <span asp-validation-for="DepartmentCode" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                        <div class="row mb-3">
+                            <div class="col-3">
+                                <label class="label-custom" for="">Department Name</label>
+                            </div>
+                            <div class="col-9">
+                                @Html.TextBoxFor(c => c.DepartmentName, new { @class = "input-field-custom", @required = "required" })
+                                <span asp-validation-for="DepartmentName" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+
+
+
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer m-0 p-3">
+            <a class="btn cstm-secondary" onclick="closeModal()">Cancel</a>
+            @*<button type="submit" class="btn cstm-primary" onclick="save()">Submit</button>*@
+            <button type="button" id="btn_save" class="btn cstm-primary" onclick="submitDepartment()">
+                Save
+            </button>
+        </div>
+
+        @*</div>*@
+
+
+    </div>
+
+</div>
+

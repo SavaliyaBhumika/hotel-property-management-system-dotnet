@@ -1,0 +1,95 @@
+﻿@model DBconnection.Model.ViewModel.hkpsectionsViewModel
+@{
+    ViewData["Title"] = "hkpsections";
+    Layout = "~/Views/Shared/_HousekeepingHeaderMenu.cshtml";
+}
+
+<script src="//cdn.ckeditor.com/4.16.1/standard/ckeditor.js"></script>
+<div class="content d-flex flex-column flex-column-fluid">
+    <div class="container-fluid">
+        <div class="tab-content" id="nav-tabContent">
+            <div class="tab-pane fade show active" id="general" role="tabpanel" aria-labelledby="nav-home-tab">
+                <form id="frm_hkpsections" class="" action="javascript:;">
+                    @Html.HiddenFor(c => c.hkpsectionsmodel.HKPSectionID)
+                    @Html.HiddenFor(c => c.hkpsectionsmodel.PropertyID)
+                    @Html.HiddenFor(c => c.hkpsectionsmodel.CompanyID)
+                    @Html.HiddenFor(c => c.hkpsectionsmodel.UpdateLog)
+                    @Html.HiddenFor(c => c.hkpsectionsmodel.SectionDetail)
+                    @Html.HiddenFor(c => c.hkpsectionsmodel.jsonOldData)
+                    @Html.HiddenFor(c => c.sectionhousekeepers.selectedHouseKeeperId)
+                    @Html.HiddenFor(c => c.selectedroomId.selectedHouseKeeperroomid)
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="row mb-3">
+                                <div class="col-2 mb-3">
+                                    <label class="label-custom" for="">Section Name</label>
+                                </div>
+                                <div class="col-4 mb-3">
+                                    @Html.TextBoxFor(c => c.hkpsectionsmodel.SectionName, new { @class = "input-field-custom", @maxlength = "50" }) 
+                                     @Html.ValidationMessageFor(c => c.hkpsectionsmodel.SectionName, "",new { @class = "text-danger" }) 
+                                </div>
+                                <div class="col-2 mb-3">
+                                    <label class="label-custom" for="">Section Manager</label>
+                                </div>
+                                <div class="col-4 mb-3">
+                                    @Html.DropDownListFor(c => c.hkpsectionsmodel.SectionManagerID, new SelectList(Model.SectionManagerList.Select(x => new { Value = x.userID, Text = x.DisplayName }), "Value", "Text"), "Select Section Manager", new { @class = "select-menu", id = "Manager", @onchange = "chnageManager(this)"})
+                                    @*<span asp-validation-for="hkpsectionsmodel.SectionManagerID" class="text-danger"></span>*@
+                                </div>
+                                <div class="col-2 mb-3">
+                                    <label class="label-custom" for="">hkpsection room</label>
+                                </div>
+                                <div class="col-4  mb-3">
+                                    @Html.DropDownList("HouseKeeperroomSelectid", new MultiSelectList(Model.sectionroomlist.Select(x => new { Value = x.RoomID, Text = x.RoomNo }), "Value", "Text"), new
+                               { @class = "selectpicker", @title = "Select Room", @data_live_search = "true", @id = "houseKeeperRoom", @multiple = "multiple", @data_live_search_placeholder = "Search", @data_value = Model.SectionRoomsIDs })
+
+                                    <span asp-validation-for="hkpsectionsmodel.TotalRoomAssigns" class="text-danger"></span>
+                                </div>
+
+                                <div class="col-2 mb-3">
+                                    <label class="label-custom" for="">Section HouseKeeper</label>
+                                </div>
+                                <div class="col-4 mb-3">
+                                    @Html.DropDownList("houseKeeperSelectedid", new MultiSelectList(Model.HKPSectionHouseKeeperList.Select(x => new { Value = x.userID, Text = x.DisplayName }), "Value", "Text"),
+        new { @class = "selectpicker", @title = "Select Section Manager Housekeeping", @data_live_search = "true", @id = "houseKeeper", @multiple = "multiple", @data_live_search_placeholder = "Search", @data_value = Model.SectionManagerIDs })
+                                    <span asp-validation-for="hkpsectionsmodel.SectionManagerID" class="text-danger"></span>
+                                </div>
+
+
+                                <div class="col-2 mb-3">
+                                    <label class="label-custom" for="">Section Detail</label>
+                                </div>
+                                <div class="col-10 mb-3">
+                                    @Html.TextAreaFor(c => c.hkpsectionsmodel.SectionDetail, new { @id = "FullDescription", @class = "input-field-custom", @rows = "200" })
+                                    <script>
+                                        CKEDITOR.replace("FullDescription");
+                                    </script>
+                                </div>
+
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn cstm-primary float-right ml-2 mr-0" onclick="submithkpsections()" id="btn_save">Save</button>
+                            <button type="button" class="btn cstm-secondary float-right" onclick="remove()">Cancel</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+        </div>
+
+
+    </div>
+</div>
+
+@section scripts  {
+    <script src="~/view_Js/hkpsectionsList.js"></script>
+    <script type="text/javascript">
+        $(document).ready(function () {
+            hideLoader();
+        });
+
+        $('#houseKeeper').val(('@ViewBag.SelectIDs').split(','));
+        $('#houseKeeperRoom').val(('@ViewBag.SelectRoomIDs').split(','));
+
+    </script>
+}

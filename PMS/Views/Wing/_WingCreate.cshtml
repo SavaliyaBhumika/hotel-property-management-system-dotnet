@@ -1,0 +1,99 @@
+﻿
+@model DBconnection.Model.WingViewModel
+
+<div class="modal-dialog mw-650px modal-dialog-centered">
+    <div class="modal-content" id="myModalContent">
+        <div class="modal-header p-3">
+            <h2 id="Add" class="modal-heading"><span>Add</span> | Wing</h2>
+            <h2 id="Edit" class="modal-heading"><span>Edit</span> | Wing</h2>
+            <div class="btn btn-sm btn-icon btn-active-color-primary popup-close-img">
+                <span class="svg-icon svg-icon-1 " onclick="closeModal()">
+                    <img src="~/media/local-images/icons/cancel_black.png" />
+
+                </span>
+            </div>
+        </div>
+        <div class="modal-body m-0 p-3">
+
+            <form id="frmWing" class="">
+                <div class="row">
+                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                        <div class="row mb-3">
+                            <div class="col-3">
+                                @Html.HiddenFor(c => c.WingID)
+                                @Html.HiddenFor(c => c.PropertyID)
+                                @Html.HiddenFor(c => c.CompanyID)
+                                @Html.HiddenFor(c => c.UpdateLog)
+                                 @Html.HiddenFor(c => c.jsonOldData)
+                                <label class="label-custom" for="">Wing Name</label>
+                            </div>
+                            <div class="col-9">
+                                @Html.TextBoxFor(c => c.WingName, new { @id= "WingName", @class = "input-field-custom", @required = "required" })
+                                <span asp-validation-for="WingName" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                        <div class="row mb-3">
+                            <div class="col-3">
+                                <label class="label-custom" for="">Mapping</label>
+                            </div>
+                            <div class="col-9">
+                                @Html.DropDownListFor(c => c.MapWingName_Term, new SelectList(
+    Model.MapWingName.Select(x => new { Value = x.TermName, Text = x.TermName }),
+    "Value",
+    "Text"
+    ), "Select MapWingName", new { @id = "TermName", @class = "select-menu", @required = "required" })
+                                <span asp-validation-for="MapWingName_Term" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                        <div class="row mb-3">
+                            <div class="col-3">
+                                <label class="label-custom" for="">Floor#</label>
+                            </div>
+                            <div class="col-9">
+
+                                <ul class="p-0" style="list-style:none;">
+
+                                    @{int iteration = 0;}
+                                    @foreach (var x in Model.floorList)
+                                    {
+                                    <li>
+                                        @Html.CheckBoxFor(c => Model.floorList[iteration].IsCheckedFloor, new { @id = "IsCheckedFloor" }) <label class="label-custom mx-1" for="">@x.FloorNo</label>
+                                        @Html.HiddenFor(c => Model.floorList[iteration].FloorID)
+                                        @Html.HiddenFor(c => Model.floorList[iteration].FloorNo)
+                                        @Html.HiddenFor(c => Model.floorList[iteration].MapFloorName_Term)
+                                    </li>
+
+                                        iteration = iteration + 1;
+                                    }
+                                </ul>
+                                @*<span asp-validation-for="WingName" class="text-danger"></span>*@
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer m-0 p-3">
+            <a class="btn cstm-secondary" onclick="closeModal()">Cancel</a>
+            @*<button type="submit" class="btn cstm-primary" onclick="save()">Submit</button>*@
+            @*<a class="btn cstm-primary" onclick="submitWing(false)">Save</a>
+            <a class="btn cstm-primary" onclick="submitWing(true)">Save & New</a>*@
+            <button id="saveWing" href="javascript:" class="btn cstm-primary float-right" onclick="submitWing(false)">
+                Save
+            </button>
+            <button id="saveNewWing" href="javascript:" class="btn cstm-primary float-right" onclick="submitWing(true)">
+                Save & New
+            </button>
+        </div>
+
+
+    </div>
+
+</div>
+

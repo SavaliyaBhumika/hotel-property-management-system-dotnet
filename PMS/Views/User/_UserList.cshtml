@@ -1,0 +1,75 @@
+﻿
+@model List<DBconnection.Model.UserModel>
+
+
+
+@if (Model != null && Model.Count > 0)
+{
+
+    <table id="usertable" class="table table-dashboard dt-responsive nowrap" width="100%" cellspacing="0">
+        <thead>
+            <tr>
+                <th>Display Name</th>
+                <th>Email</th>
+                <th>User Type</th>
+                <th>Role Type</th>
+                <th>Status</th>
+                <th class="action-width">Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            @{int iteration = 0;}
+            @foreach (var usrItem in Model)
+            {
+            <tr>
+                <td>@usrItem.DisplayUserName</td>
+                <td>@usrItem.EMail</td>
+                <td>@usrItem.UserType_Term</td>
+                <td>@usrItem.UserType_Term</td>
+                <td>
+
+                    @if (@usrItem.Status_Term == "Active")
+                    {
+                        <label class='switch'>
+                            <input type="checkbox" id="@usrItem.UserID" checked="checked" data-userObject='@Html.Raw(Json.Serialize(usrItem ))' onclick="updateUserStatus(this)" />
+                            <span class='slider round'></span>
+                        </label>
+                    }
+                    else
+                    {
+                        <label class='switch'><input type='checkbox'><span class='slider round'></span></label>
+                    }
+
+                </td>
+                <td class="text-align-right">
+                    @if (@usrItem.IsDefault != true)
+                    {
+                        <a class='btn table-btns table-update-button' href="@Url.Action("EditUser", "User", new { @usrItem.CompanyID, @usrItem.UserID }) "></a>
+
+                        <a class='btn table-btns table-delete-button' id="itemObject_@(iteration)" data-itemObject='@Html.Raw(Json.Serialize(usrItem))' onclick="swtAlertDeleteUser(event, '@usrItem.UserID','@usrItem.DisplayUserName','@usrItem.UpdateLog')"></a>
+
+                    }
+                </td>
+            
+
+                </tr>
+                iteration = iteration + 1;
+                }
+            </tbody>
+    </table>
+}
+else
+{
+    <table id="dataNotFound" width="100%" cellspacing="0">
+        <tr>
+            <td>
+                <div class="no-reocrd-img " id="norecoadpage">
+                    <img src="~/media/Error-images/no-record-found.svg" />
+                </div>
+            </td>
+        </tr>
+    </table>
+}
+
+
+

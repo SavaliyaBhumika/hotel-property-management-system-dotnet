@@ -1,0 +1,353 @@
+﻿
+@{
+    ViewData["Title"] = "DiscountSetUpList";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item">
+            <a href="javascript:" onclick="clearPropertyCookie()">Properties</a>
+        </li>
+        <li class="breadcrumb-item">
+            <a class="cursor-pointer" onclick="SWitchDashbord()">Switchboard</a>
+        </li>
+        <li class="breadcrumb-item">Discount List</li>
+    </ol>
+</nav>
+
+<div class="content d-flex flex-column flex-column-fluid"
+     id="kt_content">
+    <div class="container-fluid">
+        <div class="caption font-dark pull-left d-flex">
+            <h1 class="main-header-name">Discount List</h1>
+            <a class="btn btn-circle btn-icon-only btn-default" onclick="openModal('', true)"><i class="fas fa-plus-circle"></i></a>
+        </div>
+        <div class="table-responsive">
+            <table id="DiscountDatatable" class="table table-dashboard dt-responsive nowrap" width="100%" cellspacing="0">
+                <thead>
+                    <tr>
+                        @*<th>#</th>*@
+                        <th class="type-width">Code</th>
+                        <th>Discount</th>
+                        <th>Amount</th>
+                        <th>Type</th>
+                        <th>For Transaction</th>
+                        <th class="action-width">Action</th>
+                    </tr>
+                </thead>
+            </table>
+        </div>
+        <div class="no-reocrd-img hide" id="norecoadpage">
+            <img src="~/media/Error-images/no-record-found.svg" />
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="myModal" role="dialog" data-backdrop="false"></div>
+
+@section scripts
+    {
+<script src="~/view_Js/DiscountSetUp.js"></script>
+    @*<script src="~/view_Js/EmailConfig.js"></script>*@
+    <script type="text/Javascript">
+        //let baseURL = getBaseURL();
+        //let tokenvalue = getToken();
+        //BindSkeleton('line', $("#DiscountDatatable").parent());
+        //$(window).on('load', function () {
+        //    let data = {
+        //        CompanyID: getEncryptedCompanyID(),
+        //        PageNum: 1,
+        //        PageSize: 10
+        //    }
+        //    $.ajax({
+        //        type: "POST",
+        //        data: JSON.stringify(data),
+        //        url: `${baseURL}/Discount/GetDiscountList`,
+        //        contentType: "application/json;charset=utf-8",
+        //        dataType: "json",
+        //        headers: {
+        //            'Authorization': 'Bearer ' + tokenvalue
+        //        },
+        //        success: function (data) {
+        //            RemoveSkeleton($("#DiscountDatatable").parent());
+        //            if (data != null && data.data.length > 0) {
+        //                var dataArray = [];
+        //                for (key in data.data) {
+
+        //                    var ActionToAppend = "";
+
+        //                    ActionToAppend += '<a class="btn table-btns table-update-button" onclick="openModal(\'' + data.data[key].discountID + '\',\'' + false + '\')"></a> <a class="btn table-btns table-delete-button" id="itemObject_' + key + '" data-itemObject=' + JSON.stringify(data.data[key]) + ' onclick="DeleteDiscount(event  ,\'' + data.data[key].discountID + '\',\'' + data.data[key].discountName + '\',\'' + data.data[key].updateLog + '\')"></a >';
+
+        //                    dataArray.push({ "discountCode": data.data[key].discountCode, "discountName": data.data[key].discountName, "discountAmount": data.data[key].discountAmount, "discountType_Term": data.data[key].discountType_Term, "discountTransType_Term": data.data[key].discountTransType_Term, "Action": ActionToAppend });
+
+        //                }
+
+        //                $('#DiscountDatatable').DataTable({
+        //                    data: dataArray,
+        //                    columns: [
+        //                        { "data": "discountCode" },
+        //                        { "data": "discountName" },
+        //                        { "data": "discountAmount" },
+        //                        { "data": "discountType_Term" },
+        //                        { "data": "discountTransType_Term" },
+        //                        {
+        //                            "data": "Action",
+        //                            className: "text-align-right",
+        //                            orderable: false
+        //                        }
+        //                    ],
+        //                });
+        //            }
+        //            else {
+        //                $('#DiscountDatatable').hide();
+
+        //                $('#norecoadpage').removeClass('hide');
+        //            }
+        //            let actionLogData = {
+        //                CompanyID: getEncryptedCompanyID(),
+        //                PropertyID: gePropertyID(),
+        //                UserID: getUserID(),
+        //                PageURL: window.location.href,
+        //                AssociationType_Term: 'Discount',
+        //                OperationType_Term: 'SELECT',
+        //                EntityName: 'pro_discounts',
+        //                APIName: `${baseURL}/Discount/GetDiscountList`,
+        //                MethodName: 'pro_discounts_GetList',
+        //                Narration: 'Get List of Discount'
+        //            }
+        //            actionLog(actionLogData);
+                   
+        //        },
+        //        error: function (response) {
+        //            notify("error", "Error", response.message);
+        //        }
+        //    });
+
+
+           
+        //});
+
+        //function openModal(discountID, isNew) {
+        //    if (isNew) {
+        //        $("#Add").addClass("display");
+        //        $("#Edit").removeClass("display");
+        //    }
+        //    let data = {
+        //        'companyId': getEncryptedCompanyID(),
+        //        'propertyId': gePropertyID(),
+        //        'discountID': discountID,
+        //        'isNew': isNew
+        //    };
+        //    showLoader();
+        //    $.ajax({
+        //        type: "POST",
+        //        url: '/DiscountSetUp/AddDiscount',
+        //        //contentType: "application/json;charset=utf-8",
+        //        data: data,
+        //        //datatype: "json",
+        //        headers: {
+        //            'Authorization': 'Bearer ' + tokenvalue
+        //        },
+        //        success: function (data) {
+        //            $('#myModal').html(data);
+        //            $("#myModal").modal('show');
+        //            $("#frmEmail").removeData('validator');
+        //            $("#frmEmail").removeData('unobtrusiveValidation');
+        //            $.validator.unobtrusive.parse("#frmEmail");
+        //            if (isNew == true) {
+        //                $("#Edit").addClass('hide');
+        //                $("#Add").removeClass('hide');
+        //            }
+        //            else {
+        //                $("#Add").addClass('hide');
+        //                $("#Edit").removeClass('hide');
+        //            }
+        //            hideLoader();
+        //        },
+        //        error: function () {
+        //            notify("error", "Error", "Contain Load Fail");
+        //            hideLoader();
+        //        }
+        //    });
+        //}
+        //function closeModal() {
+        //    $('#myModal').html('');
+        //    $("#myModal").modal('hide');
+        //}
+
+
+        //function submitDiscount(isSaveNew) {
+        //    let data = $("#frmEmail").serialize();
+        //    let discountID = $("#DiscountID").val();
+
+        //    if ($("#frmEmail").valid()) {
+        //        if (discountID == null || discountID == '') {
+        //            showLoader();
+        //            $.ajax({
+        //                type: "POST",
+        //                url: `${baseURL}/Discount/InsertDiscount`,
+        //                dataType: 'json',
+        //                contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+        //                data: data,
+        //                headers: {
+        //                    'Authorization': 'Bearer ' + tokenvalue
+        //                },
+        //                success: function (data) {
+        //                    let actionData = {
+        //                        CompanyID: getEncryptedCompanyID(),
+        //                        PropertyID: gePropertyID(),
+        //                        AssociationID: data.data,
+        //                        UserID: getUserID(),
+        //                        PageURL: window.location.href,
+        //                        AssociationType_Term: 'Discount',
+        //                        OperationType_Term: 'INSERT',
+        //                        EntityName: 'pro_discounts',
+        //                        APIName: `${baseURL}/Discount/InsertDiscount`,
+        //                        MethodName: 'pro_discounts_Insert',
+        //                        NewJSON: JSON.stringify(data),
+        //                        Narration: 'Discount ' + $("#DiscountID").val() + ' is Inserted'
+        //                    }
+        //                    actionLog(actionData);
+        //                    if (isSaveNew) {
+        //                        $('#myModal form')[0].reset();
+        //                    }
+        //                    else {
+        //                        closeModal();
+        //                        window.location.reload();
+        //                    }
+        //                    hideLoader();
+        //                    notify("success", "Success", data.message);
+        //                    //closeModal();
+        //                    //window.location.reload();
+        //                },
+        //                error: function (response) {
+        //                    hideLoader();
+        //                    notify("error", "Error", response.message);
+                            
+        //                }
+        //            });
+                  
+        //        }
+        //        else {
+        //            showLoader();
+
+        //            $.ajax({
+        //                type: "POST",
+        //                url: `${baseURL}/Discount/UpdateDiscount`,
+        //                dataType: 'json',
+        //                contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+        //                data: data,
+        //                headers: {
+        //                    'Authorization': 'Bearer ' + tokenvalue
+        //                },
+        //                success: function (data) {
+        //                    let actionData = {
+        //                        CompanyID: getEncryptedCompanyID(),
+        //                        PropertyID: gePropertyID(),
+        //                        AssociationID: $("#DiscountID").val(),
+        //                        UserID: getUserID(),
+        //                        PageURL: window.location.href,
+        //                        AssociationType_Term: 'Discount',
+        //                        OperationType_Term: 'UPDATE',
+        //                        EntityName: 'pro_discounts',
+        //                        APIName: `${baseURL}/Discount/UpdateDiscount`,
+        //                        MethodName: 'pro_discounts_Update',
+        //                        NewJSON: JSON.stringify(data),
+        //                        OldJSON: $("#jsonOldData").val(),
+        //                        Narration: 'Discount ' + $("#DiscountID").val() + ' is Updated'
+        //                    }
+        //                    actionLog(actionData);
+        //                    if (isSaveNew) {
+        //                        $('#myModal form')[0].reset();
+        //                    }
+        //                    else {
+        //                        closeModal();
+        //                        window.location.reload();
+        //                    }
+        //                    hideLoader();
+        //                    notify("success", "Success", data.message);
+        //                    //closeModal();
+        //                    //window.location.reload();
+        //                },
+        //                error: function (response) {
+        //                    hideLoader();
+        //                    notify("error", "Error", response.message);
+                           
+        //                }
+        //            });
+                  
+        //        }
+        //    }
+
+        //}
+
+       
+
+        //function DeleteDiscount(e, discountID, discountName, updateLog, rowID) {
+        //    let item = $("#itemObject_" + rowID).data("itemobject");
+        //    e.preventDefault();
+        //    Swal.fire({
+        //        title: "<strong> Confirm ?  </strong>",
+        //        icon: "question",
+        //        html:
+        //            "Are you sure want to delete  <b>" + discountName + "</b> ?",
+        //        showCloseButton: true,
+        //        showCancelButton: true,
+        //        focusConfirm: false,
+        //        confirmButtonText: "Yes",
+        //        confirmButtonAriaLabel: "Thumbs up, great!",
+        //        cancelButtonText: "Cancle",
+        //        cancelButtonAriaLabel: "No",
+        //        customClass: {
+        //            confirmButton: 'swal2-deny' //insert class here
+        //        }
+        //    }).then((result) => {
+        //        if (discountID != null && discountID != undefined && discountID != "") {
+        //            $.ajax({
+        //                type: "GET",
+        //                url: `${baseURL}/Discount/DeleteDiscount?${$.param({ "discountID": discountID, "updateLog": updateLog })}`,
+        //                contentType: "application/json;charset=utf-8",
+        //                dataType: "json",
+        //                cache: false,
+        //                beforeSend: function () {
+        //                    showLoader();
+        //                },
+        //                headers: {
+        //                    'Authorization': 'Bearer ' + tokenvalue
+        //                },
+        //                success: function (res) {
+        //                    if (res.success) {
+        //                        notify("success", "Success", res.message);
+        //                        let actionLogData = {
+        //                            CompanyID: getEncryptedCompanyID(),
+        //                            PropertyID: gePropertyID(),
+        //                            AssociationID: discountID,
+        //                            UserID: getUserID(),
+        //                            PageURL: window.location.href,
+        //                            AssociationType_Term: 'Discount',
+        //                            OperationType_Term: 'DELETE',
+        //                            EntityName: 'pro_discounts',
+        //                            APIName: `${baseURL}/Discount/DeleteDiscount`,
+        //                            MethodName: 'pro_discounts_Delete',
+        //                            OldJSON: JSON.stringify(item),
+        //                            Narration: 'Discount ' + discountName + ' is Deleted'
+        //                        }
+        //                        actionLog(actionLogData);
+        //                        window.location.reload();
+        //                    }
+        //                    else {
+        //                        hideLoader();
+        //                        notify("error", "Error", res.message);
+        //                    }
+        //                },
+        //                error: function (err) {
+        //                    hideLoader();
+        //                    notify("error", "Error", err.responseText);
+        //                }
+        //            });
+        //        }
+        //    });
+        //}
+    </script>
+}

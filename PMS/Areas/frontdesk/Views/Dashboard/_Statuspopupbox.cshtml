@@ -1,0 +1,158 @@
+﻿@model List<dynamic>
+<ul id="todaybox">
+    @if (Model != null)
+    {
+        foreach (var item in Model)
+        {
+
+            if (item.TermName == "Arrival")
+            {
+
+                <li>
+                    <a href="#">
+                        <div><img src="~/media/local-images/icons/status-arrival.svg" />@item.TermName</div>
+                        <div>@item.COUNT</div>
+                    </a>
+                </li>
+            }
+
+            if (item.TermName == "Departure")
+            {
+                <li>
+                    <a href="#">
+                        <div>
+                            <img src="~/media/local-images/icons/status-departure.svg" />
+                            @item.TermName
+                        </div>
+                        <div>@item.COUNT</div>
+                    </a>
+                </li>
+            }
+
+            if (item.TermName == "CheckIn")
+            {
+                <li>
+                    <a href="#">
+                        <div>
+                            <img src="~/media/local-images/icons/status-checkIn.svg" />
+                            @item.TermName
+                        </div>
+                        <div>@item.COUNT</div>
+                    </a>
+                </li>
+            }
+            if (item.TermName == "CheckOut")
+            {
+                <li>
+                    <a href="#">
+                        <div>
+                            <img src="~/media/local-images/icons/status-checkOut.svg" />
+                            @item.TermName
+                        </div>
+                        <div>@item.COUNT</div>
+                    </a>
+                </li>
+            }
+            if (item.TermName == "Confirmed")
+            {
+                <li>
+                    <a href="#">
+                        <div>
+                            <img src="~/media/local-images/icons/status-confirm.svg" />
+                            @item.TermName
+                        </div>
+                        <div>@item.COUNT</div>
+                    </a>
+                </li>
+            }
+            if (item.TermName == "UnConfirmed")
+            {
+                <li>
+                    <a href="#">
+                        <div>
+                            @*<img src="~/media/local-images/icons/status-unConfirm.svg" />*@
+                            <img src="~/media/local-images/icons/status-arrival.svg" />
+                            @item.TermName
+                        </div>
+                        <div> @item.COUNT</div>
+                    </a>
+                </li>
+            }
+            if (item.TermName == "Guaranteed")
+            {
+            <li>
+                <a href="#">
+                    <div>
+                        <img src="~/media/local-images/icons/status-guarented.svg" />
+                        @item.TermName
+                    </div>
+                    <div> @item.COUNT</div>
+                </a>
+            </li>
+            }
+            if (item.TermName == "Non Arrival")
+            {
+                <li>
+                    <a href="#">
+                        <div>
+                            <img src="~/media/local-images/icons/status-nonArrival.svg" />
+                            @item.TermName
+                        </div>
+                        <div>@item.COUNT</div>
+                    </a>
+                </li>
+            }
+            if (item.TermName == "Waiting")
+            {
+                <li>
+                    <a href="#">
+                        <div>
+                            <img src="~/media/local-images/icons/status-waitingList.svg" />
+                            @item.TermName
+                        </div>
+                        <div>@item.COUNT</div>
+                    </a>
+                </li>
+            }
+
+            if (item.TermName == "Cancelled")
+            {
+                <li>
+                    <a href="#">
+                        <div>
+                            <img src="~/media/local-images/icons/status-cancel.svg" />
+                            @item.TermName
+                        </div>
+                        <div>@item.COUNT</div>
+                    </a>
+                </li>
+            }
+            if (item.TermName == "In House")
+            {
+                <li>
+                    <a href="#">
+                        <div>
+                            <img src="~/media/local-images/icons/status-inHouse.svg" />
+                            @item.TermName
+                        </div>
+                        <div>@item.COUNT</div>
+                    </a>
+                </li>
+            }
+            if (item.TermName == "No Show")
+            {
+                <li>
+                    <a href="#">
+                        <div>
+                            @*<img src="~/media/local-images/icons/status-noShow.svg" />*@
+                            <img src="~/media/local-images/icons/status-guarented.svg" />
+                            @item.TermName
+                        </div>
+                        <div>@item.COUNT</div>
+                    </a>
+                </li>
+            }
+        }
+    }
+
+</ul>

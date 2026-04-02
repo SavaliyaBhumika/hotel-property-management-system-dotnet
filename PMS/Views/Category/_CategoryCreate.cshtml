@@ -1,0 +1,115 @@
+﻿@model DBconnection.Model.CategoryViewModel
+
+<div class="modal-dialog mw-650px modal-dialog-centered">
+    <div class="modal-content" id="myModalContent">
+        <div class="modal-header p-3">
+            <h2 id="Add" class="modal-heading"><span>Add</span> | Category</h2>
+            <h2 id="Edit" class="modal-heading"><span>Edit</span> | Category</h2>
+            <div class="btn btn-sm btn-icon btn-active-color-primary popup-close-img">
+                <span class="svg-icon svg-icon-1 " onclick="closeModal()">
+                    <img src="~/media/local-images/icons/cancel_black.png" />
+
+                </span>
+            </div>
+        </div>
+        <div class="modal-body m-0 p-3">
+
+            <form id="frmCategory" class="">
+                <div class="row">
+                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                        <div class="row mb-3">
+                            <div class="col-2">
+                                @Html.HiddenFor(c => c.CategoryID)
+                                @Html.HiddenFor(c => c.CompanyID)
+                                @Html.HiddenFor(c => c.PropertyID)
+                                @Html.HiddenFor(c => c.UpdateLog)
+                                @Html.HiddenFor(c => c.Status_Term)
+                                @Html.HiddenFor(c => c.jsonOldData)
+                                <label class="label-custom" for="">Code</label>
+                            </div>
+                            <div class="col-4">
+                                @Html.TextBoxFor(c => c.Code, new { @class = "input-field-custom", @required = "required" })
+                                <span asp-validation-for="Code" class="text-danger"></span>
+                            </div>
+                            <div class="col-2">
+                                <label class="label-custom" for="">Name</label>
+                            </div>
+                            <div class="col-4">
+                                @Html.TextBoxFor(c => c.CategoryName, new { @class = "input-field-custom", @required = "required" })
+                                <span asp-validation-for="CategoryName" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                        <div class="row mb-3">
+                            <div class="col-2">
+                                <label class="label-custom" for="">Parent</label>
+                            </div>
+                            <div class="col-10">
+                                @Html.DropDownListFor(c => c.RefCategoryID, new SelectList(
+                                     Model.parentCategory.Select(x => new { Value = x.CategoryID, Text = x.CategoryName}),
+                                     "Value", "Text" ), "Select Parent Category", new { @class = "select-menu" })
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                        <div class="row mb-3">
+                            <div class="col-2">
+                                <label class="label-custom" for="">Mapping</label>
+                            </div>
+                            <div class="col-10">
+                                @Html.DropDownListFor(c => c.MapCategoryName_Term, new SelectList(
+                                     Model.MapCategoryName.Select(x => new { Value = x.TermName, Text = x.TermName}),
+                                     "Value",
+                                     "Text"
+                                    ), "Select Mapping Category", new { @class = "select-menu", @required = "required" })
+                                <span asp-validation-for="MapCategoryName_Term" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                        <div class="row mb-3">
+                            <div class="col-2">
+                                <label class="label-custom" for="">Location</label>
+                            </div>
+                            <div class="col-9">
+                                <ul style="list-style:none;">
+
+                                    @{int iteration = 0;}
+                                    @foreach (var x in Model.Location)
+                                    {
+                                    <li class="li-With-HalfWitdth">
+                                        @Html.CheckBoxFor(c => Model.Location[iteration].IsCheckedLocation) <label class="label-custom mx-1" for="">@x.TransactionPointName</label>
+                                        @Html.HiddenFor(c => Model.Location[iteration].TransactionPointID)
+                                        @Html.HiddenFor(c => Model.Location[iteration].TransactionPointName)
+                                        @Html.HiddenFor(c => Model.Location[iteration].Location_Term)
+                                        @Html.HiddenFor(c => Model.Location[iteration].MapTransPointName_Term)
+                                    </li>
+
+                                        iteration = iteration + 1;
+                                    }
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer m-0 p-3">
+            <a class="btn cstm-secondary" onclick="closeModal()">Cancel</a>
+            @*<button type="submit" class="btn cstm-primary" onclick="save()">Submit</button>*@
+            @*<a class="btn cstm-primary" onclick="submitCategory(false)">Save</a>
+            <a class="btn cstm-primary" onclick="submitCategory(true)">Save & New</a>*@
+            <button id="saveCategory" href="javascript:" class="btn cstm-primary float-right" onclick="submitCategory(false)">
+                Save
+            </button>
+            <button id="saveNewCategory" href="javascript:" class="btn cstm-primary float-right" onclick="submitCategory(true)">
+                Save & New
+            </button>
+        </div>
+
+
+    </div>
+
+</div>

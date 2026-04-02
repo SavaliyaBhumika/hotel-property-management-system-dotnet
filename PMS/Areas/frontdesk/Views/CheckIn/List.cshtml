@@ -1,0 +1,43 @@
+﻿@{
+    ViewData["Title"] = "Arrival List";
+    Layout = "~/Views/Shared/_ReservationHeaderMenu.cshtml";
+}
+
+<div class="content d-flex flex-column flex-column-fluid">
+    <div class="container-fluid">
+        <div class="caption font-dark pull-left d-flex">
+            <h1 class="main-header-name">Arrival List</h1>
+        </div>
+
+        <div class="container-fluid p-0">
+            <div class="table-responsive">
+                <table id="arrivalListTable" class="table table-dashboard dt-responsive nowrap">
+                    <thead>
+                        <tr>
+                            <th class="width-100px">RES#</th>
+                            <th>Guest</th>
+                            <th class="width-50px">Room#</th>
+                            <th class="width-50px">Status</th>
+                            <th class="width-35px">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+                <div class="no-reocrd-img hide" id="norecoadpage">
+                    <img src="~/media/Error-images/no-record-found.svg" />
+                </div>
+            </div>
+           
+        </div>
+    </div>
+</div>
+
+<div class="modal" id="modalCheckInReservation" role="dialog" data-backdrop="false">
+
+</div>
+
+<div class="modal" id="modalCancelReservation" role="dialog" data-backdrop="false">
+
+</div>
+
+<script src="~/view_Js/ArrivalList.js"></script>

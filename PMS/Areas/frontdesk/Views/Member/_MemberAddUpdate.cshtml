@@ -1,0 +1,465 @@
+﻿@model DBconnection.Model.ViewModel.MemberViewModel
+<form id="frmMember" name="frmMember" action="javascript:;" method="post">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content">
+            <!-- Modal Header -->
+            <div class="modal-header">
+                <h2 id="Add" class="modal-heading"><span>Add</span> | Member</h2>
+                <h2 id="Edit" class="modal-heading"><span>Edit</span> | Member</h2>
+                <div class="btn btn-sm btn-icon btn-active-color-primary popup-close-img">
+                    <span class="svg-icon svg-icon-1 " onclick="closeModal()">
+                        <img src="~/media/local-images/icons/cancel_black.png" />
+
+                    </span>
+                </div>
+            </div>
+
+            <!-- Modal body -->
+            <div class="modal-body prevent-body-scroll-popup">
+
+                <div class="d-flex" id="ShowMenu">
+                    <div class="heading-popup margin-right-10px text-guest-width ">
+                        <span class="primary-text" id="displayName">@Html.DisplayFor(c => c.member.DisplayName)</span>
+                    </div>
+                    <div class="heading-popup margin-10px cursor-pointer" onclick="openBankDetailModal('@Model.member.MemberID')" title="Bank Detail">
+                        <img src="~/media/local-images/icons/fi-rr-bank.svg" />
+                    </div>
+                    <div class="heading-popup margin-10px cursor-pointer" onclick="openPreferencesModal('@Model.member.MemberID')" title="Preferences">
+                        <img src="~/media/local-images/icons/settings-sliders-icon.svg" />
+                    </div>
+                    <div class="heading-popup margin-10px cursor-pointer" onclick="openDocumentModal('@Model.member.MemberID')" title="Document">
+                        <img src="~/media/local-images/icons/guest-icon.svg" />
+                    </div>
+                    <div class="heading-popup margin-10px cursor-pointer" onclick="openComplainModal('@Model.member.MemberID')" title="Complain">
+                        <img src="~/media/local-images/icons/comment-circle-icon.svg" />
+                    </div>
+                    <div class="heading-popup margin-10px cursor-pointer" onclick="openCommentModal('@Model.member.MemberID')" title="Comment">
+                        <img src="~/media/local-images/icons/comment-square-icon.svg" />
+                    </div>
+                    <div class="heading-popup margin-10px mr-0 cursor-pointer" onclick="openLikeDislikeModal('@Model.member.MemberID')" title="LikeDislike">
+                        <img src="~/media/local-images/icons/like-icon.svg" />
+                    </div>
+                </div>
+                <div class="row mt-4">
+                    @Html.HiddenFor(c => c.member.MemberID)
+                    @Html.HiddenFor(c => c.member.CompanyID)
+                    @Html.HiddenFor(c => c.member.UpdateLog)
+
+                    <div class="col-xl-6 col-lg-12 col-md-12 col-sm-12 col-12">
+                        <h2 class="header-with-bg">Member General Info.</h2>
+
+                        <div class="row">
+
+                            <div class="col-3 mb-3">
+                                <br>
+                                <label class="label-custom">Name <span class="text-danger font-weight-bold">*</span></label>
+                            </div>
+                            <div class="col-9 mb-3">
+                                <div class="row">
+                                    <div class="col-2 pr-1">
+                                        <label class="label-custom opacity-50 d-block">(Title)</label>
+                                        @Html.DropDownListFor(c => c.member.Title, new SelectList(ViewBag.lstNameTitle, "Text", "Value"), "Title", new { @tabindex = "1" })
+                                        @Html.ValidationMessageFor(c => c.member.Title, "", new { @class = "text-danger" })
+                                    </div>
+                                    <div class="col-5 px-1">
+                                        <label class="label-custom opacity-50 d-block">(First Name)</label>
+                                        @Html.TextBoxFor(c => c.member.FirstName, new { @class = "input-field-custom", @tabindex = "2" })
+                                        @Html.ValidationMessageFor(c => c.member.FirstName, "", new { @class = "text-danger" })
+                                    </div>
+                                    <div class="col-5 pl-1">
+                                        <label class="label-custom opacity-50 d-block">(Last Name)</label>
+                                        @Html.TextBoxFor(c => c.member.LastName, new { @class = "input-field-custom", @tabindex = "3" })
+                                        @Html.ValidationMessageFor(c => c.member.LastName, "", new { @class = "text-danger" })
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-3 mb-3">
+                                <label class="label-custom">Contact#<span class="text-danger font-weight-bold">*</span></label>
+                            </div>
+                            <div class="col-9 mb-3">
+                                @Html.TextBoxFor(c => c.member.MobileNo, new { @class = "input-field-custom", @type = "text", @tabindex = "4" })
+                                @Html.ValidationMessageFor(c => c.member.MobileNo, "", new { @class = "text-danger" })
+                            </div>
+
+                            <div class="col-3 mb-3">
+                                <label class="label-custom">Gender<span class="text-danger font-weight-bold">*</span></label>
+                            </div>
+                            <div class="col-3 mb-3">
+                                @Html.DropDownListFor(c => c.member.Gender_Term, new SelectList(ViewBag.lstGenderList, "Value", "Text"), "Select Gender", new { @tabindex = "5" })
+                                @Html.ValidationMessageFor(c => c.member.Gender_Term, "", new { @class = "text-danger" })
+                            </div>
+
+                            <div class="col-2 mb-3">
+                                <label class="label-custom remove-whiteSpace">Date of Birth</label>
+                            </div>
+                            <div class="col-4 mb-3">
+                                @Html.TextBoxFor(c => c.member.DOB, new { @class = "input-field-custom datepicker", @tabindex = "6" })
+                            </div>
+
+                            <div class="col-3 mb-3">
+                                <label class="label-custom">Nationality</label>
+                            </div>
+                            <div class="col-9 mb-3">
+                                @Html.DropDownListFor(c => c.member.Nationality_Term, new SelectList(ViewBag.lstNationalityList, "Value", "Text"), "Nationality", new { @tabindex = "7" })
+                            </div>
+
+                            <div class="col-3 mb-3">
+                                <label class="label-custom">E-mail<span class="text-danger font-weight-bold">*</span></label>
+                            </div>
+                            <div class="col-9 mb-3">
+                                @Html.TextBoxFor(c => c.member.EMail, new { @class = "input-field-custom", @tabindex = "8" })
+                                @Html.ValidationMessageFor(c => c.member.EMail, "", new { @class = "text-danger" })
+                            </div>
+
+                            <div class="col-3 mb-3">
+                                <label class="label-custom">Company</label>
+                            </div>
+                            <div class="col-9 mb-3">
+                                @Html.TextBoxFor(c => c.member.CompanyName, new { @class = "input-field-custom", @tabindex = "9" })
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-6 col-lg-12 col-md-12 col-sm-12 col-12">
+                        <h2 class="header-with-bg">
+                            @Html.CheckBoxFor(c => c.member.FN_IsForeignNational, new { @onchange = "isForeignNational(this)", @tabindex = "10" })
+                            For Foreign Nationals Only
+                        </h2>
+
+                        <div class="row mt-4" id="foreignNational">
+
+                            <div class="col-2 mb-3">
+                                <label class="label-custom remove-whiteSpace">Country</label>
+                            </div>
+                            <div class="col-4 mb-3">
+                                @Html.DropDownListFor(c => c.member.FN_Country, new SelectList(ViewBag.lstForeginCountryList, "Value", "Text"), "Country", new { @tabindex = "11" })
+                            </div>
+
+                            <div class="col-2 mb-3">
+                                <label class="label-custom remove-whiteSpace">Visa#</label>
+                            </div>
+                            <div class="col-4 mb-3">
+                                @Html.TextBoxFor(c => c.member.FN_VISANo, new { @class = "input-field-custom", @tabindex = "16" })
+                            </div>
+
+                            <div class="col-2 mb-3">
+                                <label class="label-custom remove-whiteSpace">Passport#</label>
+                            </div>
+                            <div class="col-4 mb-3">
+                                @Html.TextBoxFor(c => c.member.FN_PassportNo, new { @class = "input-field-custom", @tabindex = "12" })
+                            </div>
+
+                            <div class="col-2 mb-3">
+                                <label class="label-custom remove-whiteSpace">Date of Issue</label>
+                            </div>
+                            <div class="col-4 mb-3">
+                                @Html.TextBoxFor(c => c.member.FN_VISADateOfIssue, new { @class = "input-field-custom datepicker", @tabindex = "17" })
+                            </div>
+
+                            <div class="col-2 mb-3">
+                                <label class="label-custom remove-whiteSpace">Date of Issue</label>
+                            </div>
+                            <div class="col-4 mb-3">
+                                @Html.TextBoxFor(c => c.member.FN_DateOfIssue, new { @class = "input-field-custom datepicker", @tabindex = "13" })
+                            </div>
+
+                            <div class="col-2 mb-3">
+                                <label class="label-custom remove-whiteSpace">Date of Expiry</label>
+                            </div>
+                            <div class="col-4 mb-3">
+                                @Html.TextBoxFor(c => c.member.FN_VISADateOfExpiry, new { @class = "input-field-custom datepicker", @tabindex = "18" })
+                            </div>
+
+                            <div class="col-2 mb-3">
+                                <label class="label-custom remove-whiteSpace">Date of Expiry</label>
+                            </div>
+                            <div class="col-4 mb-3">
+                                @Html.TextBoxFor(c => c.member.FN_DateOfExpiry, new { @class = "input-field-custom datepicker", @tabindex = "14" })
+                            </div>
+
+                            <div class="col-2 mb-3">
+                                <label class="label-custom remove-whiteSpace">Place of Issue</label>
+                            </div>
+                            <div class="col-4 mb-3">
+                                @Html.TextBoxFor(c => c.member.FN_VISAPlaceOfIssue, new { @class = "input-field-custom", @tabindex = "19" })
+                            </div>
+
+                            <div class="col-2 mb-3">
+                                <label class="label-custom remove-whiteSpace">Place of Issue</label>
+                            </div>
+                            <div class="col-4 mb-3">
+                                @Html.TextBoxFor(c => c.member.FN_PlaceOfIssue, new { @class = "input-field-custom", @tabindex = "15" })
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="row">
+                    <div class="col-12">
+                        <h2 class="header-with-bg d-flex justify-content-between pr-2">
+                            <span>Emergency Contact Details</span>
+                        </h2>
+                    </div>
+
+                    <div class="col-2 my-3">
+                        <label class="label-custom">Local Contact Name</label>
+                    </div>
+                    <div class="col-4 my-3">
+                        @Html.TextBoxFor(c => c.member.LocalContactName, new { @class = "input-field-custom", @tabindex = "20" })
+                    </div>
+
+                    <div class="col-2 my-3">
+                        <label class="label-custom">Local Contact#</label>
+                    </div>
+                    <div class="col-4 my-3">
+                        @Html.TextBoxFor(c => c.member.LocalContactNo, new { @class = "input-field-custom", @type = "text", @tabindex = "21" })
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-12">
+                        <h2 class="header-with-bg d-flex justify-content-between pr-2">
+                            <span>Member Other Info.</span><a onclick="openAddress();">Permanent Address</a>
+                            @Html.HiddenFor(c => c.member.PermanentAddressID)
+                        </h2>
+                    </div>
+
+                    <div class="col-5 mt-3">
+
+                        <div class="row">
+                            <div class="col-4 mb-3">
+                                <label class="label-custom">Member Type</label>
+                            </div>
+                            <div class="col-8 mb-3">
+                                @Html.DropDownListFor(c => c.member.MemberType_Term, new SelectList(ViewBag.lstMemberType, "Value", "Text"), "Select Member", new { @tabindex = "22" })
+                            </div>
+
+                            <div class="col-4 mb-3">
+                                <label class="label-custom">Occupation</label>
+                            </div>
+                            <div class="col-8 mb-3">
+                                @Html.DropDownListFor(c => c.member.Occupation_Term, new SelectList(ViewBag.lstOccupationType, "Value", "Text"), "Select Occupation", new { @tabindex = "23" })
+                            </div>
+
+                            <div class="col-4 mb-3">
+                                <label class="label-custom">Blood Group</label>
+                            </div>
+                            <div class="col-8 mb-3">
+                                @Html.DropDownListFor(c => c.member.BloodGroup_Term, new SelectList(ViewBag.lstBloodGroup, "Value", "Text"), "Select Blood Group", new { @tabindex = "24" })
+                            </div>
+
+                            <div class="col-4 mb-3">
+                                <label class="label-custom">Meal Preference Type</label>
+                            </div>
+                            <div class="col-8 mb-3">
+                                @Html.DropDownListFor(c => c.member.MealPreference_Term, new SelectList(ViewBag.lstMealPreferenceList, "Value", "Text"), "Select Meal Preference", new { @tabindex = "25" })
+                            </div>
+
+                            @*<div class="col-4 mb-3">
+                        <label class="label-custom">Status</label>
+                    </div>
+                    <div class="col-8 mb-3">
+                        @Html.DropDownListFor(c => c.member.Status_Term, new SelectList(ViewBag.lstStatusList, "Value", "Text"), "Select Status", new { @tabindex = "26" })
+                    </div>*@
+                        </div>
+
+
+                    </div>
+                    <div class="col-4 mt-3">
+                        <label class="label-custom d-block">Block Notes : </label>
+                        @Html.TextAreaFor(c => c.member.BlockNote, new { @class = "input-field-custom-textarea", @rows = "4", @tabindex = "27" })
+                    </div>
+                    <div class="col-3 mt-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <p class="photo-text">Photo</p>
+                            <p class="clear-text" onclick="clearProfile()">Clear</p>
+                        </div>
+                        @Html.TextBoxFor(c => c.member.Thumbnail, new { @type = "File", @accept = "image/png, image/jpeg, image/jpg, image/jfif, image/gif", @id = "memberProfileFileBrowser", @onchange = "loadFileImage(event)" })
+                        <img src="@( !string.IsNullOrEmpty(Model.member.Thumbnail) ? Model.member.Thumbnail : ViewBag.defaultPath )" class="photo-box" id="memberProfile" />
+                        @Html.HiddenFor(c => c.member.OldFileName, Model.member.OldFileName)
+                    </div>
+                </div>
+
+
+
+            </div>
+            <!-- Modal footer -->
+            <div class="modal-footer">
+                <button type="button" class="btn cstm-secondary" onclick="closeModal()">Cancel</button>
+                <button id="btn_member_save" class="btn cstm-primary" onclick="submitModal()">
+                    Save
+                </button>
+            </div>
+        </div>
+
+        <div class="modal" id="addressPopupModal" role="dialog" data-backdrop="false">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <!-- Modal Header -->
+                    <div class="modal-header">
+                        <h2 class="modal-heading">Permanent Address</h2>
+
+                        <div class="btn btn-sm btn-icon btn-active-color-primary popup-close-img">
+                            <span class="svg-icon svg-icon-1 " onclick="closeAddressModal()">
+                                <img src="~/media/local-images/icons/cancel_black.png" />
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Modal body -->
+                    <div class="modal-body">
+                        @Html.HiddenFor(c => c.memberAddress.AddressID)
+                        @Html.HiddenFor(c => c.memberAddress.UpdateLog)
+                        <div class="row">
+                            <div class="col-3 mb-3">
+                                <label class="label-custom">Address 1</label>
+                            </div>
+                            <div class="col-9 mb-3">
+                                @Html.TextAreaFor(c => c.memberAddress.Add1, new { @class = "input-field-custom-textarea", @rows = "2", @tabindex = "25" })
+                            </div>
+                            <div class="col-3 mb-3">
+                                <label class="label-custom">Address 2</label>
+                            </div>
+                            <div class="col-9 mb-3">
+                                @Html.TextAreaFor(c => c.memberAddress.Add2, new { @class = "input-field-custom-textarea", @rows = "2", @tabindex = "26" })
+                            </div>
+                            <div class="col-3 mb-3">
+                                <label class="label-custom">Post Code</label>
+                            </div>
+                            <div class="col-9 mb-3">
+                                @Html.TextBoxFor(c => c.memberAddress.ZipCode, new { @class = "input-field-custom", @tabindex = "27" })
+                            </div>
+                            <div class="col-3 mb-3">
+                                <label class="label-custom">City</label>
+                            </div>
+                            <div class="col-9 mb-3">
+                                @Html.TextBoxFor(c => c.memberAddress.City, new { @class = "input-field-custom", @rows = "2", @tabindex = "28" })
+                            </div>
+                            <div class="col-3 mb-3">
+                                <label class="label-custom">State</label>
+                            </div>
+                            <div class="col-9 mb-3">
+                                @Html.TextBoxFor(c => c.memberAddress.State, new { @class = "input-field-custom", @tabindex = "29" })
+                            </div>
+                            <div class="col-3 mb-3">
+                                <label class="label-custom">Country</label>
+                            </div>
+                            <div class="col-9 mb-3">
+                                @Html.TextBoxFor(c => c.memberAddress.Country, new { @class = "input-field-custom", @tabindex = "30" })
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Modal footer -->
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" onclick="closeAddressModal()">Cancel</button>
+                        <button type="button" class="btn btn-primary" onclick="closeAddressModal()">Save</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</form>
+
+<div class="modal" id="likeDislikeModal" role="dialog" data-backdrop="false"></div>
+
+<div class="modal" id="modalMemberBankDetails" role="dialog" data-backdrop="false"></div>
+
+<div class="modal" id="memberDocumentModal" role="dialog" data-backdrop="false"></div>
+
+<div class="modal" id="memberComplainModal" role="dialog" data-backdrop="false"></div>
+
+<div class="modal" id="memberCommentModal" role="dialog" data-backdrop="false"></div>
+
+<div class="modal" id="memberPreferencesModal" role="dialog" data-backdrop="false"></div>
+
+<!-- begin:: document viewer -->
+<div class="modal fade" id="documentViewerModalPopup" role="dialog" data-backdrop="false"></div>
+<!-- end::   document viewer-->
+<script src="~/view_Js/MemberDetail.js"></script>
+<script>
+
+    $('.datepicker').datepicker({
+        format: `${getDateFormat()}`,
+        todayHighlight: true,
+        weekStart: 0,
+        autoclose: true,
+        multidate: false,
+    });
+
+    var DateOfBirth = new Date($("#member_DOB").val())
+    DateOfBirth = new Date(DateOfBirth.getFullYear(), DateOfBirth.getMonth(), DateOfBirth.getDate());
+    $("#member_DOB").datepicker("update", DateOfBirth)
+
+    var FNVISADateOfIssue = new Date($("#member_FN_VISADateOfIssue").val())
+    FNVISADateOfIssue = new Date(FNVISADateOfIssue.getFullYear(), FNVISADateOfIssue.getMonth(), FNVISADateOfIssue.getDate());
+    $("#member_FN_VISADateOfIssue").datepicker("update", FNVISADateOfIssue)
+
+    var FNDateOfIssue = new Date($("#member_FN_DateOfIssue").val())
+    FNDateOfIssue = new Date(FNDateOfIssue.getFullYear(), FNDateOfIssue.getMonth(), FNDateOfIssue.getDate());
+    $("#member_FN_DateOfIssue").datepicker("update", FNDateOfIssue)
+
+    var FNVISADateOfExpiry = new Date($("#member_FN_VISADateOfExpiry").val())
+    FNVISADateOfExpiry = new Date(FNVISADateOfExpiry.getFullYear(), FNVISADateOfExpiry.getMonth(), FNVISADateOfExpiry.getDate());
+    $("#member_FN_VISADateOfExpiry").datepicker("update", FNVISADateOfExpiry)
+
+    var FNDateOfExpiry = new Date($("#member_FN_DateOfExpiry").val())
+    FNDateOfExpiry = new Date(FNDateOfExpiry.getFullYear(), FNDateOfExpiry.getMonth(), FNDateOfExpiry.getDate());
+    $("#member_FN_DateOfExpiry").datepicker("update", FNDateOfExpiry)
+
+    if ($("#member_FN_IsForeignNational").is(":checked")) {
+        $("#foreignNational input").prop("disabled", false);
+        $("#foreignNational select").prop("disabled", false);
+    }
+    else {
+        $("#foreignNational input").prop("disabled", true);
+        $("#foreignNational select").prop("disabled", true);
+    }
+
+
+    function isForeignNational(event) {
+        if (event.checked) {
+            $("#foreignNational input").prop("disabled", false);
+            $("#foreignNational select").prop("disabled", false);
+        }
+        else {
+            $("#foreignNational input").prop("disabled", true);
+            $("#foreignNational select").prop("disabled", true);
+        }
+    }
+
+
+    var MemberCityData = [];
+
+    $.getJSON('../../json/CityStateCountry.json', function (data) {
+        MemberCityData = data;
+    });
+
+    $("#memberAddress_City").typeahead({
+        hint: true,
+        highlight: true,
+        minLength: 2,
+        items: 10,
+        source: function (request, response) {
+            items = [];
+            map = {};
+            for (key in MemberCityData) {
+                if (MemberCityData[key].city.toUpperCase().indexOf(request.toUpperCase()) >= 0) {
+                    var SearchValues = MemberCityData[key].city + " , " + MemberCityData[key].state + " , " + MemberCityData[key].country;
+                    map[SearchValues] = MemberCityData[key];
+                    items.push(SearchValues);
+                }
+            }
+            response(items);
+        },
+        updater: function (item) {
+            $("#memberAddress_State").val(map[item].state);
+            $("#memberAddress_Country").val(map[item].country);
+            return map[item].city;
+        }
+    });
+
+</script>

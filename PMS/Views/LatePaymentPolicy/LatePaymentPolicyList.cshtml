@@ -1,0 +1,369 @@
+﻿
+@{
+    ViewData["Title"] = "LatePaymentPolicyList";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item">
+            <a href="javascript:" onclick="clearPropertyCookie()">Properties</a>
+        </li>
+        <li class="breadcrumb-item">
+            <a class="cursor-pointer" onclick="SWitchDashbord()">Switchboard</a>
+        </li>
+        <li class="breadcrumb-item">Late Payment Policy </li>
+    </ol>
+</nav>
+
+<div class="content d-flex flex-column flex-column-fluid"
+     id="kt_content">
+    <div class="container-fluid">
+        <div class="caption font-dark pull-left d-flex">
+            <h1 class="main-header-name">Late Payment Policy List</h1>
+            <a class="btn btn-circle btn-icon-only btn-default" onclick="openModal('', true)"><i class="fas fa-plus-circle"></i></a>
+        </div>
+        <div class="table-responsive">
+            <table id="LatePaymentPolicyDatatable" class="table table-dashboard dt-responsive nowrap" width="100%" cellspacing="0">
+                <thead>
+                    <tr>
+                        @*<th>#</th>*@
+                        <th class="type-width">Min Days</th>
+                        <th>Max Days</th>
+                        <th>Charge Per Day</th>
+                        <th class="action-width">Action</th>
+                    </tr>
+                </thead>
+            </table>
+        </div>
+        <div class="no-reocrd-img hide" id="norecoadpage">
+            <img src="~/media/Error-images/no-record-found.svg" />
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="myModal" role="dialog" data-backdrop="false"></div>
+
+
+@section scripts
+    {
+
+    <script src="~/view_Js/LatePaymentPolicy.js"></script>
+    @*<script type="text/Javascript">
+        let baseURL = getBaseURL();
+        let tokenvalue = getToken();
+        BindSkeleton('line', $("#LatePaymentPolicyDatatable").parent());
+        $(window).on('load', function () {
+            let data = {
+                CompanyID: getEncryptedCompanyID(),
+                PropertyID: gePropertyID(),
+                PageNum: 1,
+                PageSize: 10
+            }
+            $.ajax({
+                type: "POST",
+                data: JSON.stringify(data),
+                url: `${baseURL}/LatePaymentPolicy/GetLatePaymentPolicyList`,
+                contentType: "application/json;charset=utf-8",
+                dataType: "json",
+                headers: {
+                    'Authorization': 'Bearer ' + tokenvalue
+                },
+                success: function (data) {
+                    RemoveSkeleton($("#LatePaymentPolicyDatatable").parent());
+                    if (data != null && data.data.length > 0) {
+                        var dataArray = [];
+                        for (key in data.data) {
+
+                            var ActionToAppend = "";
+
+                            ActionToAppend += '<a class="btn table-btns table-update-button" onclick="openModal(\'' + data.data[key].latePaymentID + '\',\'' + false + '\')"></a> <a class="btn table-btns table-delete-button" id="itemObject_' + key + '" data-itemObject=' + JSON.stringify(data.data[key]) + '  onclick="DeletelatePayment( event  ,\'' + data.data[key].latePaymentID + '\',\'' + data.data[key].latePaymentID + '\',\'' + data.data[key].updatelog + '\')"></a >';
+
+                            dataArray.push({ "minDays": data.data[key].minDays, "maxDays": data.data[key].maxDays, "chargePerDay": data.data[key].chargePerDay, "Action": ActionToAppend });
+
+                        }
+
+                        $('#LatePaymentPolicyDatatable').DataTable({
+                            data: dataArray,
+                            columns: [
+                                { "data": "minDays" },
+                                { "data": "maxDays" },
+                                { "data": "chargePerDay" },
+                                {
+                                    "data": "Action",
+                                    className: "text-align-right",
+                                    orderable: false
+                                }
+                            ],
+                        });
+                    }
+                    else {
+                        $('#LatePaymentPolicyDatatable').hide();
+
+                        $('#norecoadpage').removeClass('hide');
+                    }
+                    let actionLogData = {
+                        CompanyID: getEncryptedCompanyID(),
+                        PropertyID: gePropertyID(),
+                        UserID: getUserID(),
+                        PageURL: window.location.href,
+                        AssociationType_Term: 'LatePaymentPolicy',
+                        OperationType_Term: 'SELECT',
+                        EntityName: 'res_latepaymentpolicy',
+                        APIName: `${baseURL}/LatePaymentPolicy/GetLatePaymentPolicyList`,
+                        MethodName: 'res_latepaymentpolicy_GetList',
+                        Narration: 'Get List of Floor'
+                    }
+                    actionLog(actionLogData);
+                },
+                error: function (response) {
+                    notify("error", "Error", response.message);
+                }
+            });
+
+
+
+        });
+
+        function openModal(latePaymentID, isNew) {
+            if (isNew) {
+                $("#Add").addClass("display");
+                $("#Edit").removeClass("display");
+            }
+            let data = {
+                'companyId': getEncryptedCompanyID(),
+                'propertyId': gePropertyID(),
+                'latePaymentID': latePaymentID,
+                'isNew': isNew
+            };
+            showLoader();
+            $.ajax({
+                type: "POST",
+                url: '/LatePaymentPolicy/AddLatePaymentPolicy',
+                //contentType: "application/json;charset=utf-8",
+                data: data,
+                //datatype: "json",
+                headers: {
+                    'Authorization': 'Bearer ' + tokenvalue
+                },
+                success: function (data) {
+
+                    $('#myModal').html(data);
+                    $("#myModal").modal('show');
+                    $("#frmLpp").removeData('validator');
+                    $("#frmLpp").removeData('unobtrusiveValidation');
+                    $.validator.unobtrusive.parse("#frmLpp");
+                    if (isNew == true) {
+                        $("#Edit").addClass('hide');
+                        $("#Add").removeClass('hide');
+                    }
+                    else {
+                        $("#Add").addClass('hide');
+                        $("#Edit").removeClass('hide');
+                    }
+                    hideLoader();
+                },
+                error: function () {
+                    notify("error", "Error", "Contain Load Fail");
+                    hideLoader();
+                }
+            });
+        }
+        function closeModal() {
+            $('#myModal').html('');
+            $("#myModal").modal('hide');
+        }
+
+
+        function submitLatePaymentPolicy(isSaveNew) {
+
+            let data = $("#frmLpp").serialize();
+            let latePaymentID = $("#LatePaymentID").val();
+
+            if ($("#frmLpp").valid()) {
+                if (latePaymentID == null || latePaymentID == '') {
+                    showLoader();
+                    $.ajax({
+                        type: "POST",
+                        url: `${baseURL}/LatePaymentPolicy/InsertLatePaymentPolicy`,
+                        dataType: 'json',
+                        contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+                        data: data,
+                        headers: {
+                            'Authorization': 'Bearer ' + tokenvalue
+                        },
+                        success: function (data) {
+                            let actionData = {
+                                CompanyID: getEncryptedCompanyID(),
+                                PropertyID: gePropertyID(),
+                                AssociationID: data.data,
+                                UserID: getUserID(),
+                                PageURL: window.location.href,
+                                AssociationType_Term: 'LatePaymentPolicy',
+                                OperationType_Term: 'INSERT',
+                                EntityName: 'res_latepaymentpolicy',
+                                APIName: `${baseURL}/LatePaymentPolicy/InsertLatePaymentPolicy`,
+                                MethodName: 'res_latepaymentpolicy_Insert',
+                                NewJSON: JSON.stringify(data),
+                                Narration: 'LatePayment ' + $("#LatePaymentID").val() + ' is Inserted'
+                            }
+                            actionLog(actionData);
+                            if (isSaveNew) {
+                                $('#myModal form')[0].reset();
+                            }
+                            else {
+                                closeModal();
+                                window.location.reload();
+                            }
+                            hideLoader();
+                            notify("success", "Success", data.message);
+                            //closeModal();
+                            //window.location.reload();
+                        },
+                        error: function (response) {
+                            notify("error", "Error", response.message);
+                            hideLoader();
+                        }
+                    });
+                }
+                else {
+                    showLoader();
+                    $.ajax({
+                        type: "POST",
+                        url: `${baseURL}/LatePaymentPolicy/UpdateLatePaymentPolicy`,
+                        dataType: 'json',
+                        contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+                        data: data,
+                        headers: {
+                            'Authorization': 'Bearer ' + tokenvalue
+                        },
+                        success: function (data) {
+                            let actionData = {
+                                CompanyID: getEncryptedCompanyID(),
+                                PropertyID: gePropertyID(),
+                                AssociationID: $("#LatePaymentID").val(),
+                                UserID: getUserID(),
+                                PageURL: window.location.href,
+                                AssociationType_Term: 'LatePaymentPolicy',
+                                OperationType_Term: 'UPDATE',
+                                EntityName: 'res_latepaymentpolicy',
+                                APIName: `${baseURL}/LatePaymentPolicy/UpdateLatePaymentPolicy`,
+                                MethodName: 'res_latepaymentpolicy_Update',
+                                NewJSON: JSON.stringify(data),
+                                OldJSON: $("#jsonOldData").val(),
+                                Narration: 'LatePayment ' + $("#LatePaymentID").val() + ' is Updated'
+                            }
+                            actionLog(actionData);
+                            if (isSaveNew) {
+                                $('#myModal form')[0].reset();
+                            }
+                            else {
+                                closeModal();
+                                window.location.reload();
+                            }
+                            hideLoader();
+                            notify("success", "Success", data.message);
+                            //closeModal();
+                            //window.location.reload();
+                        },
+                        error: function (response) {
+                            notify("error", "Error", response.message);
+                            hideLoader();
+                        }
+                    });
+                }
+            }
+
+        }
+
+        //function DeleteEmailTemplate(latePaymentID, updatelog) {
+
+        //    $.ajax({
+        //        type: "GET",
+        //        url: `${baseURL}/LatePaymentPolicy/DeleteLatePaymentPolicy?${$.param({ "LatePaymentID": latePaymentID, "updateLog": updatelog })}`,
+        //        contentType: "application/json;charset=utf-8",
+        //        dataType: "json",
+        //        headers: {
+        //            'Authorization': 'Bearer ' + tokenvalue
+        //        },
+        //        success: function (data) {
+        //            window.location.reload();
+        //            notify("success", "Success", data.message);
+        //        },
+        //        error: function (response) {
+        //            //toastr.error('Error', response);
+        //            notify("error", "Error", response.message);
+        //        }
+        //    });
+        //}
+
+        function DeletelatePayment(e, latePaymentID, latePaymentID, updateLog, rowID) {
+            let item = $("#itemObject_" + rowID).data("itemobject");
+            e.preventDefault();
+            Swal.fire({
+                title: "<strong> Confirm ?  </strong>",
+                icon: "question",
+                html:
+                    "Are you sure want to delete  <b>" + latePaymentID + "</b> ?",
+                showCloseButton: true,
+                showCancelButton: true,
+                focusConfirm: false,
+                confirmButtonText: "Yes",
+                confirmButtonAriaLabel: "Thumbs up, great!",
+                cancelButtonText: "Cancle",
+                cancelButtonAriaLabel: "No",
+                customClass: {
+                    confirmButton: 'swal2-deny' //insert class here
+                }
+            }).then((result) => {
+                if (latePaymentID != null && latePaymentID != undefined && latePaymentID != "") {
+                    $.ajax({
+                        type: "GET",
+                        url: `${baseURL}/LatePaymentPolicy/DeleteLatePaymentPolicy?${$.param({ "LatePaymentID": latePaymentID, "updateLog": updateLog })}`,
+                        contentType: "application/json;charset=utf-8",
+                        dataType: "json",
+                        cache: false,
+                        beforeSend: function () {
+                            showLoader();
+                        },
+                        headers: {
+                            'Authorization': 'Bearer ' + tokenvalue
+                        },
+                        success: function (res) {
+                            if (res.success) {
+                                notify("success", "Success", res.message);
+                                let actionLogData = {
+                                    CompanyID: getEncryptedCompanyID(),
+                                    PropertyID: gePropertyID(),
+                                    AssociationID: latePaymentID,
+                                    UserID: getUserID(),
+                                    PageURL: window.location.href,
+                                    AssociationType_Term: 'LatePaymentPolicy',
+                                    OperationType_Term: 'DELETE',
+                                    EntityName: 'res_latepaymentpolicy',
+                                    APIName: `${baseURL}/LatePaymentPolicy/DeleteLatePaymentPolicy`,
+                                    MethodName: 'res_latepaymentpolicy_Delete',
+                                    OldJSON: JSON.stringify(item),
+                                    Narration: 'latePayment ' + latePaymentID + ' is Deleted'
+                                }
+                                actionLog(actionLogData);
+                                window.location.reload();
+                            }
+                            else {
+                                hideLoader();
+                                notify("error", "Error", res.message);
+                            }
+                        },
+                        error: function (err) {
+                            hideLoader();
+                            notify("error", "Error", err.responseText);
+                        }
+                    });
+                }
+            });
+        }
+
+    </script>*@
+}
+

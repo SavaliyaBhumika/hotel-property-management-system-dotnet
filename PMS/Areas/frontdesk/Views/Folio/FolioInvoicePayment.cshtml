@@ -1,0 +1,141 @@
+﻿@model List<dynamic>
+@{
+    ViewData["Title"] = "FolioInvoicePayment";
+    Layout = "~/Views/Shared/_ReservationHeaderMenu.cshtml";
+}
+
+<div class="content content-less-height d-flex flex-column flex-column-fluid">
+    <div class="container-fluid">
+        <div class="caption font-dark pull-left d-flex">
+            <h1 class="main-header-name">Folio Invoice Payment - <span class="cursor-pointer" id="folioName" onclick="ViewFolioPage('@ViewBag.folioId','@ViewBag.reservationId','@ViewBag.folioName','@ViewBag.memberId','@ViewBag.roomId')">@ViewBag.folioName</span></h1>
+        </div>
+        <div class="container-fluid pt-4">
+            <div class="row mb-4">
+                <div class="col-3">
+                    <div class="heading-popup d-flex align-items-center justify-content-between">
+                        <div class="font-18px">
+                            <input id="FolioId" type="hidden" value="@ViewBag.folioId">
+                            <input id="ReservationId" type="hidden" value="@ViewBag.reservationId">
+                            <input id="MemberId" type="hidden" value="@ViewBag.memberId">
+                            <input id="RoomId" type="hidden" value="@ViewBag.roomId">
+                            <input id="CheckInDate" type="hidden">
+                            <input id="reservationStatus" type="hidden">
+
+                            <label class="label-custom opacity-50">Folio# : </label>
+                            <span class="font-weight-500" id="foliono"></span>
+                        </div>
+                        <div class="font-18px">
+                            <label class="label-custom opacity-50">Room# : </label>
+                            <span class="font-weight-500" id="roomno"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-5">
+                    <div class="heading-popup d-flex align-items-center justify-content-between">
+                        <div class="font-18px">
+                            <label class="label-custom opacity-50">Arrival : </label>
+                            <span class="font-weight-500" id="arrivalDate"></span>
+                        </div>
+                        <div class="font-18px">
+                            <label class="label-custom opacity-50">Departure : </label>
+                            <span class="font-weight-500" id="depatureDate"></span>
+                        </div>
+                        <div class="font-18px">
+                            <label class="label-custom opacity-50">Nights/Months : </label>
+                            <span class="font-weight-500" id="nights">0</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-4">
+                    <div class="heading-popup d-flex align-items-center justify-content-between">
+                        <div class="font-18px">
+                            <label class="label-custom opacity-50">Rate Card : </label>
+                            <span class="font-weight-500" id="rateCard"></span>
+                        </div>
+                        <div class="font-18px">
+                            <label class="label-custom opacity-50">Balance : </label>
+                            <span class="font-weight-500" id="balance">0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-5">
+                    <form action="javascript:;" id="frmPayment" name="frmPayment">
+                        <h2 class="header-with-bg mb-3">Invoice Payment</h2>
+                        <div class="row">
+                            <div class="col-4 mb-3">
+                                <label class="label-custom">MOP</label>
+                            </div>
+                            <div class="col-8 mb-3">
+                                @Html.DropDownList("ddlPaymentMOP", new SelectList(ViewBag.lstMOP, "TermName", "TermName"), "MOP", new { @onchange = "fnddlPaymentMOPChange();", @required = "required", @class = "required" })
+                            </div>
+                            <div class="col-4 mb-3">
+                                <label class="label-custom">Payment Acct</label>
+                            </div>
+                            <div class="col-8 mb-3">
+                                <select name="ddlPaymentPaymentAcct" id="ddlPaymentPaymentAcct" class="required" required>
+                                    <option value="">Payment Acct</option>
+                                </select>
+                            </div>
+                            <div class="col-4 mb-3">
+                                <label class="label-custom">Amount</label>
+                            </div>
+                            <div class="col-8 mb-3">
+                                <input class="input-type-number text-align-right required" required type="number" name="txtPaymentAmount" id="txtPaymentAmount" value="0" min="0">
+                            </div>
+                            <div class="col-4 mb-3">
+                                <label class="label-custom">Notes</label>
+                            </div>
+                            <div class="col-8 mb-3">
+                                <textarea class="input-field-custom-textarea" name="txtPaymentNotes" id="txtPaymentNotes" rows="2"></textarea>
+                            </div>
+                            <div class="col-12">
+                                <button id="btn_res_payment_save" type="button" class="btn btn-primary float-right" onclick="fnSavePaymentFunction('@ViewBag.reservationId','@ViewBag.folioId','@ViewBag.memberId')">Save</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="col-7">
+                    <h2 class="header-with-bg mb-3">Invoice List</h2>
+                    <table id="unbilledList" class="table table-dashboard dt-responsive nowrap">
+                        <thead>
+                            <tr>
+                                <th><input type="checkbox" id="checkAll" onclick="selectAllBill()"/></th>
+                                <th class="pl-2">Invoice#</th>
+                                <th>Date</th>
+                                <th class="text-align-right">Bill Amount</th>
+                                <th class="text-align-right">Received</th>
+                                <th class="text-align-right">Due</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @{int iteration1 = 0;
+                                int iditeration = 0;
+                                }
+                            @foreach (var item in Model)
+                            {
+                                if (Model[iteration1].DueAmt > 0)
+                                {
+                                    <tr>
+                                        <td><input type="checkbox" id="detail_@iditeration" data-dueAmt="@Model[iteration1].DueAmt" data-itemObject="@Model[iteration1]" onclick="fnCalculateAmt('@Model[iteration1].DueAmt','@iditeration')"/></td>
+                                        <td class="pl-2">@Model[iteration1].InvoiceNo</td>
+                                        <td data-convert-date="@Model[iteration1].InvoiceDate">@Model[iteration1].InvoiceDate</td>
+                                        <td class="text-align-right">@Model[iteration1].BillAmt</td>
+                                        <td class="text-align-right">@Model[iteration1].ReceivedAmt</td>
+                                        <td class="text-align-right">@Model[iteration1].DueAmt</td>
+                                    </tr>
+                                    iditeration = iditeration + 1;
+                                }
+                                iteration1 = iteration1 + 1;
+                            }
+
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="~/view_Js/FolioInvoicePayment.js"></script>

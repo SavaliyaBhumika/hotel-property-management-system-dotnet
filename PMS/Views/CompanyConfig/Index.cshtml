@@ -1,0 +1,18 @@
+﻿
+@{
+    ViewData["Title"] = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+
+<div id="companyconfigList"></div>
+
+@section scripts {
+    <script src="~/view_Js/CompanyConfiguration.js"></script> 
+    <script type="text/Javascript">
+        $(document).ready(function () {
+            loadDropdownList();
+        });
+    </script>
+}
+

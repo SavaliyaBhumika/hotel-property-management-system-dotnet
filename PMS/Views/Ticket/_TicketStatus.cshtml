@@ -1,0 +1,135 @@
+﻿@model DBconnection.Model.TicketViewModel
+<div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2 id="Add" class="modal-heading">Ticket Status Update</h2>
+            <div class="btn btn-sm btn-icon btn-active-color-primary popup-close-img">
+                <span class="svg-icon svg-icon-1 " onclick="closeTicketStatusModal()">
+                    <img src="~/media/local-images/icons/cancel_black.png" />
+                </span>
+            </div>
+        </div>
+        <div class="modal-body">
+            <form id="ticketStatusForm">
+                <div class="row mt-1">
+                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                        <div class="row mt-4">
+                            <div class="col-1 mb-3">
+                                @Html.HiddenFor(c => c.ticketModel.TicketID)
+                                @Html.HiddenFor(c => c.ticketModel.TicketNo)
+                                @Html.HiddenFor(c => c.ticketModel.TicketTitle)
+                                @Html.HiddenFor(c => c.ticketModel.TicketCategory_Term)
+                                @Html.HiddenFor(c => c.ticketModel.TicketNote)
+                                @Html.HiddenFor(c => c.ticketModel.TicketDate)
+                                @Html.HiddenFor(c => c.ticketModel.TicketBy)
+                                @Html.HiddenFor(c => c.ticketModel.TicketBy_Term)
+                                @Html.HiddenFor(c => c.ticketModel.Priority_Term)
+                                @Html.HiddenFor(c => c.ticketModel.RoomID)
+                                @Html.HiddenFor(c => c.ticketModel.RoomTypeID)
+                                @Html.HiddenFor(c => c.ticketModel.TurnAroundTime)
+                                @Html.HiddenFor(c => c.ticketModel.TicketAssignTo)
+                                @Html.HiddenFor(c => c.ticketModel.AssignOn)
+                                @Html.HiddenFor(c => c.ticketModel.IsVarified)
+                                @Html.HiddenFor(c => c.ticketModel.IssueRelatedType_Term)
+                                @Html.HiddenFor(c => c.ticketModel.Location_Term)
+                                <label class="label-custom">Title :</label>
+                            </div>
+                            <div class="col-3 mb-3">
+                                @Html.DisplayFor(c => c.ticketModel.TicketTitle)
+                            </div>
+                            <div class="col-1 mb-3">
+                                <label class="label-custom">Category :</label>
+                            </div>
+                            <div class="col-3 mb-3">
+                                @Html.DisplayFor(c => c.ticketModel.TicketCategory_Term)
+                            </div>
+                            <div class="col-1 mb-3">
+                                <label class="label-custom">Generate :</label>
+                            </div>
+                            <div class="col-3 mb-3">
+                                @Html.DisplayFor(c => c.ticketModel.TicketBy_Term)
+                            </div>
+                            <div class="col-1 mb-3">
+                                <label class="label-custom">Related To :</label>
+                            </div>
+                            <div class="col-3 mb-3">
+                                @Html.DisplayFor(c => c.ticketModel.IssueRelatedType_Term)
+                            </div>
+                            <div class="col-1 mb-3">
+                                <label class="label-custom">Priority :</label>
+                            </div>
+                            <div class="col-3 mb-3">
+                                @Html.DisplayFor(c => c.ticketModel.Priority_Term)
+                            </div>
+                            <div class="col-1 mb-3">
+                                <label class="label-custom">Status :</label>
+                            </div>
+                            <div class="col-3 mb-3">
+                                @Html.DropDownListFor(c => c.ticketModel.TicketStatus_Term, new SelectList(ViewBag.lstTicketStatus, "Value", "Text"), "Select Status", new { @tabindex = "5" })
+                            </div>
+                            <div class="col-4 mb-3">
+                                <div class="row">
+                                    <div class="col-3">
+                                        <label class="label-custom">Is Verified :</label>
+                                    </div>
+                                    @if (Model.ticketModel.IsVarified)
+                                    {
+                                        <div class="col-1"><label class="label-custom">YES</label></div>
+                                        <div class="col-1"> <input name="allocate" type="radio" id="verifiedYes" checked onclick="fnShowHideVerified()" /></div>
+                                        <div class="col-1"><label class="label-custom">NO</label></div>
+                                        <div class="col-1"> <input name="allocate" type="radio" id="verifiedNo" onclick="fnShowHideVerified()" /></div>
+                                        <div class="col-5"></div>
+                                    }
+                                    else
+                                    {
+                                        <div class="col-1"><label class="label-custom">YES</label></div>
+                                        <div class="col-1"> <input name="allocate" type="radio" id="verifiedYes" onclick="fnShowHideVerified()" /></div>
+                                        <div class="col-1"><label class="label-custom">NO</label></div>
+                                        <div class="col-1"> <input name="allocate" type="radio" id="verifiedNo" checked onclick="fnShowHideVerified()" /></div>
+                                        <div class="col-5"></div>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="divVerified" @(@Model.ticketModel.IsVarified == true ? Html.Raw(" class=\"col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12\"") : Html.Raw(" class=\"col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 hide\""))>
+                        <div class="row">
+                            <div class="col-4">
+                                <div class="row">
+                                    <div class="col-4 mb-3">
+                                        <label class="label-custom">Verified By</label>
+                                    </div>
+                                    <div class="col-8 mb-3">
+                                        @Html.DropDownListFor(c => c.ticketModel.VarifiedBy, new SelectList(ViewBag.lstUser, "UserID", "DisplayUserName"), "Select Verified By", new { @tabindex = "5" })
+                                        @Html.ValidationMessageFor(c => c.ticketModel.TicketCategory_Term, "", new { @class = "text-danger" })
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-4 mb-3">
+                                        <label class="label-custom">Verified on</label>
+                                    </div>
+                                    <div class="col-8 mb-3">
+                                        @Html.TextBoxFor(c => c.ticketModel.VarifiedOn, new { @class = "input-field-custom datepicker", @tabindex = "3" })
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-2 mb-3">
+                                <label class="label-custom">Verified Note</label>
+                            </div>
+                            <div class="col-6 mb-3">
+                                @Html.TextAreaFor(c => c.ticketModel.VarifyNote, new { @class = "input-field-custom-textarea", @rows = "4", @tabindex = "27" })
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn cstm-secondary" onclick="closeTicketStatusModal()">Cancel</button>
+            <button id="btn_Status_save" class="btn cstm-primary" onclick="UpdateTicketStatus()">
+                Save
+            </button>
+        </div>
+    </div>
+</div>

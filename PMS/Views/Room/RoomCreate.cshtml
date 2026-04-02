@@ -1,0 +1,335 @@
+﻿@model DBconnection.Model.RoomViewModel
+
+@{
+    ViewData["Title"] = "RoomCreate";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<link href="~/dropzone/dropzone.css" rel="stylesheet" />
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item">
+            <a href="javascript:" onclick="clearPropertyCookie()">Properties</a>
+        </li>
+        <li class="breadcrumb-item">
+            <a class="cursor-pointer" onclick="SWitchDashbord()">Switchboard</a>
+        </li>
+        <li class="breadcrumb-item"> <a href="@Url.Action("RoomList", "Room")">Room</a></li>
+        <li class="breadcrumb-item">Add</li>
+    </ol>
+</nav>
+<div class="content d-flex flex-column flex-column-fluid"
+     id="kt_content">
+    <div class="container-fluid">
+        <div class="caption font-dark pull-left d-flex">
+            <h1 class="main-page-header">Add Room</h1>
+        </div>
+        <form id="frmRoom">
+            @*<div class="row">*@
+            <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                <div class="row mb-3">
+                    <div class="col-2">
+                        @Html.HiddenFor(c => c.RoomModel.CompanyID)
+                        @Html.HiddenFor(c => c.RoomModel.PropertyID)
+                        @Html.HiddenFor(c => c.RoomModel.Status_Term)
+                        @Html.HiddenFor(c => c.RoomModel.CurrentStatus_Term)
+
+                        <label class="label-custom" for="">Room#</label>
+                    </div>
+                    <div class="col-4">
+                        @Html.TextBoxFor(c => c.RoomModel.RoomNo, new { @class = "input-field-custom", @onchange = "fillKey()", @required = "required" })
+                        <span asp-validation-for="RoomModel.RoomNo" class="text-danger"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                <div class="row mb-3">
+                    <div class="col-2">
+                        <label class="label-custom" for="">Room Type</label>
+                    </div>
+                    <div class="col-4">
+                        @Html.DropDownListFor(c => c.RoomModel.RoomTypeID, new SelectList(
+                             Model.Roomtype.Select(x => new { Value = x.RoomTypeID, Text = x.RoomTypeName }),
+                             "Value",
+                             "Text"
+                            ), "Select RoomType Name", new { @class = "select-menu", @required = "required" })
+                        <span asp-validation-for="RoomModel.RoomTypeID" class="text-danger"></span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                <div class="row mb-3">
+                    <div class="col-2">
+                        <label class="label-custom" for="">Wing</label>
+                    </div>
+                    <div class="col-4">
+                        @Html.DropDownListFor(c => c.RoomModel.WingID, new SelectList(
+                             Model.WingList.Select(x => new { Value = x.WingID, Text = x.WingName }),
+                             "Value",
+                             "Text"
+                            ), "Select Wing", new { @class = "select-menu", @onchange = "fillFloorList()", @required = "required" })
+                        <span asp-validation-for="RoomModel.WingID" class="text-danger"></span>
+                    </div>
+                    <div class="col-6"></div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-2">
+                        <label class="label-custom" for="">Floor</label>
+                    </div>
+                    <div class="col-4">
+                        @Html.DropDownListFor(c => c.RoomModel.FloorID, new SelectList(
+Model.WingFloorList.Select(x => new { Value = x.FloorID, Text = x.FloorNo }), "Value", "Text"), "Select Floor", new { @class = "select-menu", @required = "required" })
+                        <span asp-validation-for="RoomModel.FloorID" class="text-danger"></span>
+                    </div>
+                </div>
+            </div>
+            @*</div>*@
+            <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                <div class="row mb-3">
+                    <div class="col-2 mb-3">
+                        <label class="label-custom" for="">Key</label>
+                    </div>
+                    <div class="col-4 mb-3">
+                        @Html.TextBoxFor(c => c.RoomModel.KeyNo, new { @class = "input-field-custom", @required = "required" })
+                        <span asp-validation-for="RoomModel.KeyNo" class="text-danger"></span>
+                    </div>
+                    <div class="col-6 mb-3"></div>
+                    <div class="col-2">
+                        <label class="label-custom" for="">Ext. No</label>
+                    </div>
+                    <div class="col-4">
+                        @Html.TextBoxFor(c => c.RoomModel.ExtensionNo, new { @class = "input-field-custom", @required = "required" })
+                        <span asp-validation-for="RoomModel.ExtensionNo" class="text-danger"></span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                <div class="row mb-3">
+                    <div class="col-2">
+                        <label class="label-custom" for="">Minimal HKP</label>
+                    </div>
+                    <div class="col-1">
+                        @Html.CheckBox("miniHKP1") <label id="minilabel1" class="label-custom mx-1" for="">Mon</label>
+                    </div>
+                    <div class="col-1">
+                        @Html.CheckBox("miniHKP2") <label id="minilabel2" class="label-custom mx-1" for="">Tue</label>
+                    </div>
+                    <div class="col-1">
+                        @Html.CheckBox("miniHKP3") <label id="minilabel3" class="label-custom mx-1" for="">Wed</label>
+                    </div>
+                    <div class="col-1">
+                        @Html.CheckBox("miniHKP4") <label id="minilabel4" class="label-custom mx-1" for="">Thu</label>
+                    </div>
+                    <div class="col-1">
+                        @Html.CheckBox("miniHKP5") <label id="minilabel5" class="label-custom mx-1" for="">Fri</label>
+                    </div>
+                    <div class="col-1">
+                        @Html.CheckBox("miniHKP6") <label id="minilabel6" class="label-custom mx-1" for="">Sat</label>
+                    </div>
+                    <div class="col-1">
+                        @Html.CheckBox("miniHKP7") <label id="minilabel7" class="label-custom mx-1" for="">Sun</label>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                <div class="row mb-3">
+                    <div class="col-2">
+                        <label class="label-custom" for="">Full HKP</label>
+                    </div>
+                    <div class="col-1">
+                        @Html.CheckBox("fullHKP1") <label id="fulllabel1" class="label-custom mx-1" for="">Mon</label>
+                    </div>
+                    <div class="col-1">
+                        @Html.CheckBox("fullHKP2") <label id="fulllabel2" class="label-custom mx-1" for="">Tue</label>
+                    </div>
+                    <div class="col-1">
+                        @Html.CheckBox("fullHKP3") <label id="fulllabel3" class="label-custom mx-1" for="">Wed</label">
+                    </div>
+                    <div class="col-1">
+                        @Html.CheckBox("fullHKP4") <label id="fulllabel4" class="label-custom mx-1" for="">Thu</label>
+                    </div>
+                    <div class="col-1">
+                        @Html.CheckBox("fullHKP5") <label id="fulllabel5" class="label-custom mx-1" for="">Fri</label>
+                    </div>
+                    <div class="col-1">
+                        @Html.CheckBox("fullHKP6") <label id="fulllabel6" class="label-custom mx-1" for="">Sat</label>
+                    </div>
+                    <div class="col-1">
+                        @Html.CheckBox("fullHKP7") <label id="fulllabel7" class="label-custom mx-1" for="">Sun</label>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                <div class="row mb-3">
+                    <div class="col-2">
+                        <label class="label-custom" for="">Attributes</label>
+                    </div>
+                    <div class="col-4">
+                        <ul class="p-0" style="list-style:none;">
+
+                            @{int iteration = 0;}
+                            @foreach (var x in Model.AttrbuteList)
+                            {
+                                <li>
+                                    @Html.CheckBoxFor(c => Model.AttrbuteList[iteration].IsAttributeChecked) <label class="label-custom mx-1" for="">@x.AttributeName</label>
+                                    @Html.HiddenFor(c => Model.AttrbuteList[iteration].AttributeID)
+                                    @Html.HiddenFor(c => Model.AttrbuteList[iteration].AttributeDetail)
+                                    @Html.HiddenFor(c => Model.AttrbuteList[iteration].MapAttributeName_Term)
+                                    @Html.HiddenFor(c => Model.AttrbuteList[iteration].AttributeName)
+                                </li>
+
+                                iteration = iteration + 1;
+                            }
+                        </ul>
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-2">
+                        <label class="label-custom" for="">Features</label>
+                    </div>
+                    <div class="col-4">
+                        <ul class="p-0" style="list-style:none;">
+
+                            @{int loopIteration = 0;}
+                            @foreach (var x in Model.FeatureList)
+                            {
+                                <li>
+                                    @Html.CheckBoxFor(c => Model.FeatureList[loopIteration].IsFeatureChecked) <label class="label-custom mx-1" for="">@x.FeatureName</label>
+                                    @Html.HiddenFor(c => Model.FeatureList[loopIteration].FeatureID)
+                                    @Html.HiddenFor(c => Model.FeatureList[loopIteration].FeatureDetail)
+                                    @Html.HiddenFor(c => Model.FeatureList[loopIteration].MapFeatureName_Term)
+                                    @Html.HiddenFor(c => Model.FeatureList[loopIteration].FeatureName)
+                                </li>
+
+                                loopIteration = loopIteration + 1;
+                            }
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-btn submit-btns mt-5">
+                <a class="btn cstm-secondary" onclick="canclePage()">Cancel</a>
+                @*<a class="btn cstm-primary" onclick="submitRoom()">Save</a>*@
+                <button id="saveRoom" href="javascript:" class="btn cstm-primary float-right" onclick="submitRoom()">
+                    Save
+                </button>
+            </div>
+
+
+        </form>
+    </div>
+
+</div>
+
+@section scripts{
+    <script src="~/view_Js/Room.js"></script>
+    @*<script src="~/dropzone/dropzone.min.js"></script>*@
+    <script type="text/Javascript">
+                                        //let baseURL = getBaseURL();
+                                        //let tokenvalue = getToken();
+                                        //let minValue;
+                                        //let fullvalue;
+
+                                        //$('#miniHKP1').click(function () {
+                                        //    minValue = $("#miniHKP1").is(":checked");
+                                        //    if (fullvalue == true) {
+                                        //        $("#fullHKP1").prop("checked", false);
+                                        //    }
+                                        //});
+
+                                        //$('#fullHKP1').click(function () {
+                                        //    if (minValue == true) {
+                                        //        $("#miniHKP1").prop("checked", false);
+                                        //    }
+                                        //    fullvalue = $("#fullHKP1").is(":checked");
+                                        //});
+
+                                        //$('#miniHKP2').click(function () {
+                                        //    minValue = $("#miniHKP2").is(":checked");
+                                        //    if (fullvalue == true) {
+                                        //        $("#fullHKP2").prop("checked", false);
+                                        //    }
+                                        //});
+
+                                        //$('#fullHKP2').click(function () {
+                                        //    if (minValue == true) {
+                                        //        $("#miniHKP2").prop("checked", false);
+                                        //    }
+                                        //    fullvalue = $("#fullHKP2").is(":checked");
+                                        //});
+
+                                        //$('#miniHKP3').click(function () {
+                                        //    minValue = $("#miniHKP3").is(":checked");
+                                        //    if (fullvalue == true) {
+                                        //        $("#fullHKP3").prop("checked", false);
+                                        //    }
+                                        //});
+
+                                        //$('#fullHKP3').click(function () {
+                                        //    if (minValue == true) {
+                                        //        $("#miniHKP3").prop("checked", false);
+                                        //    }
+                                        //    fullvalue = $("#fullHKP3").is(":checked");
+                                        //});
+
+                                        //$('#miniHKP4').click(function () {
+                                        //    minValue = $("#miniHKP4").is(":checked");
+                                        //    if (fullvalue == true) {
+                                        //        $("#fullHKP4").prop("checked", false);
+                                        //    }
+                                        //});
+
+                                        //$('#fullHKP4').click(function () {
+                                        //    if (minValue == true) {
+                                        //        $("#miniHKP4").prop("checked", false);
+                                        //    }
+                                        //    fullvalue = $("#fullHKP4").is(":checked");
+                                        //});
+
+                                        //$('#miniHKP5').click(function () {
+                                        //    minValue = $("#miniHKP5").is(":checked");
+                                        //    if (fullvalue == true) {
+                                        //        $("#fullHKP5").prop("checked", false);
+                                        //    }
+                                        //});
+
+                                        //$('#fullHKP5').click(function () {
+                                        //    if (minValue == true) {
+                                        //        $("#miniHKP5").prop("checked", false);
+                                        //    }
+                                        //    fullvalue = $("#fullHKP5").is(":checked");
+                                        //});
+
+                                        //$('#miniHKP6').click(function () {
+                                        //    minValue = $("#miniHKP6").is(":checked");
+                                        //    if (fullvalue == true) {
+                                        //        $("#fullHKP6").prop("checked", false);
+                                        //    }
+                                        //});
+
+                                        //$('#fullHKP6').click(function () {
+                                        //    if (minValue == true) {
+                                        //        $("#miniHKP6").prop("checked", false);
+                                        //    }
+                                        //    fullvalue = $("#fullHKP6").is(":checked");
+                                        //});
+
+                                        //$('#miniHKP7').click(function () {
+                                        //    minValue = $("#miniHKP7").is(":checked");
+                                        //    if (fullvalue == true) {
+                                        //        $("#fullHKP7").prop("checked", false);
+                                        //    }
+                                        //});
+
+                                        //$('#fullHKP7').click(function () {
+                                        //    if (minValue == true) {
+                                        //        $("#miniHKP7").prop("checked", false);
+                                        //    }
+                                        //    fullvalue = $("#fullHKP7").is(":checked");
+                                        //});
+
+    </script>
+}
+

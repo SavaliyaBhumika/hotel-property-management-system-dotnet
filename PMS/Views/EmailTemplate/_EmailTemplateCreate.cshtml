@@ -1,0 +1,103 @@
+﻿
+@model DBconnection.Model.EmailTemplateResultVM
+@*<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Poppins:300,400,500,600,700" />
+    <link href="~/css/plugins/global/plugins.bundle.css" rel="stylesheet" type="text/css" />
+    <link href="~/css/style.bundle.css" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/css/bootstrap.min.css">
+    <link href="~/css/plugins/global/mycustom.css" rel="stylesheet" type="text/css" />
+    <link href="~/css/plugins/global/common.css" rel="stylesheet" />*@
+
+<div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content" id="myModalContent">
+        <div class="modal-header p-3">
+            <h2 id="Add" class="modal-heading"><span>Add</span> | Email Template</h2>
+            <h2 id="Edit" class="modal-heading"><span>Edit</span> | Email Template</h2>
+            <div class="btn btn-sm btn-icon btn-active-color-primary popup-close-img">
+                <span class="svg-icon svg-icon-1 " onclick="closeModal()">
+                    <img src="~/media/local-images/icons/cancel_black.png" />
+
+                </span>
+            </div>
+        </div>
+        <div class="modal-body m-0 p-3 pl-4">
+
+                <form id="frmEmail" class="">
+                    <div class="row">
+                        <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                            <div class="row mb-3">
+                                <div class="col-2">
+                                    @Html.HiddenFor(c => c.jsonOldData)
+                                    @Html.HiddenFor(c => c.EMailTemplateID)
+                                    @Html.HiddenFor(c => c.CompanyID)
+                                    @Html.HiddenFor(c => c.UpdateLog)
+                                    @Html.HiddenFor(c => c.jsonOldData)
+                                    @Html.HiddenFor(c => c.EMailBody)
+                                    <label class="label-custom" for="">Email</label>
+                                </div>
+                                <div class="col-10">
+                                    @Html.DropDownListFor(c => c.EMailAccountID, new SelectList(
+     Model.EmailConfig.Select(x => new { Value = x.EMailAccountID, Text = x.EMail }),
+     "Value",
+     "Text"
+ ), "Select Email Account", new { @class = "select-menu" })
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                            <div class="row mb-3">
+                                <div class="col-2">
+                                    <label class="label-custom" for="">Type</label>
+                                </div>
+                                <div class="col-10">
+                                    @Html.TextBoxFor(c => c.OperationType_Term, new { @class = "input-field-custom", @required = "required" })
+                                    <span asp-validation-for="OperationType_Term" class="text-danger"></span>
+                                   
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                            <div class="row mb-3">
+                                <div class="col-2">
+                                    <label class="label-custom" for="">Title</label>
+                                </div>
+                                <div class="col-10">
+                                    @Html.TextBoxFor(c => c.EMailTitle, new { @class = "input-field-custom", @required = "required" })
+                                    <span asp-validation-for="EMailTitle" class="text-danger"></span>
+                                   
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                            <div class="row mb-3">
+                                <div class="col-2">
+                                    <label class="label-custom" for="">Description</label>
+                                </div>
+                                <div class="col-10">
+                                    @Html.TextAreaFor(model => model.EMailBody, new { @id = "FullDescription", @class = "form-control", @rows = "200", @required = "required" })
+                                    <script>
+                                        CKEDITOR.replace("FullDescription");
+                                    </script>
+                                    <span asp-validation-for="EMailBody" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        <div class="modal-footer m-0 p-3">
+            <a class="btn cstm-secondary" onclick="closeModal()">Cancel</a>
+            @*<button type="submit" class="btn cstm-primary" onclick="save()">Submit</button>*@
+            <button class="btn cstm-primary" id="btn_save" onclick="submitEmailTemplate(false)">
+                Save
+            </button>
+            <button class="btn cstm-primary" id="btn_new_save" onclick="submitEmailTemplate(true)">
+                Save & New
+            </button>
+        </div>
+
+
+    </div>
+
+</div>
+

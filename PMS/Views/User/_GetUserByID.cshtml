@@ -1,0 +1,254 @@
+﻿@model DBconnection.Model.UserViewModel
+@{
+
+    ViewBag.Properties = Newtonsoft.Json.JsonConvert.SerializeObject(Model.PropertyList);
+    ViewBag.SelectedProperty = Newtonsoft.Json.JsonConvert.SerializeObject(Model.PropertyIDs);
+    ViewBag.UserRoleList = Newtonsoft.Json.JsonConvert.SerializeObject(Model.AssignPropertyWithRole.UserRoleList);
+    ViewBag.DeletededProperty = Newtonsoft.Json.JsonConvert.SerializeObject(Model.DeletededProperty);
+}
+
+
+
+<div class="content d-flex flex-column flex-column-fluid">
+    <div class="container-fluid">
+        <div class="caption font-dark pull-left d-flex">
+            <h1 class="main-header-name">User Edit</h1>
+        </div>
+
+
+        <form id="usrForm">
+
+
+            <div class="row mb-3">
+                @Html.HiddenFor(c => c.UserModel.UserID, new { @id = "userID" })
+                @Html.HiddenFor(c => c.UserModel.AssociationID)
+                @Html.HiddenFor(c => c.UserModel.AssociationType_Term)
+                @Html.HiddenFor(c => c.UserModel.Status_Term)
+                @Html.HiddenFor(c => c.UserModel.CreatedBy)
+                @Html.HiddenFor(c => c.UserModel.CreatedOn)
+                @Html.HiddenFor(c => c.UserModel.DisplayUserName)
+                @Html.HiddenFor(c => c.UserModel.CompanyID, new { @id = "companyID" })
+                @Html.HiddenFor(c => c.UserModel.IsSynch)
+                @Html.HiddenFor(c => c.UserModel.UpdateLog)
+                @Html.HiddenFor(c => c.UserModel.jsonOldData)
+                @Html.Hidden("AssignBy", new { @id = "AssignBy" })
+
+                @Html.HiddenFor(c => c.UserModel.UserName, new { @id = "employeeUserName" })
+
+
+                <div class="col-xl-2 col-lg-2 col-md-4 col-sm-4 col-4">
+                    <label class="label-custom" for=""> Display Name </label>
+                </div>
+                <div class="col-xl-4 col-lg-10 col-md-8 col-sm-8 col-8">
+                    @Html.TextBoxFor(c => c.UserModel.DisplayUserName, new { @class = "input-field-custom", @readonly = "readonly", @maxlength = "67", @id = "displayUserName", @required = "true" })
+                    <span asp-validation-for="UserModel.DisplayUserName" class="text-danger"></span>
+                </div>
+            </div>
+
+
+            <div class="row mb-3">
+                <div class="col-xl-2 col-lg-2 col-md-4 col-sm-4 col-4">
+                    <label class="label-custom" for=""> User Email </label>
+                </div>
+                <div class="col-xl-4 col-lg-10 col-md-8 col-sm-8 col-8">
+                    @Html.TextBoxFor(c => c.UserModel.EMail, new { @class = "input-field-custom", @readonly = "readonly", @maxlength = "67", @id = "userEmail", @required = "true" })
+                    <span asp-validation-for="UserModel.EMail" class="text-danger"></span>
+                </div>
+
+            </div>
+
+
+            <div class="row mb-3">
+                <div class="col-xl-2 col-lg-2 col-md-4 col-sm-4 col-4">
+                    <label class="label-custom" for="">Password</label>
+                </div>
+                <div class="col-xl-4 col-lg-10 col-md-8 col-sm-8 col-8">
+                    @Html.TextBoxFor(c => c.UserModel.Password, new { @class = "input-field-custom", @maxlength = "60", @type = "password", @required = "true" })
+                    <span asp-validation-for="UserModel.Password" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-xl-2 col-lg-2 col-md-4 col-sm-4 col-4">
+                    <label class="label-custom" for="">Confirm Password</label>
+                </div>
+                <div class="col-xl-4 col-lg-10 col-md-8 col-sm-8 col-8">
+                    @Html.TextBoxFor(c => c.UserModel.ConfirmPassword, new { @class = "input-field-custom", @maxlength = "60", @type = "password", @required = "true" })
+                    <span asp-validation-for="UserModel.ConfirmPassword" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-xl-2 col-lg-2 col-md-4 col-sm-4 col-4">
+                    <label class="label-custom" for="">User Type</label>
+                </div>
+                <div class="col-xl-4 col-lg-10 col-md-8 col-sm-8 col-8">
+                    @Html.HiddenFor(c => c.UserModel.UserType_Term)
+                    <b>  @Html.DisplayFor(c => c.UserModel.UserType_Term) </b>
+                </div>
+            </div>
+
+            @*<div class="row mb-3">
+                            <div class="col-2">
+                                <label class="label-custom" for="">User Type</label>
+                            </div>
+                            <div class="col-4">
+                               @Html.DropDownListFor(c => c.UserModel.UserType_Term, new SelectList(Model.UserTypeTermList.Select(x => new { Value = x.TermName, Text = x.TermName }), "Value", "Text"), "Select User Type",
+                    new {   @id = "UserType_Term", @onchange = "changeUserTypeTerm(this)" })
+                                <span asp-validation-for="UserModel.UserType_Term" class="text-danger"></span>
+                            </div>
+                </div>*@
+
+
+            <div class="row mb-3">
+                <div class="col-2">
+                    <label class="label-custom" for="">Property</label>
+                </div>
+                <div class="col-4">
+                    @Html.DropDownListFor(c => c.PropertyIDs, new SelectList(Model.PropertyList.Select(x => new { Value = x.PropertyID, Text = x.DisplayName }), "Value", "Text"),
+                new { @class = "selectpicker", @id = "propertyIDs", @title = "Select Property", @data_live_search = "true", @multiple = "multiple", @data_live_search_placeholder = "Search", @data_value = Model.PropertyIDs })
+                </div>
+
+                <div class="col-1">
+                    <label class="label-custom" for="">Role</label>
+                </div>
+                <div class="col-4">
+                    @*@Html.DropDownListFor(c => c.RoleID, new SelectList(Model.RoleList.Select(x => new { Value = x.RoleID, Text = x.RoleName }), "Value", "Text"), "Select Role",
+                        new { @id = "roleID" })*@
+                    <select name="roleID" id="roleID">
+                        <option value="">Select Role</option>
+                        @{var interation = 0;}
+                        @foreach (var item in Model.RoleList)
+                        {
+                            <option id="roleID_@Model.RoleList[interation].RoleID" data-roletype="@Model.RoleList[interation].RoleType_Term" value="@Model.RoleList[interation].RoleID">@Model.RoleList[interation].RoleName</option>
+                            interation = interation + 1;
+                        }
+
+                    </select>
+                </div>
+                <div class="col-1">
+                    <a class="btn btn-add-green" onclick="addRoleWithPropertyItem()"><i class="fas fa-plus-circle"></i></a>
+                </div>
+
+            </div>
+
+
+            <div class="row" id="roleWithProperty"></div>
+            <div class="mt-5" id="btn_block">
+                <a class="btn cstm-primary float-left" onclick="openAccessRightModel()">User Access Right</a>
+                <button class="btn cstm-primary float-right" id="btn_save" onclick="updateUser()">
+                    Save
+                </button>
+                <a class="btn cstm-secondary float-right" href='@Url.Action("Index","User")'>Cancel</a>
+            </div>
+
+            @Html.HiddenFor(c => c.DeletededProperty, new { @id = "deletededProperty" })
+        </form>
+    </div>
+</div>
+<div class="modal" id="AccessRightModel">
+
+</div>
+
+<script type="text/javascript">
+    var deletededProperty = [];
+
+
+
+    function addRoleWithPropertyItem(deleteIndexNo, ispageLoadEvent) {
+             let roleID = $("#roleID").val();
+             let propertyIDs = $("#propertyIDs").val();
+             var propertyList = JSON.stringify(@Html.Raw(ViewBag.Properties));
+             var userListJsonString = JSON.stringify(@Html.Raw(ViewBag.UserRoleList));
+
+               let item = $("#roleID_" + roleID).data("roletype");
+
+        if (ispageLoadEvent != true) {
+            if (item == "Company Admin") {
+                var model = new Object();
+                model.roleID = roleID;
+                model.propertyIDs = propertyIDs;
+                model.userID = $("#userID").val();
+                model.companyID = $("#companyID").val();
+                model.propertyListJSON = JSON.stringify(propertyList);
+                model.assignBy = getUserID();
+                model.userListJSON = userListJsonString;
+                model.userType_Term = $("#UserType_Term").val();
+                model.rowNo = deleteIndexNo;
+                model.RoleTypeTerm = item;
+                model.propertyRoleListJSON = $("#propertyRoleListJsonString").val();
+
+                addRoleWithProperty(model);
+            }
+            else if (item != "Company Admin") {
+                if (propertyIDs != "" && propertyIDs != undefined && deleteIndexNo == undefined) {
+                    var model = new Object();
+                    model.roleID = roleID;
+                    model.propertyIDs = propertyIDs;
+                    model.userID = $("#userID").val();
+                    model.companyID = $("#companyID").val();
+                    model.propertyListJSON = JSON.stringify(propertyList);
+                    model.assignBy = getUserID();
+                    model.userListJSON = userListJsonString;
+                    model.userType_Term = $("#UserType_Term").val();
+                    model.rowNo = deleteIndexNo;
+                    model.RoleTypeTerm = item;
+                    model.propertyRoleListJSON = $("#propertyRoleListJsonString").val();
+
+                    addRoleWithProperty(model);
+                }
+                else if (deleteIndexNo != undefined) {
+                    var model = new Object();
+                    model.roleID = roleID;
+                    model.propertyIDs = propertyIDs;
+                    model.userID = $("#userID").val();
+                    model.companyID = $("#companyID").val();
+                    model.propertyListJSON = JSON.stringify(propertyList);
+                    model.assignBy = getUserID();
+                    model.userListJSON = userListJsonString;
+                    model.userType_Term = $("#UserType_Term").val();
+                    model.rowNo = deleteIndexNo;
+                    model.RoleTypeTerm = item;
+                    model.propertyRoleListJSON = $("#propertyRoleListJsonString").val();
+
+                    addRoleWithProperty(model);
+                }
+                else {
+                    notify("error", "Error", "Please Select minimum one property.");
+                }
+            }
+        }
+        else {
+            var model = new Object();
+            model.roleID = roleID;
+            model.propertyIDs = propertyIDs;
+            model.userID = $("#userID").val();
+            model.companyID = $("#companyID").val();
+            model.propertyListJSON = JSON.stringify(propertyList);
+            model.assignBy = getUserID();
+            model.userListJSON = userListJsonString;
+            model.userType_Term = $("#UserType_Term").val();
+            model.rowNo = deleteIndexNo;
+            model.RoleTypeTerm = item;
+            model.propertyRoleListJSON = $("#propertyRoleListJsonString").val();
+
+            addRoleWithProperty(model);
+        }
+    }
+
+        function deleteUserRole(userRoleID, propertyID, deleteIndexNo) {
+            //if (propertyID != null && propertyID != "") {
+                addRoleWithPropertyItem(deleteIndexNo);
+           // }
+    }
+
+    $(document).ready(function () {
+            deletededProperty = @Html.Raw(ViewBag.DeletededProperty);
+            $('.selectpicker').selectpicker();
+            let selectedProperty = @Html.Raw(ViewBag.SelectedProperty);
+
+                     addRoleWithPropertyItem(null, true);
+
+    });
+
+</script>

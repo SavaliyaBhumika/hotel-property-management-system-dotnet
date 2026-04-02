@@ -1,0 +1,176 @@
+﻿@model DBconnection.Model.ViewModel.ReservationViewModel;
+@using Newtonsoft.Json;
+
+
+@if (Model != null)
+{
+    if (Model.MemBankDetail != null)
+    {
+        if (!string.IsNullOrEmpty(Model.MemBankDetail.MemBankDetailID))
+        {
+            @Html.Hidden("jsonMemBankDetailOldData", JsonConvert.SerializeObject(Model.MemBankDetail))
+        }
+        else
+        {
+            @Html.Hidden("jsonMemBankDetailOldData", "")
+        }
+    }
+    else
+    {
+        @Html.Hidden("jsonMemBankDetailOldData", "")
+    }
+}
+else
+{
+    @Html.Hidden("jsonMemBankDetailOldData", "")
+}
+
+
+<div class="row">
+    <div class="col-12">
+        <div class="row mt-3 align-items-center">
+            <div class="col-4 mb-2">
+                <label class="label-custom">Bank</label>
+            </div>
+            <div class="col-8 mb-2">
+                @Html.HiddenFor(c => c.MemBankDetail.MemberID)
+                @Html.HiddenFor(c => c.MemBankDetail.MemBankDetailID)
+                @Html.HiddenFor(c => c.MemBankDetail.UpdateLog)
+                @Html.TextBoxFor(c => c.MemBankDetail.ACBankName, new { @class = "input-field-custom" })
+                @Html.ValidationMessageFor(c => c.MemBankDetail.ACBankName, "", new { @class = "text-danger" })
+            </div>
+            <div class="col-4 mb-2">
+                <label class="label-custom">Bank Account No.</label>
+            </div>
+            <div class="col-8 mb-2">
+                @Html.TextBoxFor(c => c.MemBankDetail.ACNo, new { @class = "input-field-custom" })
+                @Html.ValidationMessageFor(c => c.MemBankDetail.ACNo, "", new { @class = "text-danger" })
+
+            </div>
+
+            <div class="col-4 mb-2">
+                <label class="label-custom">Account Owner’s Name</label>
+            </div>
+            <div class="col-8 mb-2">
+                @Html.TextBoxFor(c => c.MemBankDetail.ACHolderName, new { @class = "input-field-custom" })
+                @Html.ValidationMessageFor(c => c.MemBankDetail.ACHolderName, "", new { @class = "text-danger" })
+
+            </div>
+
+            <div class="col-4 mb-2">
+                <label class="label-custom">IFSC Code</label>
+            </div>
+            <div class="col-8 mb-2">
+                @Html.TextBoxFor(c => c.MemBankDetail.ACIFSCCode, new { @class = "input-field-custom" })
+                @Html.ValidationMessageFor(c => c.MemBankDetail.ACIFSCCode, "", new { @class = "text-danger" })
+
+            </div>
+
+            <div class="col-4 mb-2">
+                <label class="label-custom">Branch Name</label>
+            </div>
+            <div class="col-8 mb-2">
+                @Html.TextBoxFor(c => c.MemBankDetail.ACBranchName, new { @class = "input-field-custom" })
+                @Html.ValidationMessageFor(c => c.MemBankDetail.ACBranchName, "", new { @class = "text-danger" })
+
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    function fnSaveMemberBankDetails(data, ReservationID) {
+        if (data.MemberID !== "") {
+            var json = JSON.stringify(data, 0, 4);
+            $.ajax({
+                type: "POST",
+                url: `${getBaseURL()}/MemBankDetail/AddEdit`,
+                dataType: 'json',
+                contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+                data: data,
+                headers: {
+                    'Authorization': 'Bearer ' + getToken()
+                },
+                beforeSend: function () {
+                    showSwitchDashboardSpinner("#btn_res_bank_save");
+                },
+                success: function (res) {
+                    if (res.statusCode === 401) {
+                        UnAuthorized();
+                    }
+                    else if (res.success) {
+                        if (res.data.length !== 0) {
+                            hideSpinner("#btn_res_bank_save");
+                            notify("success", "Success", res.message);
+                            $("#MemBankDetail_MemBankDetailID").val(res.data.memBankDetailID);
+                            $("#MemBankDetail_MemberID").val(data.MemberID);
+                            var OperationType_Term = "INSERT";
+                            var MethodName = "res_memberbankdetails_Insert";
+                            if (data.MemBankDetailID !== "") {
+                                OperationType_Term = "UPDATE"
+                                MethodName = "res_memberbankdetails_Update";
+                            }
+                            let actionData = {
+                                CompanyID: getEncryptedCompanyID(),
+                                PropertyID: gePropertyID(),
+                                AssociationID: res.data.memBankDetailID,
+                                UserID: getUserID(),
+                                PageURL: window.location.href,
+                                AssociationType_Term: 'MEMBER BANK DETAILS',
+                                OperationType_Term: OperationType_Term,
+                                EntityName: 'res_memberbankdetails',
+                                APIName: `${getBaseURL()}/MemBankDetail/AddEdit`,
+                                MethodName: MethodName,
+                                NewJSON: json,
+                                OldJSON: $("#jsonMemBankDetailOldData").val(),
+                                Narration: 'Member Bank Details is ' + OperationType_Term
+                            }
+                            actionLog(actionData);
+
+                            if (window.location.pathname.toUpperCase() === "/FRONTDESK/RESERVATION/LIST" || window.location.pathname.toUpperCase() === "/FRONTDESK/DASHBOARD/INDEX" || window.location.pathname.toUpperCase() === "/FRONTDESK/CHECKIN/LIST") {
+                                $("#CheckInReservationMemberBankDetailsValidation").html('<div><img data-valid="true" src="../../media/local-images/icons/status-confirm.svg"> Bank details have been taken</div>');
+                                $("#CheckInReservationMemberBankDetails").html(data.ACNo);
+                            }
+                            $("#MemBankDetail_MemBankDetailID").parents("div.modal:first").modal('hide');
+                            if (ReservationID !== "" && data.MemberID !== "") {
+                                var ResMember = {
+                                    ReservationID: ReservationID,
+                                    MemberID: data.MemberID,
+                                    MemBankDetailID: $("#MemBankDetail_MemBankDetailID").val()
+                                }
+                                $.ajax({
+                                    type: "POST",
+                                    url: `${getBaseURL()}/ReservationMember/UpdateMemBankDetailID`,
+                                    dataType: 'json',
+                                    contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+                                    data: ResMember,
+                                    headers: {
+                                        'Authorization': 'Bearer ' + getToken()
+                                    },
+                                    success: function (resMem) {
+                                        if (resMem.success) {
+                                            //notify("success", "Success", resMem.message);
+                                        }
+                                        else {
+                                            //notify("error", "Error", resMem.message);
+                                        }
+                                    },
+                                    error: function (err) {
+                                        notify("error", "Error", err.message);
+                                    }
+                                });
+                            }
+                        }
+                    }
+                    else {
+                        notify("error", "Error", res.message);
+                        hideSpinner("#btn_res_bank_save");
+                    }
+                },
+                error: function (err) {
+                    notify("error", "Error", err.message);
+                    hideSpinner("#btn_res_bank_save");
+                }
+            });
+        }
+    }
+</script>

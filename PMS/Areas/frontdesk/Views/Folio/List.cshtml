@@ -1,0 +1,316 @@
+﻿@{
+    ViewData["Title"] = "Folio List";
+    Layout = "~/Views/Shared/_ReservationHeaderMenu.cshtml";
+}
+<div class="content content-less-height d-flex flex-column flex-column-fluid">
+    <div class="container-fluid">
+        <div class="caption font-dark pull-left d-flex">
+            <h1 class="main-header-name">Folio List</h1>
+        </div>
+
+        <div class="container-fluid pt-4">
+            <div class="position-relative">
+                <div class="row mx-0">
+                    <div class="col-2 pl-0 pr-2">
+                        <input class="input-field-listing" type="text" placeholder="First name / Last name" name="" id="txtName">
+                    </div>
+                    <div class="col-3 grid-with2-gap px-2">
+                        <input class="input-field-listing" type="text" placeholder="Folio No." name="" id="txtFolioNo">
+                        <input class="input-field-listing" type="text" placeholder="Room No." name="" id="txtRoomNo">
+                    </div>
+
+                    <div class="col-2 px-2">
+                        <select name="ddlStatus" id="ddlStatus">
+                            <option value="">Status</option>
+                        </select>
+                    </div>
+
+                    <div class="col-4 px-2">
+                        @*<button onclick="fnAdvSearch();" class="select-listing-date width-150px" id="advanceSreach">Adv. Search</button>*@
+                        <button onclick="fnSearch();" class="btn btn-primary searching-btns ml-0 mr-3">
+                            <img src="~/media/local-images/icons/search-white-icon.svg" />
+                        </button>
+                        <button onclick="fnClearSearch();" class="btn btn-primary searching-btns ml-0">
+                            <img src="~/media/local-images/icons/rotate-icon.svg" />
+                        </button>
+                    </div>
+                </div>
+                <div id="divAdvSearch" class="advserach">
+                    <div class="row my-3">
+                        <div class="col-4"></div>
+                        <div class="col-5 pl-0 grid-with-three">
+                            <label class="listing-labels text-align-right mb-0">Upto</label>
+                            <input class="input-field-listing-date w-100 datetimepicker" type="date" name="txtCheckOutDate" id="txtCheckOutDate">
+                            <input class="input-type-number w-100 text-align-right" type="number" placeholder="BAL" name="txtBAL" id="txtBAL">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="container-fluid p-0">
+                <div class="table-responsive table-Min-Height-280px min-height-for-table-with-actionmenu mt-3">
+                    <table id="folioListTable" class="table table-dashboard dt-responsive nowrap tableWithLessHeightForRow">
+                        <thead>
+                            <tr>
+                                <th class="width-60px">Folio#</th>
+                                <th>Member</th>
+                                <th>Room#</th>
+                                <th>Type</th>
+                                <th>Arrival - Departure</th>
+                                <th class="width-60px">Status</th>
+                                <th class="width-60px">MSG</th>
+                                <th class="text-align-right width-35px pr-4">Balance</th>
+                                <th class="width-50px">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="d-flex align-items-center justify-content-end p-4">
+    <button type="button" class="btn btn-secondary" onclick="QuickPostModal('', true)">Quick Post</button>
+    <button type="button" class="btn btn-secondary" data-toggle="modal" data-target="#myModal2">Pay Info.</button>
+    <button type="button" class="btn btn-secondary" data-dismiss="modal">Past Folio</button>
+    <button type="button" class="btn btn-secondary" data-toggle="modal" data-target="#myModal3">Message</button>
+    <div class="dropdown dropleft show">
+        <a class="btn btn-secondary print-dropdown-btn p-0" href="#" role="button" id="dropdownMenuLink" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+            Print
+        </a>
+        <div class="dropdown-menu print-dropdown print-dropdown-item-alignment" aria-labelledby="dropdownMenuLink">
+            <ul>
+                <li><a href="#">Confirmation</a></li>
+                <li><a href="#">Signing Sheet</a></li>
+                <li><a href="#">Statement</a></li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<div class="modal" id="myModal"></div>
+
+<div class="modal" id="myModal2">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content">
+
+            <!-- Modal Header -->
+            <div class="modal-header">
+                <h4 class="modal-title">Bank Info.</h4>
+                <button type="button" class="close" data-dismiss="modal"><img src="/media/local-images/icons/cancel_black.png"></button>
+            </div>
+
+            <!-- Modal body -->
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-6">
+                        <div class="border-full-theme"></div>
+                    </div>
+                    <div class="col-6">
+                        <div class="heading-popup d-flex align-items-center justify-content-between">
+                            <div class="font-18px">
+                                <span class="font-weight-500">Mr. Graham Winter</span>
+                            </div>
+                        </div>
+                        <div class="row mt-3 align-items-center">
+                            <div class="col-4 mb-2">
+                                <label class="label-custom">Bank <span class="text-danger">*</span> </label>
+                            </div>
+                            <div class="col-8 mb-2">
+                                <select id="cars" name="">
+                                    <option value="">HDFC</option>
+                                    <option value="">ICICI</option>
+                                </select>
+                            </div>
+
+                            <div class="col-4 mb-2">
+                                <label class="label-custom">Bank Account No. <span class="text-danger">*</span> </label>
+                            </div>
+                            <div class="col-8 mb-2">
+                                <input class="input-field-custom" type="text" name="" id="">
+                            </div>
+
+                            <div class="col-4 mb-2">
+                                <label class="label-custom">Account Owner’s Name <span class="text-danger">*</span> </label>
+                            </div>
+                            <div class="col-8 mb-2">
+                                <input class="input-field-custom" type="text" name="" id="" value="Mr. Graham Winter">
+                            </div>
+
+                            <div class="col-4 mb-2">
+                                <label class="label-custom">IFSC Code</label>
+                            </div>
+                            <div class="col-8 mb-2">
+                                <input class="input-field-custom" type="text" name="" id="">
+                            </div>
+
+                            <div class="col-4 mb-2">
+                                <label class="label-custom">Branch Name</label>
+                            </div>
+                            <div class="col-8 mb-2">
+                                <input class="input-field-custom" type="text" name="" id="">
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal footer -->
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" data-dismiss="modal">Save</button>
+                <button type="button" class="btn btn-primary" data-dismiss="modal">Save & New</button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<div class="modal" id="myModal3">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+
+            <!-- Modal Header -->
+            <div class="modal-header">
+                <h4 class="modal-title">New Message</h4>
+                <button type="button" class="close" data-dismiss="modal"><img src="/media/local-images/icons/cancel_black.png"></button>
+            </div>
+
+            <!-- Modal body -->
+            <div class="modal-body">
+                <div class="heading-popup d-flex align-items-center justify-content-between">
+                    <div class="font-18px">
+                        <label class="label-custom opacity-50">RES# : </label>
+                        <span class="font-weight-500">HHR-4892-10</span>
+                    </div>
+                    <div class="font-18px">
+                        <label class="label-custom opacity-50">Guest Name : </label>
+                        <span class="font-weight-500">Ms Tracey Pettit</span>
+                    </div>
+                </div>
+
+                <div class="padding-15px">
+                    <div class="row">
+                        <h2 class="header-with-bg my-3 col-12">Message Info.</h2>
+
+                        <div class="col-4 mb-3">
+                            <label class="label-custom">Subject <span class="text-danger">*</span> </label>
+                        </div>
+                        <div class="col-8 mb-3">
+                            <select id="cars" name="">
+                                <option value="">Volvo</option>
+                                <option value="">Honda</option>
+                            </select>
+                        </div>
+
+                        <div class="col-4 mb-3">
+                            <label class="label-custom">Date</label>
+                        </div>
+                        <div class="col-8 mb-3">
+                            <label class="label-custom">22-06-2021  <span> 12:38 </span></label>
+                        </div>
+
+                        <div class="col-4 mb-3">
+                            <label class="label-custom">Message Options <span class="text-danger">*</span> </label>
+                        </div>
+                        <div class="col-8 mb-3">
+                            <div class="row">
+                                <div class="col-6 mb-2">
+                                    <input type="radio" name="" id="messageOption1">
+                                    <label class="label-custom" for="messageOption1">Telephone</label>
+                                </div>
+                                <div class="col-6 mb-2">
+                                    <input type="radio" name="" id="messageOption2">
+                                    <label class="label-custom" for="messageOption2">Please Call</label>
+                                </div>
+                                <div class="col-6 mb-2">
+                                    <input type="radio" name="" id="messageOption3">
+                                    <label class="label-custom" for="messageOption3">Will Call Again</label>
+                                </div>
+                                <div class="col-6 mb-2">
+                                    <input type="radio" name="" id="messageOption4">
+                                    <label class="label-custom" for="messageOption4">See You</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-4 mb-3">
+                            <label class="label-custom">Message <span class="text-danger">*</span> </label>
+                        </div>
+                        <div class="col-8 mb-3">
+                            <textarea class="input-field-custom-textarea" name="" id="" rows="2"></textarea>
+                        </div>
+
+
+                        <div class="col-4 mb-3">
+                            <label class="label-custom">Priority <span class="text-danger">*</span> </label>
+                        </div>
+                        <div class="col-8 mb-3">
+                            <select id="cars" name="">
+                                <option value="">Volvo</option>
+                                <option value="">Honda</option>
+                            </select>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Modal footer -->
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" data-dismiss="modal">Save</button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<div class="modal" id="modalFolioPayment" role="dialog" data-backdrop="false">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form action="javascript:;" id="frmPayment" name="frmPayment">
+
+                <div class="modal-header">
+                    <h4 class="modal-title">Add Payment</h4>
+                    <button type="button" class="close" onclick="$('#modalFolioPayment').modal('hide');"><img src="/media/local-images/icons/cancel_black.png"></button>
+                </div>
+
+                <div class="modal-body">
+                    <input id="FolioId" type="hidden">
+                    <input id="ReservationId" type="hidden">
+                    <input id="MemberId" type="hidden">
+                    <input id="CheckInDate" type="hidden">
+                    <input id="ReservationNo" type="hidden">
+
+                    @Html.Partial("~/Areas/frontdesk/Views/Reservation/_ReservationPayment.cshtml")
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="$('#modalFolioPayment').modal('hide');">Cancel</button>
+                    <button id="btn_res_payment_save" type="button" class="btn btn-primary" onclick="fnCallSavePaymentFunctionFromBasePageWithPara();">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<div class="modal" id="modalRoomCharges" role="dialog" data-backdrop="false">
+
+</div>
+<div class="modal" id="modalRoomAvailabilityMoveRoom" role="dialog" data-backdrop="false">
+
+</div>
+
+<div class="modal" id="modalReservationSearchMoveRoom" role="dialog" data-backdrop="false" data-keyboard="false">
+
+</div>
+
+<div class="modal" id="modalReservationSearchExtendReservation" role="dialog" data-backdrop="false" data-keyboard="false">
+
+</div>
+
+<div class="modal" id="modalMemberBankDetails" role="dialog" data-backdrop="false"></div>
+    <script src="~/view_Js/FolioList.js"></script>
+    <script src="~/view_Js/MemberDetail.js"></script>

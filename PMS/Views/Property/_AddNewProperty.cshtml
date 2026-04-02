@@ -1,0 +1,376 @@
+﻿
+@model DBconnection.Model.PropertyViewModel
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item">
+            <a href="#">General Settings</a>
+        </li>
+        <li class="breadcrumb-item">
+            <a class="cursor-pointer" href="@Url.Action("Index", "Property")">Properties</a>
+        </li>
+        <li class="breadcrumb-item">Add</li>
+    </ol>
+</nav>
+
+<div class="content d-flex flex-column flex-column-fluid"
+     id="kt_content">
+    <h1 class="main-header-name">Property Setup</h1>
+
+    <div class=" mt-3">
+        <form id="propertyForm" class="row">
+            @Html.HiddenFor(c => c.proprtyModel.Updatelog)
+            @Html.HiddenFor(c => c.proprtyModel.PropertyID)
+            @Html.HiddenFor(c => c.proprtyModel.CompanyID)
+            @Html.HiddenFor(c => c.proprtyModel.Status_Term)
+            @Html.HiddenFor(c => c.proprtyModel.PrimaryContactID)
+            @Html.HiddenFor(c => c.proprtyModel.AddressID)
+            <div class="col-xl-8 col-lg-12 col-md-12 col-sm-12 col-12">
+                <div class="border-div">
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="row mb-3">
+                                <div class="col-2">
+                                    <label class="label-custom" for="">Display Name</label>
+                                </div>
+                                <div class="col-10">
+                                    @Html.TextBoxFor(c => c.proprtyModel.DisplayName, new { @class = "input-field-custom", @maxlength = "67", @required = "required" })
+                                    <span asp-validation-for="proprtyModel.DisplayName" class="text-danger"></span>
+                                </div>
+
+                            </div>
+
+                            <div class="row mb-3">
+                                <div class="col-2">
+                                    <label class="label-custom" for="">Property Code</label>
+                                </div>
+                                <div class="col-4">
+                                    @Html.TextBoxFor(c => c.proprtyModel.PropertyCode, new { @class = "input-field-custom", @maxlength = "10", @required = "required" })
+                                    <span asp-validation-for="proprtyModel.PropertyCode" class="text-danger"></span>
+                                </div>
+                                <div class="col-2">
+                                    <label class="label-custom" for="">
+                                        SB Area (Sqft)
+                                    </label>
+                                </div>
+                                <div class="col-4">
+                                    @Html.TextBoxFor(c => c.proprtyModel.SBArea, new { @class = "input-field-custom", @type = "number", @min = "0", @max = "9999", @required = "required" })
+                                    <span asp-validation-for="proprtyModel.SBArea" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="row mb-3">
+                                <div class="col-2">
+                                    <label class="label-custom" for="">Property Name</label>
+                                </div>
+                                <div class="col-4">
+                                    @Html.TextBoxFor(c => c.proprtyModel.PropertyName, new { @class = "input-field-custom", @maxlength = "67", @required = "required" })
+                                    <span asp-validation-for="proprtyModel.PropertyName" class="text-danger"></span>
+                                </div>
+                                <div class="col-2">
+                                    <label class="label-custom" for="">Carpet Area</label>
+                                </div>
+                                <div class="col-4">
+                                    @Html.TextBoxFor(c => c.proprtyModel.CarpedArea, new
+                                    {
+                                        @class = "input-field-custom",
+                                   @type = "number",
+                                        @min = "0",
+                                        @max = "9999",
+                                   @required = "required"
+                               })
+                                    <span asp-validation-for="proprtyModel.CarpedArea" class="text-danger"></span>
+                                </div>
+                            </div>
+
+                            <div class="row mb-3">
+                                <div class="col-2">
+                                    <label class="label-custom" for="">URL</label>
+                                </div>
+                                <div class="col-10">
+                                    @Html.TextBoxFor(c => c.proprtyModel.URL, new { @class = "input-field-custom", @maxlength = "121", @required = "required" })
+                                    <span asp-validation-for="proprtyModel.URL" class="text-danger"></span>
+                                </div>
+                            </div>
+
+                            <div class="row mb-3">
+                                <div class="col-2">
+                                    <label class="label-custom" for="">Property Page URL</label>
+                                </div>
+                                <div class="col-10">
+                                    @Html.TextBoxFor(c => c.proprtyModel.PropertyPageURL, new { @class = "input-field-custom", @maxlength = "321", @required = "required" })
+                                    <span asp-validation-for="proprtyModel.PropertyPageURL" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="row mb-3">
+                                <div class="col-2">
+                                    <label class="label-custom" for="">Property Logo</label>
+                                </div>
+                                <div class="col-10">
+                                    @Html.TextBoxFor(c => c.proprtyModel.LogoImageFile, new { @class = "input-field-custom", type = "File", accept = "image/png, image/jpeg, image/jpg, image/jfif, image/gif", @id = "propertyLogoFileBrowser", @onchange = "loadFile(event)" })
+                                    <img src="@Model.proprtyModel.PropertyLogoPath" id="propertyLogoImage" style="width:100px; height:100px;" />
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-4 col-lg-12 col-md-12 col-sm-12 col-12">
+                <div class="border-div">
+                    <h2 class="header-with-bg">Contact Information</h2>
+                    @Html.HiddenFor(c => c.propertyContactDetail.UpdateLog)
+                    @Html.HiddenFor(c => c.propertyContactDetail.ContactAddressID)
+                    @Html.HiddenFor(c => c.propertyContactDetail.ContactID)
+                    @Html.HiddenFor(c => c.propertyContactDetail.Status_Term)
+
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="row mb-3">
+                                <div class="col-4">
+                                    <label class="label-custom" for="">Name</label>
+                                </div>
+                                <div class="col-8">
+                                    @Html.TextBoxFor(c => c.propertyContactDetail.ContactName, new { @class = "input-field-custom", @maxlength = "121", @required = "required" })
+                                    <span asp-validation-for="propertyContactDetail.ContactName" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="row mb-3">
+                                <div class="col-4">
+                                    <label class="label-custom" for="">Email</label>
+                                </div>
+                                <div class="col-8">
+                                    @Html.TextBoxFor(c => c.propertyContactDetail.EMail, new { @class = "input-field-custom", @maxlength = "121", @required = "required" })
+                                    <span asp-validation-for="propertyContactDetail.EMail" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="row mb-3">
+                                <div class="col-4">
+                                    <label class="label-custom" for="">Contact#</label>
+                                </div>
+                                <div class="col-8">
+                                    @Html.TextBoxFor(c => c.propertyContactDetail.MobileNo, new { @class = "input-field-custom", @maxlength = "13" })
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 mt-5">
+                <div class="border-div">
+                    <h2 class="header-with-bg">Address & Location</h2>
+
+                    @Html.HiddenFor(c => c.propertyAddress.PropertyID)
+                    @Html.HiddenFor(c => c.propertyAddress.CompanyID)
+
+                    @Html.HiddenFor(c => c.propertyAddress.AssociationID)
+                    @Html.HiddenFor(c => c.propertyAddress.UpdateLog)
+                    @Html.HiddenFor(c => c.propertyAddress.AssociationType_Term)
+                    @Html.HiddenFor(c => c.propertyAddress.OrderNo)
+                    @Html.HiddenFor(c => c.propertyAddress.AddressID)
+                    @Html.HiddenFor(c => c.propertyAddress.AddressType_Term)
+                    <div class="row">
+
+                        <div class="col-xl-4 col-lg-4 col-md-4 col-sm-12 col-12">
+                            <div class="row mb-3">
+                                <div class="col-2">
+                                    <label class="label-custom" for="">Add 1</label>
+                                </div>
+                                <div class="col-10">
+                                    @Html.TextBoxFor(c => c.propertyAddress.Add1, new { @class = "input-field-custom", @maxlength = "320", @required = "required" })
+                                    <span asp-validation-for="propertyAddress.Add1" class="text-danger"></span>
+
+                                </div>
+                            </div>
+                            <div class="row mb-3">
+                                <div class="col-2">
+                                    <label class="label-custom" for="">Add 2</label>
+                                </div>
+                                <div class="col-10">
+                                    @Html.TextBoxFor(c => c.propertyAddress.Add2, new { @class = "input-field-custom", @maxlength = "320" })
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-xl-4 col-lg-4 col-md-4 col-sm-12 col-12">
+                            <div class="row mb-3">
+                                <div class="col-2">
+                                    <label class="label-custom" for="">City</label>
+                                </div>
+                                <div class="col-10">
+                                    @Html.TextBoxFor(c => c.propertyAddress.City, new { @class = "input-field-custom", @maxlength = "67", @required = "required" })
+                                    <span asp-validation-for="propertyAddress.City" class="text-danger"></span>
+
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-xl-4 col-lg-4 col-md-4 col-sm-12 col-12">
+                            <div class="row mb-3">
+                                <div class="col-2">
+                                    <label class="label-custom" for="">State</label>
+                                </div>
+                                <div class="col-10">
+                                    @Html.TextBoxFor(c => c.propertyAddress.State, new { @class = "input-field-custom", @maxlength = "67", @required = "required" })
+                                    <span asp-validation-for="propertyAddress.State" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-xl-4 col-lg-4 col-md-4 col-sm-12 col-12">
+                            <div class="row mb-3">
+                                <div class="col-2">
+                                    <label class="label-custom" for="">Country</label>
+                                </div>
+                                <div class="col-10">
+                                    @Html.TextBoxFor(c => c.propertyAddress.Country, new { @class = "input-field-custom", @maxlength = "67", @required = "required" })
+                                    <span asp-validation-for="propertyAddress.Country" class="text-danger"></span>
+
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-xl-4 col-lg-4 col-md-4 col-sm-12 col-12">
+                            <div class="row mb-3">
+                                <div class="col-2">
+                                    <label class="label-custom" for="">Zipcode</label>
+                                </div>
+                                <div class="col-10">
+                                    @Html.TextBoxFor(c => c.propertyAddress.ZipCode, new { @class = "input-field-custom", @maxlength = "13", @required = "required" })
+                                    <span asp-validation-for="propertyAddress.ZipCode" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+
+
+                        <div class="col-xl-4 col-lg-4 col-md-4 col-sm-12 col-12">
+                            <div class="row mb-3">
+                                <div class="col-2">
+                                    <label class="label-custom" for="">Contact1#</label>
+                                </div>
+                                <div class="col-10">
+                                    @Html.TextBoxFor(c => c.proprtyModel.PhoneNo1, new { @class = "input-field-custom", @maxlength = "13" })
+                                    <span asp-validation-for="proprtyModel.PhoneNo1" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-xl-4 col-lg-4 col-md-4 col-sm-12 col-12">
+                            <div class="row mb-3">
+                                <div class="col-2">
+                                    <label class="label-custom" for="">Contact2#</label>
+                                </div>
+                                <div class="col-10">
+                                    @Html.TextBoxFor(c => c.proprtyModel.PhoneNo2, new { @class = "input-field-custom", @maxlength = "13" })
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-xl-4 col-lg-4 col-md-4 col-sm-12 col-12">
+                            <div class="row mb-3">
+                                <div class="col-2">
+                                    <label class="label-custom" for="">Contact#</label>
+                                </div>
+                                <div class="col-10">
+                                    @Html.TextBoxFor(c => c.proprtyModel.MobileNo, new { @class = "input-field-custom", @maxlength = "13" })
+                                    <span asp-validation-for="proprtyModel.MobileNo" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-xl-4 col-lg-4 col-md-4 col-sm-12 col-12">
+                            <div class="row mb-3">
+                                <div class="col-2">
+                                    <label class="label-custom" for="">Email</label>
+                                </div>
+                                <div class="col-10">
+                                    @Html.TextBoxFor(c => c.proprtyModel.EMail, new { @class = "input-field-custom", @maxlength = "61", @required = "required" })
+                                    <span asp-validation-for="proprtyModel.EMail" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            @*</form>
+
+                <form id="documentForm">*@
+            @if (Model.propertyDocuments != null)
+            {
+                <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 mt-5">
+                    <div class="border-div">
+                        <h2 class="header-with-bg">Statutory List</h2>
+                        <div class="table-responsive mt-3">
+                            <table class="table table-dashboard">
+                                <thead>
+                                    <tr>
+                                        <th>Document Name</th>
+                                        <th class="width-250px">Number</th>
+                                        <th class="width-250px">File</th>
+                                        @*<th class="width-100px">Actions</th>*@
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @{int iteration = 0;}
+                                    @foreach (var docItem in Model.propertyDocuments)
+                                    {
+                                        <tr>
+                                            <td>
+                                                @Html.HiddenFor(c => Model.propertyDocuments[iteration].UpdateLog)
+                                                @Html.HiddenFor(c => Model.propertyDocuments[iteration].DocumentType_Term)
+                                                @Html.HiddenFor(c => Model.propertyDocuments[iteration].AssociationType_Term)
+                                                @Html.HiddenFor(c => Model.propertyDocuments[iteration].AssociattionID)
+                                                @Html.HiddenFor(c => Model.propertyDocuments[iteration].PropertyID)
+                                                @Html.HiddenFor(c => Model.propertyDocuments[iteration].CompanyID)
+
+                                                @Html.HiddenFor(c => Model.propertyDocuments[iteration].RefDocumentID)
+                                                @Html.HiddenFor(c => Model.propertyDocuments[iteration].Status_Term)
+                                                @Html.HiddenFor(c => Model.propertyDocuments[iteration].DocumentID)
+                                                @Html.HiddenFor(c => Model.propertyDocuments[iteration].DocumentTitle)
+                                                @Html.HiddenFor(c => Model.propertyDocuments[iteration].FileName)
+                                                @Html.DisplayFor(c => Model.propertyDocuments[iteration].DocumentTitle, new { @class = "input-field-custom", @maxlength = "160", id = "DocumentTitle_" + iteration })
+                                            </td>
+                                            <td>
+                                                @Html.TextBoxFor(c => Model.propertyDocuments[iteration].DocumentNo, new { @class = "input-field-custom", @maxlength = "27", id = "DocumentNo_" + iteration })
+                                            </td>
+                                            <td>
+                                                @Html.TextBoxFor(c => Model.propertyDocuments[iteration].DocumentFileObj.DocumentFile, new { @type = "file", @class = "input-field-custom", id = "FileName_" + iteration })
+                                                @*<button class="table-button">
+                                                        <img src="~/media/local-images/icons/fi-sr-file-add.svg"
+                                                             alt="" />Browse...
+                                                    </button>*@
+                                            </td>
+                                        </tr>
+
+                                        iteration = iteration + 1;
+                                    }
+
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            }
+        </form>
+
+        <div class="footer-btn submit-btns mt-5">
+            <a class="btn cstm-secondary" onclick="showLoader()" href="@Url.Action("Index","Property")">Cancel</a>
+            <button id="btn_save" class="btn cstm-primary" onclick="saveProperty()">
+                Save
+            </button>
+        </div>
+    </div>
+
+</div>
+
+
+@section scripts {
+
+    <script type="text/javascript">
+        $(document).ready(function () {
+
+
+        });
+
+
+
+    </script>
+}

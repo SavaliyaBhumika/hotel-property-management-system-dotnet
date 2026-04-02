@@ -1,0 +1,38 @@
+﻿
+@{
+    ViewData["Title"] = "roomcomparison";
+    Layout = "~/Views/Shared/_ReservationHeaderMenu.cshtml";
+}
+
+<h1></h1>
+
+<div class="content d-flex flex-column flex-column-fluid"
+     id="kt_content">
+    <div class="container-fluid">
+        <div class="caption font-dark pull-left d-flex">
+            <h1 class="main-header-name">Room Comparison</h1>
+        </div>
+        <div class="row m-0">
+            <div class="content d-flex flex-column flex-column-fluid pl-0"
+                 id="ktp_content1">
+                <div class="table-responsive margin-top-neg34">
+                    <table id="RoomTypeDatatable" class="table table-dashboard dt-responsive nowrap table-with-vertical-header" width="100%" cellspacing="0">
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts
+    {
+    <script src="~/view_Js/RoomComparison.js"></script>
+    <script type="text/Javascript">
+        $(document).ready(function () {
+
+            RoomComparison();
+            
+        });
+        
+    </script>
+}

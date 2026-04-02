@@ -1,0 +1,483 @@
+﻿@model DBconnection.Model.ViewModel.ReservationViewModel;
+@{
+    ViewData["Title"] = "Reservation";
+    Layout = "~/Views/Shared/_ReservationHeaderMenu.cshtml";
+}
+@using Newtonsoft.Json;
+<script>
+    var dl = [];
+</script>
+@if (ViewBag.lstDiscountTerm != null)
+{
+    foreach (DBconnection.Model.DiscountsModel dl in ViewBag.lstDiscountTerm)
+    {
+        <script>
+            dl.push({ "dn": "@dl.DiscountName", "di": "@dl.DiscountID", "da": @dl.DiscountAmount, "idf": "@dl.IsDiscountFlat.ToString().ToLower()"== "true", "ms": @dl.MinStay, "am": "@dl.ApplicableMonths" ,"dtt":"@dl.DiscountTransType_Term" })
+        </script>
+    }
+}
+
+@if (Model != null)
+{
+    if (Model.Reservation != null)
+    {
+        if (!string.IsNullOrEmpty(Model.Reservation.ReservationID))
+        {
+            @Html.Hidden("jsonOldData", JsonConvert.SerializeObject(Model))
+        }
+        else
+        {
+            @Html.Hidden("jsonOldData", "")
+        }
+    }
+    else
+    {
+        @Html.Hidden("jsonOldData", "")
+    }
+}
+else
+{
+    @Html.Hidden("jsonOldData", "")
+}
+
+<form action="javascript:;" method="post" name="frmReservation" id="frmReservation">
+    @Html.HiddenFor(c => c.Reservation.ReservationID)
+    @Html.HiddenFor(c => c.Reservation.MemberID)
+    @Html.HiddenFor(c => c.Reservation.MemberFolioID)
+    @Html.HiddenFor(c => c.Reservation.UpdateLog)
+    @Html.HiddenFor(c => c.Reservation.ReservationStatus_Term)
+    @Html.HiddenFor(c => c.Reservation.MemberName)
+    @Html.HiddenFor(c => c.Reservation.RoomTypeName)
+    @Html.HiddenFor(c => c.Reservation.RoomNo)
+    @Html.HiddenFor(c => c.Reservation.NoOfAdults)
+    @Html.HiddenFor(c => c.Reservation.ReservationNo)
+    <div class="content content-less-height d-flex flex-column flex-column-fluid">
+        <div class="container-fluid">
+            <div class="caption font-dark pull-left d-flex header-with-selections">
+                <div class="d-flex">
+                    <h1 class="main-header-name">Room Reservation</h1>
+                </div>
+                <div class="d-flex align-items-center w-250px">
+                    <h5 class="d-flex align-items-center"><label class="label-custom mr-3 font-weight-bold">Status</label> :&nbsp; <label class="mr-2 status-label-alignment status-bg-img-@Model.Reservation.ReservationStatus_Term.Replace(" ","")" title="@Model.Reservation.ReservationStatus_Term"></label>&nbsp; <label class="label-custom mr-3 font-weight-bold" id="lblResStatus">@Model.Reservation.ReservationStatus_Term</label></h5>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-xl-6 col-lg-12 col-md-12 col-sm-12 col-12">
+                    <div class="border-div">
+                        <h2 class="header-with-bg">Room details</h2>
+                        <div class="row mb-3">
+                            <div class="col-2">
+                                <label class="label-custom">Arrival<span class="text-danger font-weight-bold">*</span></label>
+                            </div>
+                            <div class="col-4">
+                                @Html.TextBoxFor(c => c.Reservation.CheckInDate, new { @class = "input-field-custom datetimepicker", @onchange = "fnCheckInDateChange()", @tabindex = "1" })
+                                @Html.ValidationMessageFor(c => c.Reservation.CheckInDate, "", new { @class = "text-danger" })
+                            </div>
+                            <div class="col-2">
+                                <label class="label-custom">Rate Card(s)<span class="text-danger font-weight-bold">*</span></label>
+                            </div>
+                            <div class="col-4">
+                                @Html.DropDownListFor(c => c.Reservation.RateID, new SelectList(ViewBag.lstRateCard, "RateID", "RateName"), "Rate Card(s)", new { @onchange = "fnRateIDChange()", @tabindex = "6" })
+                                @Html.ValidationMessageFor(c => c.Reservation.RateID, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-2">
+                                <label class="label-custom">Stay Type<span class="text-danger font-weight-bold">*</span></label>
+                            </div>
+                            <div class="col-4">
+                                <div class="row">
+                                    <div class="col-6 pr-1">
+                                        @Html.DropDownListFor(c => c.Reservation.StayType_Term, new SelectList(ViewBag.lstStayType, "TermName", "TermName"), "Stay Type", new { @onchange = "fnStayType_TermChange()", @tabindex = "2" })
+                                        @Html.ValidationMessageFor(c => c.Reservation.StayType_Term, "", new { @class = "text-danger" })
+
+                                    </div>
+                                    <div class="col-6 pl-1">
+                                        @Html.TextBoxFor(c => c.Reservation.NoOfStay, new { @class = "input-field-custom", @type = "number", @min = "1", @onchange = "fnNoOfStayChange()", @tabindex = "3" })
+                                        @Html.ValidationMessageFor(c => c.Reservation.NoOfStay, "", new { @class = "text-danger" })
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-2">
+                                <label class="label-custom">Room#</label>
+                            </div>
+                            <div class="col-4">
+                                @if (Model.Reservation.ReservationStatus_Term.ToUpper() == "UNCONFIRMED")
+                                {
+                                    @Html.DropDownListFor(c => c.Reservation.RoomID, new SelectList(ViewBag.lstRoom_IDAndName, "RoomID", "RoomNo"), "Room No", new { @onchange = "fnRoomIDChange()", @disabled = "disabled", @readonly = "readonly", @tabindex = "7" })
+                                    @Html.ValidationMessageFor(c => c.Reservation.RoomID, "", new { @class = "text-danger" })
+                                }
+                                else
+                                {
+                                    @Html.DropDownListFor(c => c.Reservation.RoomID, new SelectList(ViewBag.lstRoom_IDAndName, "RoomID", "RoomNo"), "Room No", new { @onchange = "fnRoomIDChange()", @tabindex = "7" })
+                                    @Html.ValidationMessageFor(c => c.Reservation.RoomID, "", new { @class = "text-danger" })
+                                }
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-2">
+                                <label class="label-custom">Departure<span class="text-danger font-weight-bold">*</span></label>
+                            </div>
+                            <div class="col-4">
+                                @Html.TextBoxFor(c => c.Reservation.CheckOutDate, new { @class = "input-field-custom datetimepicker", @onchange = "fnCheckOutDateChange()", @tabindex = "4" })
+                                @Html.ValidationMessageFor(c => c.Reservation.CheckOutDate, "", new { @class = "text-danger" })
+                            </div>
+                            <div class="col-2">
+                                <label class="label-custom">Discount(s)</label>
+                            </div>
+                            <div class="col-4">
+                                @Html.DropDownListFor(c => c.Reservation.DiscountID, new SelectList(ViewBag.lstDiscountTerm, "DiscountID", "DiscountName"), "Discount(s)", new { @tabindex = "8", @onchange = "fnDiscountIDChange()" })
+                                @Html.ValidationMessageFor(c => c.Reservation.DiscountID, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-2">
+                                <label class="label-custom">Room Type<span class="text-danger font-weight-bold">*</span></label>
+                            </div>
+                            <div class="col-4">
+                                <div class="row">
+                                    <div class="col-8">
+                                        @Html.DropDownListFor(c => c.Reservation.RoomTypeID, new SelectList(ViewBag.lstRoomType, "RoomTypeID", "RoomTypeName"), "Room Type", new { @onchange = "fnRoomTypeIDChange()", @tabindex = "5" })
+                                        @Html.ValidationMessageFor(c => c.Reservation.RoomTypeID, "", new { @class = "text-danger" })
+
+                                    </div>
+                                    <div class="col-4 p-0">
+                                        <label for="" id="lblResAvailableRoom" class="available-room"></label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xl-6 col-lg-12 col-md-12 col-sm-12 col-12">
+                    <div class="border-div" id="memberprofiledivcontainer">
+                        <div class="header-with-bg d-flex justify-content-between">
+                            <h2>Personal details</h2><div class="text-danger" id="divMemberDublicateMsgContainer" style="padding-right: 10px;"></div>
+                        </div>
+
+                        <div class="row">
+                            @Html.HiddenFor(c => c.Member.MemberID)
+                            @Html.HiddenFor(c => c.Member.PermanentAddressID)
+
+                            <div class="col-2 mb-3">
+                                <div class="d-flex align-items-center">
+                                    <label class="label-custom mr-2">Title<span class="text-danger font-weight-bold">*</span></label>
+                                    @Html.DropDownListFor(c => c.Member.Title, new SelectList(ViewBag.lstNameTitle, "Text", "Value"), "Title", new { @tabindex = "9" })
+                                </div>
+                                <div>
+                                    @Html.ValidationMessageFor(c => c.Member.Title, "", new { @class = "text-danger" })
+                                </div>
+                            </div>
+                            <div class="col-9 mb-3">
+                                <div class="row">
+                                    <div class="col-6">
+                                        <div class="d-flex align-items-center">
+                                            <label class="label-custom mr-3 width-100px">First name<span class="text-danger font-weight-bold">*</span></label>
+                                            @Html.TextBoxFor(c => c.Member.FirstName, new { @class = "input-field-custom", @tabindex = "10" })
+                                        </div>
+                                        <div>
+                                            @Html.ValidationMessageFor(c => c.Member.FirstName, "", new { @class = "text-danger" })
+                                        </div>
+                                    </div>
+                                    <div class="col-6">
+                                        <div class="d-flex align-items-center">
+                                            <label class="label-custom mx-3 width-100px">Last name<span class="text-danger font-weight-bold">*</span></label>
+                                            @Html.TextBoxFor(c => c.Member.LastName, new { @class = "input-field-custom", @tabindex = "11" })
+                                        </div>
+                                        <div>
+                                            @Html.ValidationMessageFor(c => c.Member.LastName, "", new { @class = "text-danger" })
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-1 mb-3">
+                                <div class="button-group d-flex align-items-center">
+                                    @if (!string.IsNullOrEmpty(Model.Reservation.MemberID))
+                                    {
+                                        <a style="padding: 3px 5px; line-height: 0px; margin: 0px 5px;" class="border-right-for-img position-relative" href="javascript:;" onclick="fnMemberSearchOpenModal('@Model.Reservation.MemberID','#memberprofiledivcontainer')">
+                                            <img src="~/media/local-images/icons/add-user-icon.svg" />
+                                        </a>
+                                    }
+                                    else
+                                    {
+                                        <a style="padding: 3px 5px; line-height: 0px; margin: 0px 5px;" class="border-right-for-img position-relative" href="javascript:;" onclick="fnopenModalMemberSearch()">
+                                            <img src="~/media/local-images/icons/search-icon.svg" />
+                                        </a>
+                                        <a style="padding: 3px 5px; line-height: 0px; margin: 0px 5px;" class="border-right-for-img position-relative" href="javascript:;" onclick="fnClearMemberSelectionAllData();"><img src="~/media/local-images/icons/clear-iocn.svg" /></a>
+                                    }
+                                </div>
+                            </div>
+                            <div class="col-6 mb-3">
+                                <div class="d-flex align-items-center">
+                                    <label class="label-custom width-100px" for="">Contact#<span class="text-danger font-weight-bold">*</span></label>
+                                    @Html.TextBoxFor(c => c.Member.MobileNo, new { @class = "input-field-custom", @type = "text", @tabindex = "12" })
+                                </div>
+                                <div>
+                                    @Html.ValidationMessageFor(c => c.Member.MobileNo, "", new { @class = "text-danger" })
+                                </div>
+                            </div>
+                            <div class="col-6 mb-3">
+                                <div class="d-flex align-items-center">
+                                    <label class="label-custom width-100px" for="">Email<span class="text-danger font-weight-bold">*</span></label>
+                                    @Html.TextBoxFor(c => c.Member.EMail, new { @class = "input-field-custom", @type = "email", @tabindex = "13" })
+                                </div>
+                                <div>
+                                    @Html.ValidationMessageFor(c => c.Member.EMail, "", new { @class = "text-danger" })
+                                </div>
+                            </div>
+
+
+                            <div class="col-6 mb-3 d-flex align-items-center">
+                                <label class="label-custom width-100px" for="">Address 1</label>
+                                @Html.TextAreaFor(c => c.Member.Add1, new { @class = "input-field-custom", @rows = "2", @tabindex = "14" })
+                                @Html.ValidationMessageFor(c => c.Member.Add1, "", new { @class = "text-danger" })
+
+                            </div>
+                            <div class="col-6 mb-3 d-flex align-items-center">
+                                <label class="label-custom width-100px" for="">Address 2</label>
+                                @Html.TextAreaFor(c => c.Member.Add2, new { @class = "input-field-custom", @rows = "2", @tabindex = "15" })
+                                @Html.ValidationMessageFor(c => c.Member.Add2, "", new { @class = "text-danger" })
+
+                            </div>
+
+                            <div class="col-6 mb-3">
+                                <div class="d-flex align-items-center">
+                                    <label class="label-custom width-100px" for="">Organization#<span class="text-danger font-weight-bold">*</span></label>
+                                    @Html.TextBoxFor(c => c.Member.CompanyName, new { @class = "input-field-custom", @type = "text", @tabindex = "12" })
+                                </div>
+                                <div>
+                                    @Html.ValidationMessageFor(c => c.Member.CompanyName, "", new { @class = "text-danger" })
+                                </div>
+                            </div>
+
+
+
+                            <div class="col-6 mb-3">
+                                <div class="d-flex align-items-center">
+                                    <label class="label-custom width-100px" for="">Post Code</label>
+                                    @Html.TextBoxFor(c => c.Member.ZipCode, new { @class = "input-field-custom", @tabindex = "16" })
+                                </div>
+                                <div>
+                                    @Html.ValidationMessageFor(c => c.Member.ZipCode, "", new { @class = "text-danger" })
+                                </div>
+                            </div>
+
+
+                            <div class="col-4 mb-3">
+                                <div class="d-flex align-items-center">
+                                    <label class="label-custom mr-3 width-100px" for="">City<span class="text-danger font-weight-bold">*</span></label>
+                                    @Html.TextBoxFor(c => c.Member.City, new { @class = "input-field-custom typeahead", @tabindex = "17", @autocomplete = "off" })
+                                </div>
+                                <div>
+                                    @Html.ValidationMessageFor(c => c.Member.City, "", new { @class = "text-danger" })
+                                </div>
+                            </div>
+
+                            <div class="col-4 mb-3">
+                                <div class="d-flex align-items-center">
+                                    <label class="label-custom mr-3 width-100px" for="">State<span class="text-danger font-weight-bold">*</span></label>
+                                    @Html.TextBoxFor(c => c.Member.State, new { @class = "input-field-custom", @tabindex = "18" })
+                                </div>
+                                <div>
+                                    @Html.ValidationMessageFor(c => c.Member.State, "", new { @class = "text-danger" })
+                                </div>
+                            </div>
+                            <div class="col-4 mb-3">
+                                <div class="d-flex align-items-center">
+                                    <label class="label-custom mr-3 width-100px" for="">Country<span class="text-danger font-weight-bold">*</span></label>
+                                    @Html.TextBoxFor(c => c.Member.Country, new { @class = "input-field-custom", @tabindex = "19" })
+                                </div>
+                                <div>
+                                    @Html.ValidationMessageFor(c => c.Member.Country, "", new { @class = "text-danger" })
+                                </div>
+                            </div>
+
+
+                            <div class="col-12 mb-3">
+                                <div class="row d-flex align-items-center">
+                                    <div class="col-4 mb-3">
+                                        <div class="d-flex align-items-center">
+                                            <label class="label-custom mr-3 width-100px" for="">MOP<span class="text-danger font-weight-bold">*</span></label>
+                                            @Html.DropDownListFor(c => c.Reservation.DefaultMOP_Term, new SelectList(ViewBag.lstMOP, "TermName", "TermName"), "MOP", new { @tabindex = "20" })
+                                        </div>
+                                        <div>
+                                            @Html.ValidationMessageFor(c => c.Reservation.DefaultMOP_Term, "", new { @class = "text-danger" })
+                                        </div>
+                                    </div>
+
+                                    @*</div>*@
+
+
+                                    <div class="col-4 mb-3 p-0 d-flex align-items-center justify-content-around">
+                                        <a class="plus-btn-add" data-toggle="modal" data-target="#modalMemberBackDetails">
+                                            <img src="~/media/local-images/icons/plus-white-icon.svg" />
+                                        </a>
+
+                                        @if (!string.IsNullOrEmpty(Model.Reservation.ReservationID) && Model.Reservation.ReservationStatus_Term.ToUpper() != "CANCELLED" && Model.Reservation.ReservationStatus_Term.ToUpper() != "CHECKOUT")
+                                        {
+                                            <a class="deposite-text btn btn-primary  br-0 my-1" onclick="fnOpenmodalReservationDeposit();">
+                                                Deposit
+                                            </a>
+                                        }
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-10">
+                    <div class="table-responsive">
+                        @Html.Partial("_ResBlockDateRate")
+                    </div>
+                </div>
+                <div class="col-2">
+                    @if (Model.Reservation.ReservationStatus_Term.ToUpper() != "CHECKIN" && Model.Reservation.ReservationStatus_Term.ToUpper() != "CHECKOUT" && Model.Reservation.ReservationStatus_Term.ToUpper() != "CANCELLED" && Model.Reservation.CheckInDate.Value.Date >= DateTime.Now.Date)
+                    {
+                        <a class="btn btn-primary w-100 br-0 my-1" id="btnCalculateRates" onclick="fnCalculate_RatesAndServices()">Calculate Rates</a>
+                    }
+                    else
+                    {
+                        <a class="btn btn-primary w-100 br-0 my-1 disabled" id="btnCalculateRates">Calculate Rates</a>
+                    }
+                    <a class="btn btn-primary w-100 br-0 my-1" data-toggle="modal" data-target="#modalReservationServices">Services</a>
+                    <a class="btn btn-primary w-100 br-0 my-1">Reset</a>
+                    @if (Model.Reservation.ReservationID != null && Model.Reservation.ReservationID != "" && Model.Reservation.ReservationStatus_Term.ToUpper() == "CHECKIN")
+                    {
+                        <a class="btn btn-primary w-100 br-0 my-1" data-toggle="modal" onclick="ResHouseKeeping('@Model.Reservation.ReservationID','@Model.Reservation.RoomID','@Model.Reservation.MemberName','@Model.Reservation.ReservationNo','@Model.Reservation.RoomNo');">House keeping</a>
+                    }
+                    else
+                    {
+                        <a class="btn btn-primary w-100 br-0 my-1 disabled">House keeping</a>
+                    }
+                    @if (Model.Reservation.ReservationID != null && Model.Reservation.ReservationID != "" && Model.Reservation.ReservationStatus_Term.ToUpper() == "CHECKIN")
+                    {
+                        <a class="btn btn-primary w-100 br-0 my-1" data-toggle="modal" onclick="ViewFolio('@Model.Reservation.MemberFolioID','@Model.Reservation.ReservationID','@Model.Reservation.MemberName','@Model.Reservation.MemberID','@Model.Reservation.RoomID');">Folio Details</a>
+                    }
+                    else
+                    {
+                        <a class="btn btn-primary w-100 br-0 my-1 disabled">Folio Details</a>
+                    }
+                    <div class="dropdown show">
+                        <a class="btn btn-primary print-dropdown-btn w-100 br-0 my-1" href="#" role="button" id="dropdownMenuLink" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                            Print
+                        </a>
+                        <div class="dropdown-menu print-dropdown" aria-labelledby="dropdownMenuLink">
+                            <ul>
+                                <li><a href="#">Confirmation</a></li>
+                                <li><a href="#">Signing Sheet</a></li>
+                                <li><a href="#">Statement</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                    @*<div class="d-flex align-items-center justify-content-end p-4">*@
+                    <button type="button" onclick="fnReservationAction('','CLOSE')" class="btn btn-secondary w-100 br-0 my-1">Cancel</button>
+                    @if (Model.Reservation.ReservationStatus_Term.ToUpper() != "CHECKIN" && Model.Reservation.ReservationStatus_Term.ToUpper() != "CHECKOUT" && Model.Reservation.ReservationStatus_Term.ToUpper() != "CANCELLED" && Model.Reservation.CheckInDate.Value.Date >= DateTime.Now.Date)
+                    {
+                        <button class="btn cstm-primary w-100 br-0 my-1" id="btn_save" onclick="fnSubmitReservation();">
+                            Save
+                        </button>
+                    }
+                    else
+                    {
+                        <button class="btn cstm-primary w-100 br-0 my-1 disabled" id="btn_save">Save</button>
+                    }
+                    @*</div>*@
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+
+
+    <div class="modal" id="modalMemberBackDetails" role="dialog" data-backdrop="false" data-keyboard="false">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4 class="modal-title">Bank Info.</h4>
+                    <button type="button" class="close" data-dismiss="modal"><img src="~/media/local-images/icons/cancel_black.png" /></button>
+                </div>
+                <div class="modal-body">
+                    @Html.Partial("_MemberBankDetails")
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                    <button type="button" id="btn_res_bank_save" class="btn btn-primary" data-dismiss="modal" onclick="fnCallSaveMemberBankDetailsFunctionFromBasePageWithPara()">Save</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="modal" id="modalReservationServices" role="dialog" data-backdrop="false" data-keyboard="false">
+        <div class="modal-dialog modal-xl modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4 class="modal-title">Add Services</h4>
+                    <button type="button" class="close" data-dismiss="modal"><img src="~/media/local-images/icons/cancel_black.png" /></button>
+                </div>
+                <div class="modal-body">
+                    @Html.Partial("_ResServices")
+                </div>
+                <!-- Modal footer -->
+                <div class="modal-footer">
+                    <p class="amount-for-deposit m-0 mx-3 ">₹ <span id="tblReservationServiceListTableTotal">0.00</span></p>
+                    <button class="btn btn-primary mx-3" id="btn_res_service_save" data-dismiss="modal" onclick="fnCallSaveResServiceFunctionFromBasePageWithPara();">Save</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="modal" id="modalMemberSearch" role="dialog" data-backdrop="false" data-keyboard="false">
+        <div class="modal-dialog modal-xl modal-dialog-centered">
+            <div class="modal-content">
+
+                <!-- Modal Header -->
+                <div class="modal-header">
+                    <h4 class="modal-title">Search Guest</h4>
+                    <button type="button" class="close" data-dismiss="modal"><img src="~/media/local-images/icons/cancel_black.png" /></button>
+                </div>
+                <!-- Modal body -->
+                <div class="modal-body">
+                    @Html.Partial("_MemberSearch")
+                </div>
+            </div>
+        </div>
+    </div>
+
+</form>
+<div class="modal" id="modalReservationDeposit" role="dialog" data-backdrop="false" data-keyboard="false">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content">
+            <form action="javascript:;" id="frmDeposit" name="frmDeposit">
+                <!-- Modal Header -->
+                <div class="modal-header">
+                    <h4 class="modal-title">Add Deposit</h4>
+                    <button type="button" class="close" data-dismiss="modal"><img src="~/media/local-images/icons/cancel_black.png" /></button>
+                </div>
+                <!-- Modal body -->
+                <div class="modal-body">
+                    @Html.Partial("_ReservationDeposit")
+                </div>
+                <!-- Modal footer -->
+                <div class="modal-footer">
+                    <button type="button" id="btn_res_deposit_save" class="btn btn-primary" onclick="fnCallSaveDepositFunctionFromBasePageWithPara();">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal" id="memberModal" role="dialog" data-backdrop="false" data-keyboard="false">
+
+</div>
+<div class="modal" id="ReservationHouseKeepingmodel" role="dialog" data-backdrop="false" data-keyboard="false">
+</div>
+
+<div class="modal" id="memberHistoryModal" role="dialog" data-backdrop="false" data-keyboard="false"></div>
+<script src="~/view_Js/ReservationDetails.js"></script>

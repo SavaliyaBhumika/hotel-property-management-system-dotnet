@@ -1,0 +1,27 @@
+﻿@*@model List<string>*@
+ 
+ <div class="modal-dialog mw-650px modal-dialog-centered">
+    <div class="modal-content" id="myModalContent">
+        <div class="modal-header p-3">
+            <h2 class="modal-heading">Modal Header</h2>
+            <div class="btn btn-sm btn-icon btn-active-color-primary popup-close-img">
+                <span class="svg-icon svg-icon-1 " onclick="closeModal()"> 
+                    <img src="~/media/local-images/icons/cancel_black.png" />
+                        
+                </span>
+            </div>
+        </div>
+
+        <div class="modal-body scroll-y m-0 p-3">
+            <p>Modal Content goes here</p>
+            <br />
+            
+        </div>
+        <div class="modal-footer scroll-y m-0 p-3">
+            <a class="btn cstm-secondary" onclick="closeModal()">Cancel</a>
+            <a class="btn cstm-primary" href="#">Save</a>
+        </div>
+    </div>
+
+</div> 
+

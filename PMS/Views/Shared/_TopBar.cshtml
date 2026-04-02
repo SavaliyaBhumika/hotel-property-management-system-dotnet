@@ -1,0 +1,201 @@
+﻿@using Microsoft.AspNetCore.Http
+@using System.Security.Claims
+@using Common.Helpers
+@inject Microsoft.AspNetCore.Http.IHttpContextAccessor HttpContextAccessor
+
+@using DBconnection.Helpers
+@{
+    var allCookie = HttpContextAccessor.HttpContext.Request.Cookies;
+    var userName = allCookie["DisplayuserName"];
+    var Designation = allCookie["Designation_Term"];
+    var userCompanyAdmin = allCookie["IsCompanyAdmin"];
+    var selectedPropertyID = allCookie["PropertyID"];
+    //var selectedPropertyID = allCookie["Propertyid"];
+    var PropertyName = allCookie["PropertyName"];
+    //PropertyName = (!String.IsNullOrEmpty(PropertyName)? PropertyName.Replace('$',' '):"");
+}
+<header class="sticky-top d-flex closeLayout">
+    <div class="main-logo-site" id="kt_aside_logo" onclick="redirectpropertylist()">
+        <!--begin::Logo-->
+        <a>
+            <img alt="Logo" src="~/media/logos/logo-1.svg" />
+        </a>
+        <!--end::Logo-->
+    </div>
+
+    <div class="header-group w-100">
+
+        <div class="header-dashboard-new">
+            <div class="personal-area">
+                <div class="left-area">
+
+                    @{
+                        var areaNameHeader = "";
+                        var controllerNameHeader = ViewContext.RouteData.Values["Controller"].ToString();
+                        if (ViewContext.RouteData.Values["Area"] != null)
+                        {
+                            areaNameHeader = ViewContext.RouteData.Values["Area"].ToString();
+                        }
+
+                        if (userCompanyAdmin.ToUpper() == "TRUE" && string.IsNullOrEmpty(selectedPropertyID))
+                        {
+                            <div>
+                                <img src="~/media/switchBoard-icons/Company-Admin-blue-small.svg" alt="" />
+                            </div>
+                            <div>
+                                <h1>Company Admin</h1>
+                                <span class="propertyName"> @PropertyName </span>
+                            </div>
+                        }
+                        else if (areaNameHeader.ToUpper() == "")
+                        {
+                            <div>
+                                <img src="~/media/switchBoard-icons/Property-Admin-blue-small.svg" alt="" />
+                            </div>
+                            <div>
+                                <h1>Property Admin</h1>
+                                <span class="propertyName"> @PropertyName </span>
+                            </div>
+                        }
+                        else if (areaNameHeader.ToUpper() == "FRONTDESK")
+                        {
+                            <div>
+                                <img src="~/media/switchBoard-icons/Front-office-blue-small.svg" alt="" />
+                            </div>
+                            <div>
+                                <h1>Frontdesk</h1>
+                                <span class="propertyName"> @PropertyName </span>
+                            </div>
+                        }
+                        else if (areaNameHeader.ToUpper() == "BACKOFFICE")
+                        {
+                            <div>
+                                <img src="~/media/switchBoard-icons/Back-office-blue-small.svg" alt="" />
+                            </div>
+                            <div>
+                                <h1>Backoffice</h1>
+                                <span class="propertyName"> @PropertyName </span>
+                            </div>
+
+                        }
+                        else if (areaNameHeader.ToUpper() == "HOUSEKEEPING")
+                        {
+                            <div>
+                                <img src="~/media/switchBoard-icons/housekeeping-blue-small.svg" alt="" />
+                            </div>
+                            <div>
+                                <h1>Housekeeping</h1>
+                                <span class="propertyName"> @PropertyName </span>
+                            </div>
+                        }
+                    }
+                    @*<h1><span>PMS Admin</span> | <span>SETUP</span></h1>*@
+                </div>
+
+
+                <div class="right-area">
+                    <div class="name-section">
+                        <h2 id="dispalyUserName" class="name">
+                            @userName
+                        </h2>
+                        <div class="position-area dropdown">
+                            @Designation <a href="#" role="button" id="dropdownMenuLink" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"> <img src="~/media/local-images/icons/settings-hollow-icon.svg" /> </a>
+                            <div class="dropdown-menu" aria-labelledby="dropdownMenuLink">
+                                <a class="dropdown-item d-flex align-items-center" href="/User/Userprofile">
+                                    <img class="dropdown-header-icons" src="~/media/local-images/icons/profile-dropdown-icon.svg" />
+                                    Profile
+                                </a>
+                                <a class="dropdown-item d-flex align-items-center" href="/ActionLog/List">
+                                    <img class="dropdown-header-icons" src="~/media/local-images/icons/action-dropdown-icon.svg" />
+                                    Action Log
+                                </a>
+                                <a class="dropdown-item d-flex align-items-center" href="javascript:;" id="logout_link" onclick="logout()">
+                                    <img class="dropdown-header-icons" src="~/media/local-images/icons/logout-dropdown-icon.svg" />
+                                    Log Out
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    <!--<div class="middle-section">
+                        <a href="/ActionLog/List">-->
+                    @*<img src="~/media/local-images/setting-icn.svg"
+                        alt="" />*@
+                    <!--<img src="~/media/local-images/icons/settings-hollow-icon.svg" />
+                        </a>
+                    </div>
+                    <div class="details-section">
+                        <div class="upper-section">
+                            <div class="date-section">
+                                <div class="dates" id="currentDate_Day">12</div>
+                                <div class="month" id="currentDate_Month">APR</div>
+                            </div>
+                            <div class="time-section">
+                                <span id="currentDate_Time">11:58:32 AM</span>
+                            </div>
+                        </div>
+                        <div class="lower-section">
+                            <a id="logout_link" onclick="logout()">Log Out</a>
+                        </div>
+                    </div>-->
+                </div>
+            </div>
+        </div>
+
+        @{
+            var areaName = "";
+            var controllerName = ViewContext.RouteData.Values["Controller"].ToString();
+            if (ViewContext.RouteData.Values["Area"] != null)
+            {
+                areaName = ViewContext.RouteData.Values["Area"].ToString();
+            }
+
+            if (areaName.ToUpper() == "FRONTDESK")
+            {
+                <partial name="_ReservationHeader" />
+            }
+            else if (areaName.ToUpper() == "BACKOFFICE")
+            {
+                <partial name="_BackOfficeHeader" />
+            }
+            else if (areaName.ToUpper() == "HOUSEKEEPING")
+            {
+                <partial name="_HousekeepingHeader" />
+            }
+        }
+    </div>
+</header>
+
+<script>
+
+    function redirectpropertylist() {
+        clearPropertyCookie();
+        //window.location.href = `/Property/SelectProperty`;
+    }
+
+
+    function logout() {
+        $.ajax({
+            url: "/Login/logout",
+            type: "get",
+            dataType: 'json',
+            contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+            success: function (res) {
+                localStorage.clear();
+                if (window.location.pathname.slice(window.location.pathname.indexOf('/') + 1).split('/')[0].toUpperCase() === "FRONTDESK" ||
+                    window.location.pathname.slice(window.location.pathname.indexOf('/') + 1).split('/')[0].toUpperCase() === "HOUSEKEEPING" ||
+                    window.location.pathname.slice(window.location.pathname.indexOf('/') + 1).split('/')[0].toUpperCase() === "BACKOFFICE") {
+                    window.location.href = "../../Login";
+                    setCookie('LayoutName', '~/Views/Shared/_Layout.cshtml');
+                }
+                else {
+                    window.location.href = "../Login";
+                    setCookie('LayoutName', '~/Views/Shared/_Layout.cshtml');
+                }
+
+            },
+            error: function (err) {
+
+            }
+        });
+    }
+</script>

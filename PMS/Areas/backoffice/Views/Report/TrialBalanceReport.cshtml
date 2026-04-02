@@ -1,0 +1,61 @@
+﻿
+@{
+    ViewData["Title"] = "TrialBalanceReport";
+    Layout = "~/Views/Shared/_BackOfficeHeaderMenu.cshtml";
+}
+<link href="~/css/rowGroup.dataTables.min.css" rel="stylesheet" />
+
+<style>
+    tr.odd td:first-child,
+    tr.even td:first-child {
+        padding-left: 5em !important;
+    }
+
+    .display {
+        display: table !important;
+    }
+</style>
+
+<div class="content d-flex flex-column flex-column-fluid"
+     id="kt_content">
+    <div class="container-fluid">
+        <div class="caption font-dark pull-left d-flex">
+            <h1 class="main-header-name">Trial Balance Report</h1>
+        </div>
+
+        <div class="table-responsive">
+            <table id="TrialBalanceDatatable" class="table table-dashboard dt-responsive nowrap" width="100%" cellspacing="0">
+                <thead>
+                    <tr>
+                        <th>Acc No</th>
+                        <th>Description</th>
+                        <th>Debit</th>
+                        <th>Credit</th>
+                    </tr>
+                </thead>
+                <tfoot>
+                    <tr>
+                        <th></th>
+                        <th class="text-align-right">Total</th>
+                        <th></th>
+                        <th></th>
+                    </tr>
+
+                </tfoot>
+            </table>
+        </div>
+        <div class="no-reocrd-img hide" id="norecoadpage">
+            <img src="~/media/Error-images/no-record-found.svg" />
+        </div>
+    </div>
+</div>
+
+@section scripts
+    {
+    <script src="~/view_Js/Report.js"></script>
+    <script type="text/Javascript">
+        $(document).ready(function () {
+            TrialBalance();
+        });
+    </script>
+}

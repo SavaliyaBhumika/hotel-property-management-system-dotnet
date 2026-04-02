@@ -1,0 +1,272 @@
+﻿
+@{
+    ViewData["Title"] = "List";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@inject Microsoft.AspNetCore.Http.IHttpContextAccessor HttpContextAccessor
+@using DBconnection.Helpers
+@using System.Security.Claims
+@using Common.Helpers
+
+@{
+    var allCookie = HttpContextAccessor.HttpContext.Request.Cookies;
+    var userCompanyAdmin = allCookie["IsCompanyAdmin"];
+}
+@if (userCompanyAdmin.ToUpper() != "TRUE")
+{
+    <style>
+        .aside-enabled.aside-fixed .wrapper {
+            padding-left: 0px;
+        }
+    </style>
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item">
+            <a href="#">Setup</a>
+        </li>
+        <li class="breadcrumb-item">Action Log</li>
+    </ol>
+</nav>
+
+
+<div class="content d-flex flex-column flex-column-fluid"
+     id="kt_content">
+    <div class="container-fluid">
+        <div class="caption font-dark pull-left d-flex">
+            <h1 class="main-header-name">Action Log</h1>
+
+        </div>
+        <div class="table-responsive">
+            <table id="ActionLogDatatable" class="table table-dashboard dt-responsive nowrap" width="100%" cellspacing="0">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Date Of Action</th>
+                        <th>Type</th>
+                        <th>Form</th>
+                        <th>Old & New</th>
+                        @*<th>New</th>*@
+                        <th>Description</th>
+                        <th>User</th>
+
+                    </tr>
+
+
+                </thead>
+            </table>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="myModal" role="dialog" data-backdrop="false">
+    <div class="modal-dialog mw-1000px modal-dialog-centered">
+        <div class="modal-content" id="myModalContent">
+            <div class="modal-header p-3">
+
+
+                <div class="btn btn-sm btn-icon btn-active-color-primary popup-close-img">
+                    <span class="svg-icon svg-icon-1 " onclick="closeModal()">
+                        <img src="~/media/local-images/icons/cancel_black.png" />
+
+                    </span>
+                </div>
+            </div>
+            <div class="modal-body m-0 p-3 pl-4">
+                <div class="row">
+                    <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-6">
+                        <h2 id="Add" class="modal-heading"><span><label>Old</label></span> | Object</h2>
+                        <div class="row">
+                            <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                                @*<label id="objvalue"></label>*@
+                                <pre id="oldobj"></pre>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-6">
+
+                        <h2 id="Add" class="modal-heading"><span><label>New</label></span> | Object</h2>
+                        <div class="row">
+                            <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+
+                                <pre id="newobj"></pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                @*<hr style="height: 0px;">
+                    <h2 id="Add" class="modal-heading"><span><label>New</label></span> | Object</h2>
+                    <div class="row">
+                        <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                            <div class="row">
+                                <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+
+                                    <pre id="newobj"></pre>
+                                </div>
+                            </div>
+                        </div>
+                    </div>*@
+            </div>
+        </div>
+    </div>
+</div>
+<div class="no-reocrd-img hide" id="norecoadpage">
+    <img src="~/media/Error-images/no-record-found.svg" />
+</div>
+@section scripts
+    {
+    @*<script src="~/js/moment/bootstrap-datepicker.min.js"></script>*@
+    <script type="text/Javascript">
+        var ActionLogData = [];
+        let baseURL = getBaseURL();
+        let tokenvalue = getToken();
+        BindSkeleton('line', $("#ActionLogDatatable").parent());
+        $(window).on('load', function () {
+            //  let dpg = $.fn.datepicker.DPGlobal;
+            let dateFormat = getDateFormat();
+            let timeFormat = getTimeformat();
+            let dateTimeFormat = `${dateFormat} ${timeFormat}`;
+
+            let dateTimePickerformat = $.fn.datetimepicker.DPGlobal.parseFormat(dateTimeFormat, "standard");
+            //  $.fn.datetimepicker.DPGlobal.formatDate(new Date(), dateTimePickerformat, "en", "standard");
+
+            let dpg = $.fn.datetimepicker.DPGlobal;
+
+            let data = {
+                CompanyID: getEncryptedCompanyID(),
+                PropertyID: gePropertyID(),
+                UserID: getUserID(),
+                PageNum: 1,
+                PageSize: 10000
+            }
+            $.ajax({
+                type: "POST",
+                data: JSON.stringify(data),
+                url: `${baseURL}/ActionLog/GetActionLogList`,
+                contentType: "application/json;charset=utf-8",
+                dataType: "json",
+                headers: {
+                    'Authorization': 'Bearer ' + tokenvalue
+                },
+                success: function (data) {
+                    RemoveSkeleton($("#ActionLogDatatable").parent());
+                    if (data != null && data.data.length > 0) {
+                        ActionLogData = data.data;
+                        var dataArray = [];
+                        for (key in data.data) {
+                            let RawNo = parseInt(key) + 1;
+                            var ActionToAppend = "";
+                            var OLD = "";
+                            var NEW = "";
+                            var date = "";
+                            var datetopass = "";
+                            if (data.data[key].actionDate != null)
+
+                                date = dpg.formatDate(new Date(data.data[key].actionDate), dateTimePickerformat, "en", "standard");
+
+                            if (data.data[key].newJSON != null || data.data[key].oldJSON != null) {
+                                OLD += '<a class="btn table-btns table-view-button" onclick=openPage(' + key + ')></a>';
+                            }
+                            else {
+                                OLD += "";
+                            }
+
+                            //if (data.data[key].newJSON != null || data.data[key].newJSON != "null") {
+                            //    NEW += '<a class="btn table-btns table-view-button" onclick=openPage(' + key + ',"New")></a>';
+                            //}
+                            //else {
+                            //    NEW += "";
+                            //}
+
+                            //ActionToAppend += '<a class="btn table-btns table-update-button" onclick="editPage(\'' + data.data[key].roomTypeID + '\')"></a> <a class="btn table-btns table-delete-button" onclick="DeleteRoomType(event  ,\'' + data.data[key].roomTypeID + '\',\'' + data.data[key].roomTypeName + '\',\'' + data.data[key].updateLog + '\')"></a >';
+                            /*<a class="btn table-btns table-view-button"></a > ';*/
+                            dataArray.push({
+                                "Rownumber": RawNo, "ActionDate": date, "Type": data.data[key].operationType_Term, "Form": data.data[key].associationType_Term,
+                                "OLD": OLD
+                                //, "NEW": NEW
+                                , "Description": data.data[key].narration, "User": data.data[key].displayUserName
+                            });
+
+                        }
+
+                        $('#ActionLogDatatable').DataTable({
+                            data: dataArray,
+                            columns: [
+                                { "data": "Rownumber" },
+                                { "data": "ActionDate" },
+                                { "data": "Type" },
+                                { "data": "Form" },
+                                { "data": "OLD" },
+                                //{ "data": "NEW" },
+                                { "data": "Description" },
+                                { "data": "User" }
+
+                            ],
+                            order: [[1, 'asc']],
+                            columnDefs: [
+                                { orderable: false, targets: 0 },
+                                { orderable: false, targets: -1 },
+                                { "type": "date", "targets": 1 }
+                            ],
+                        });
+                    }
+                    else {
+                        $('#ActionLogDatatable').hide();
+
+                        $('#norecoadpage').removeClass('hide');
+                    }
+
+                },
+                error: function (response) {
+                    //toastr.error('Error', response);
+                    alert("Error Occure");
+                }
+            });
+
+        });
+        function openPage(key) {
+            //$("#typetodisplay").html(type);
+            $("#myModal").modal('show');
+            if (ActionLogData[key].newJSON == "null" || ActionLogData[key].newJSON == null || ActionLogData[key].newJSON == undefined || ActionLogData[key].newJSON == "") {
+                var jsonStr = $("#newobj").text("there is no New Object");
+            }
+            else {
+                //var jsonStr = $("#newobj").text(ActionLogData[key].newJSON);
+                var jsonObj = JSON.parse(ActionLogData[key].newJSON);
+                var jsonPretty = JSON.stringify(jsonObj, null, '\t');
+
+                $("#newobj").text(jsonPretty);
+                //var jsonPretty = JSON.stringify(jsonStr, null, '\t');
+                //$("#newobj").text(jsonPretty);
+            }
+
+            //var jsonObj = JSON.parse(jsonStr);
+            //var jsonPretty = JSON.stringify(jsonObj, null, '\t');
+            //$("pre").text(jsonPretty);
+            //$("#objvalue").html('');
+            //$("#objvalue").html(ActionLogData[key].newJSON);
+            if (ActionLogData[key].oldJSON == "null" || ActionLogData[key].oldJSON == null || ActionLogData[key].oldJSON == undefined || ActionLogData[key].oldJSON == "") {
+                var jsonStr = $("#oldobj").text("there is no old Object");
+            }
+            else {
+                // var jsonStr1 = $("#oldobj").text(ActionLogData[key].oldJSON);
+                var jsonObj = JSON.parse(ActionLogData[key].oldJSON);
+                var jsonPretty1 = JSON.stringify(jsonObj, null, '\t');
+                $("#oldobj").text(jsonPretty1);
+            }
+            //var jsonObj = JSON.parse(jsonStr);
+            //var jsonPretty = JSON.stringify(jsonObj, null, '\t');
+            //$("pre").text(jsonPretty);
+            //$("#objvalue").html('');
+            //$("#objvalue").html(ActionLogData[key].oldJSON);
+
+        }
+        function closeModal() {
+            // $('#myModal').html('');
+            $("#myModal").modal('hide');
+        }
+    </script>
+}
+

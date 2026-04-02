@@ -1,0 +1,78 @@
+﻿@model DBconnection.Model.ResMemberComplainModel
+<form id="frmMemberComplain" name="frmMemberComplain" action="javascript:;" method="post">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <!-- Modal Header -->
+            <div class="modal-header">
+                <h2 class="modal-heading">Complain</h2>
+                <div class="btn btn-sm btn-icon btn-active-color-primary popup-close-img">
+                    <span class="svg-icon svg-icon-1 " onclick="closeComplainModal()">
+                        <img src="~/media/local-images/icons/cancel_black.png" />
+
+                    </span>
+                </div>
+            </div>
+
+            <!-- Modal body -->
+            <div class="modal-body">
+                @Html.HiddenFor(c => c.ComplainID)
+                @Html.HiddenFor(c => c.MemberID)
+                @Html.HiddenFor(c => c.UpdateLog)
+                <div class="row">
+                    <div class="col-2 mb-3">
+                        <label class="label-custom">Service Type</label>
+                    </div>
+                    <div class="col-4 mb-3">
+                        @Html.DropDownListFor(c => c.ServiceType_Term, new SelectList(ViewBag.memberComplainList, "Value", "Text"), "Select Service Type", new { @tabindex = "1" })
+                    </div>
+                    <div class="col-2 mb-3">
+                        <label class="label-custom remove-whiteSpace">Nature of Complaint</label>
+                    </div>
+                    <div class="col-4 mb-3">
+                        @Html.TextBoxFor(c => c.Title, new { @class = "input-field-custom", @tabindex = "2" })
+                    </div>
+                    <div class="col-2 mb-3">
+                        <label class="label-custom">Description</label>
+                    </div>
+                    <div class="col-4 mb-3">
+                        @Html.TextAreaFor(c => c.Complain, new { @class = "input-field-custom-textarea", @rows = "2", @tabindex = "3" })
+                    </div>
+                    <div class="col-2 mb-3">
+                        <label class="label-custom">Date</label>
+                    </div>
+                    <div class="col-4 mb-3">
+                        @Html.TextBoxFor(c => c.AssignOn, new { @class = "input-field-custom datepicker", @tabindex = "4" })
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal footer -->
+            <div class="text-align-right pr-3">
+                <button type="button" class="btn cstm-secondary" onclick="closeComplainModal()">Cancel</button>
+                <button id="btn_member_complain_save" type="button" class="btn cstm-primary mr-0" onclick="saveComplainModal()">Save</button>
+            </div>
+
+            <div class="container-fluid pb-4">
+                <div class="table-responsive table-height-250px pt-4">
+                    <table id="complainTable" class="table table-dashboard dt-responsive nowrap">
+                        <thead>
+                            <tr>
+                                <th class="width-100px;">Service Type</th>
+                                <th class="width-100px;">Nature of Complaint</th>
+                                <th class="width-100px;">Date</th>
+                                <th class="width-100px;">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                    <div class="no-reocrd-img hide" id="norecoadpage">
+                        <img src="~/media/Error-images/no-record-found.svg" />
+                    </div>
+                </div>
+                
+            </div>
+
+        </div>
+    </div>
+</form>
+

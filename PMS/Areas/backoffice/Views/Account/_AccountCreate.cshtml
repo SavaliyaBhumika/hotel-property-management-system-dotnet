@@ -1,0 +1,224 @@
+﻿
+@model DBconnection.Model.AccountViewModel
+<style>
+    .border-div {
+        border: 1px solid rgba(1, 19, 110, 0.15);
+        margin-bottom: 11px;
+    }
+
+    .readonly {
+        border: none !important;
+    }
+
+    span.field-validation-error {
+        color: red;
+    }
+</style>
+<div class="modal-dialog mw-700px modal-dialog-centered">
+    <div class="modal-content" id="myModalContent">
+        <div class="modal-header p-3">
+            <h2 id="Add" class="modal-heading"><span>Add</span> | Account</h2>
+            <h2 id="Edit" class="modal-heading"><span>Edit</span> | Account</h2>
+            <div class="btn btn-sm btn-icon btn-active-color-primary"
+                 style="height:25px; width:25px;">
+                <span class="svg-icon svg-icon-1 " onclick="closeModal()">
+                    <img src="~/media/local-images/icons/cancel_black.png" />
+
+                </span>
+            </div>
+        </div>
+        <div class="modal-body m-0 p-3 pl-4">
+            <form id="frmAccount" class="row">
+                <div class="row">
+                    <div class="col-xl-7 col-lg-7 col-md-7 col-sm-7 col-7">
+                        <div class="border-div">
+                            <h2 class="header-with-bg">General Info</h2>
+                            <div class="row">
+                                <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                                    <div class="row mb-3">
+                                        <div class="col-5">
+                                            @Html.HiddenFor(c => c.account.AcctID)
+                                            @Html.HiddenFor(c => c.account.CompanyID)
+                                            @Html.HiddenFor(c => c.account.UpdateLog)
+                                            @Html.HiddenFor(c => c.account.CreatedBy)
+                                            @Html.HiddenFor(c => c.account.HardCodeNo)
+                                            @Html.HiddenFor(c => c.account.IsDefaultAccount)
+                                            @Html.HiddenFor(c => c.account.IsTAXFlat)
+                                            @Html.HiddenFor(c => c.account.IsTAXRefundable)
+                                            @Html.HiddenFor(c => c.account.DisplayName)
+                                            @Html.HiddenFor(c => c.account.CreatedOn)
+                                            @Html.HiddenFor(c => c.account.UpdatedOn)
+                                            @Html.HiddenFor(c => c.account.OrderNo)
+                                            @Html.HiddenFor(c => c.account.IsActive)
+                                            <label class="label-custom" for="">Account Code</label>
+                                        </div>
+                                        <div class="col-7">
+                                            @Html.TextBoxFor(c => c.account.AccountCode, new { @class = "input-field-custom", @required = "required" })
+                                            @Html.ValidationMessageFor(c => c.account.AccountCode, "", new { @class = "text-danger" })
+
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                                    <div class="row mb-3">
+                                        <div class="col-5">
+                                            <label class="label-custom" for="">Account Name</label>
+                                        </div>
+                                        <div class="col-7">
+                                            @Html.TextBoxFor(c => c.account.AccountName, new { @class = "input-field-custom", @required = "required" })
+                                            @Html.ValidationMessageFor(c => c.account.AccountName, "", new { @class = "text-danger" })
+
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                                    <div class="row mb-3">
+                                        <div class="col-5">
+                                            <label class="label-custom" for="">Account Group</label>
+                                        </div>
+                                        <div class="col-7">
+                                            @Html.DropDownListFor(c => c.account.ParentAcctGroupID, Model.accountParentGroupList, "-- Select Account Group--", new { @class = "fselect-menu", @onchange = "getsubaccount(this)" })
+                                            @Html.ValidationMessageFor(c => c.account.ParentAcctGroupID, "", new { @class = "text-danger" })
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                                    <div class="row mb-3">
+                                        <div class="col-5">
+                                            <label class="label-custom" for="">Sub Account</label>
+                                        </div>
+                                        <div class="col-7">
+                                            @Html.DropDownListFor(c => c.account.AcctGroupID, Model.accountGroupList, "-- Select Sub Account Group--", new { @class = "fselect-menu" })
+                                            @Html.ValidationMessageFor(c => c.account.AcctGroupID, "", new { @class = "text-danger" })
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                                    <div class="row mb-3">
+                                        <div class="col-5">
+                                            <label class="label-custom" for="">Account Purpose</label>
+                                        </div>
+                                        <div class="col-7">
+                                            @Html.DropDownListFor(c => c.account.AccountPurpose_Term, Model.accountPurposeList, "-- Select Account Purpose--", new { @class = "fselect-menu", @onchange = "hideshowMOPTerm()" })
+                                        </div>
+                                    </div>
+                                </div>
+                                @if (Model.account != null)
+                                {
+                                    <div id="mopterm" @(Model.account.AccountPurpose_Term.ToUpper() == "MOP" ? Html.Raw(" class=\"col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12\"") : Html.Raw(" class=\"col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 hide\""))>
+                                        <div class="row mb-3">
+                                            <div class="col-5">
+                                                <label class="label-custom" for="">MOP Term</label>
+                                            </div>
+                                            <div class="col-7">
+                                                @Html.DropDownListFor(c => c.account.MOP_Term, new SelectList(ViewBag.lstMOP, "TermName", "TermName"), "-- Select MOP--", new { @class = "fselect-menu" })
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div id="mopterm" class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 hide">
+                                        <div class="row mb-3">
+                                            <div class="col-5">
+                                                <label class="label-custom" for="">MOP Term</label>
+                                            </div>
+                                            <div class="col-7">
+                                                @Html.DropDownListFor(c => c.account.MOP_Term, new SelectList(ViewBag.lstMOP, "TermName", "TermName"), "-- Select MOP--", new { @class = "fselect-menu" })
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+
+                            </div>
+                        </div>
+                        <div class="border-div">
+                            <h2 class="header-with-bg">Balance Info</h2>
+                            <div class="row">
+                                <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+
+
+                                    <div class="row mb-3">
+                                        <div class="col-5">
+                                            <label class="label-custom" for="">Opening Balance</label>
+                                        </div>
+                                        <div class="col-7">
+                                            @Html.TextBoxFor(c => c.account.OpeningBalance, new { @class = "input-field-custom", @required = "required" })
+                                            @Html.ValidationMessageFor(c => c.account.OpeningBalance, "", new { @class = "text-danger" })
+
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                                    <div class="row mb-3">
+                                        <div class="col-5">
+                                            <label class="label-custom" for="">Current Balance</label>
+                                        </div>
+                                        <div class="col-7">
+                                            @Html.TextBoxFor(c => c.account.CurrentBalance, new { @class = "input-field-custom", @required = "required" })
+                                            @Html.ValidationMessageFor(c => c.account.CurrentBalance, "", new { @class = "text-danger" })
+
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-5 col-lg-5 col-md-5 col-sm-5 col-5">
+                        <div class="border-div" id="Taxdiv">
+                            <h2 class="header-with-bg">Taxes</h2>
+                            <table class="table table-dashboard dt-responsive nowrap" width="100%" cellspacing="0" id="sample_2">
+                                <thead>
+                                    <tr>
+                                        <th></th>
+                                        <th>Taxes</th>
+                                        <th>Rate</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+
+                                    @{int iteration = 0;}
+                                    @foreach (var x in Model.accountTaxList)
+                                    {
+                                        <tr>
+                                            <td>
+                                                @Html.CheckBoxFor(c => Model.accountTaxList[iteration].IsCheckedTaxes, new { @onchange = "checkData(this," + iteration + ")" })
+                                            </td>
+                                            <td>
+                                                <label class="label-custom mx-1" for="">@x.AccountName</label>
+                                                @Html.HiddenFor(c => Model.accountTaxList[iteration].AcctID)
+                                                @Html.HiddenFor(c => Model.accountTaxList[iteration].AccountName)
+
+                                            </td>
+                                            <td>
+                                                <div id="@iteration">
+                                                    @Html.TextBoxFor(c => Model.accountTaxList[iteration].TAXRate, new { @class = "input-field-custom readonly" })
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        iteration = iteration + 1;
+                                    }
+
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+        @if (Model != null && Model.account != null && Model.account.AcctID != null && Model.account.IsDefaultAccount == true)
+        {
+            <div class="modal-footer m-0 p-3">
+                <a class="btn cstm-secondary" onclick="closeModal()">Cancel</a>
+                @*<a class="btn cstm-primary" onclick="submitAccount(false)">Save</a>*@
+            </div>
+        }
+        else
+        {
+            <div class="modal-footer m-0 p-3">
+                <a class="btn cstm-secondary" onclick="closeModal()">Cancel</a>
+                <a class="btn cstm-primary" id="btn_save" onclick="submitAccount(false)">Save</a>
+            </div>
+        }
+    </div>
+</div>

@@ -1,0 +1,38 @@
+﻿@*<link href="~/dropzone/dropzone.min.css" rel="stylesheet" />*@
+<link href="~/dropzone/dropzone.css" rel="stylesheet" />
+
+<div class="modal-dialog mw-650px modal-dialog-centered">
+    <div class="modal-content" id="myModalContent">
+        <div class="modal-header p-3">
+            <h2 id="Add" class="modal-heading"><span>Add</span> | Images</h2>
+            <div class="btn btn-sm btn-icon btn-active-color-primary popup-close-img">
+                <span class="svg-icon svg-icon-1 " onclick="closeModal()">
+                    <img src="~/media/local-images/icons/cancel_black.png" />
+
+                </span>
+            </div>
+        </div>
+        <div class="modal-body m-0 p-3 pl-4">
+            <form id="frmImage">
+                <div class="row">
+                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                        <div class="row mb-3">
+                            <div class="col-12">
+                                <div class="dropzone dz-square" id="form_image_dropzone">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer m-0 p-3">
+            <a class="btn cstm-secondary" onclick="closeModal()">Cancel</a>
+            @*<button type="submit" class="btn cstm-primary" onclick="save()">Submit</button>*@
+            <a class="btn cstm-primary" onclick="submitCategory(false)">Submit All Images</a>
+        </div>
+
+
+    </div>
+
+</div>

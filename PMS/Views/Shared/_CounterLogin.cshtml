@@ -1,0 +1,269 @@
+﻿@model List<DBconnection.Model.CounterModel>
+<div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+
+        <!-- Modal Header -->
+        <div class="modal-header p-3">
+            <h2 class="modal-title">Counter Login</h2>
+            <button type="button" class="close" data-dismiss="modal"><img src="~/media/local-images/icons/cancel_black.png" /></button>
+        </div>
+        <!-- Modal body -->
+        <div class="modal-body mt-4 m-0 p-3 pl-4 min-height-250px">
+            <div class="row">
+                <div class="col-1"></div>
+                <div class="col-10">
+                    <div class="row">
+                        <input type="hidden" id="LocationTerm" />
+                        <div class="col-12 mb-3">
+                            <input type="radio" name="CounterSelection" id="CounterSelection1" value="NoCounter" checked="checked" onchange="ProcessCounter();" />
+                            <label class="label-custom m-l-5 popup-bold-font" for="CounterSelection1">Continue without counter</label>
+                        </div>
+                        <div class="col-12 mb-3">
+                            <input type="radio" name="CounterSelection" id="CounterSelection2" value="Counter" onchange="ProcessCounter();" />
+                            <label class="label-custom m-l-5 popup-bold-font" for="CounterSelection2">Select counter</label>
+                        </div>
+                        <div class="col-6 mb-3 CounterDetail">
+                            <label class="label-custom" for="">Counter#</label>
+                        </div>
+                        <div class="col-6 mb-3 CounterDetail">
+                            <select id="ddlCounterlist" name="ddlCounterlist">
+                                <option value="">Select Counter</option>
+                                @foreach (var item in Model)
+                                {
+                                    <option value="@item.CounterID">@item.CounterNo @item.CounterDetail</option>
+                                }
+                            </select>
+                            <label id="Counter" class="label-custom font-weight-700"></label>
+                        </div>
+                        <div class="col-6 mb-3 CounterDetail">
+                            <label class="label-custom" for="">Login Time</label>
+                        </div>
+                        <div class="col-6 mb-3 CounterDetail">
+                            <label id="loginTime" class="label-custom font-weight-700"></label>
+                        </div>
+                        <div class="col-4"></div>
+                        <div class="col-8 mt-5">
+                            <button id="btn_counter" class="btn btn-primary float-end" onclick="AssignCounter();">
+                                Login
+                            </button>
+                            <button id="btn_counter1" class="btn btn-primary float-end hide" onclick="AssignCounter();">
+                                Logging in...
+                                <span>
+                                    <img class="white-loader " src="~/media/local-images/loader/loader-white.svg" />
+                                </span>
+                            </button>
+                            <button type="button" class="btn btn-secondary float-end" data-dismiss="modal">Cancel</button>
+                        </div>
+                    </div>
+
+
+                </div>
+                <div class="col-1"></div>
+                <input type="hidden" value="@ViewBag.Authorised" />
+            </div>
+
+        </div>
+
+        <!-- Modal footer -->
+        @*<div class="modal-footer m-0 p-3">
+
+            </div>*@
+
+    </div>
+</div>
+<script src="~/js/moment/bootstrap-datetimepicker.js"></script>
+<script>
+    $(document).ready(function () {
+        ProcessCounter()
+    });
+
+    function showCounterSpinner(id) {
+        $(id).prop('disabled', true);
+        $(id).attr("data-text", $(id).text().trim())
+        $(id).removeClass('hide');
+        $('#btn_counter').addClass('hide');
+    }
+
+    function hideCounterSpinner(id) {
+        $(id).prop('disabled', false);
+        $(id).text($(id).attr("data-text"));
+        $('#btn_counter1').addClass('hide');
+        $('#btn_counter').removeClass('hide');
+    }
+
+    function closeModal() {
+        $('#myModal').html('');
+        $("#myModal").modal('hide');
+    }
+
+    function ProcessCounter() {
+        var ele = document.getElementsByName('CounterSelection');
+        var value = "";
+        for (i = 0; i < ele.length; i++) {
+            if (ele[i].checked)
+                value = ele[i].value
+        }
+
+        if (value.toUpperCase() == "NOCOUNTER") {
+            $(".CounterDetail").hide();
+        } else {
+            $(".CounterDetail").show();
+            if (!isNaN(value)) {
+                notify("error", "Error", "Select Counter");
+            } else {
+                let tobepost = JSON.stringify({
+                    "UserID": getUserID(),
+                    "CompanyID": getCompanyID(),
+                    "PropertyID": gePropertyID(),
+                    "Location_Term": $("#LocationTerm").val()
+                });
+
+                $.ajax({
+                    url: `${getBaseURL()}/Counter/GetMyOpenCounters`,
+                    type: "POST",
+                    data: tobepost,
+                    enctype: 'multipart/form-data',
+                    processData: false,
+                    contentType: "application/json;charset=utf-8",
+                    datatype: "json",
+                    cache: false,
+                    headers: {
+                        'Authorization': 'Bearer ' + getToken()
+                    },
+                    success: function (res) {
+                        if (res.statusCode == 401) {
+                            UnAuthorized();
+                        } else if (res.success) {
+                            if (res.data.counterID != null && res.data.counterID != "" && typeof (res.data.counterID) != undefined) {
+                                let dateFormat = getDateFormat();
+                                let timeFormat = getTimeformat();
+                                let dateTimeFormat = `${dateFormat} ${timeFormat}`;
+                                let dateTimePickerformat = $.fn.datetimepicker.DPGlobal.parseFormat(dateTimeFormat, "standard");
+                                $("#Counter").text(res.data.counterNo + " " + res.data.location_Term);
+                                setCounterNo(res.data.counterNo + " " + res.data.location_Term)
+                                $("#Counter").attr("CounterID", res.data.counterID);
+                                //$("#loginTime").text(res.data.logInDateTime);
+                                $("#loginTime").text($.fn.datetimepicker.DPGlobal.formatDate(new Date(res.data.logInDateTime), dateTimePickerformat, "en", "standard"));
+
+                            } else {
+                                $("#ddlCounterlist").show();
+                            }
+                        } else {
+                            if (res.statusValueCode != 1) {
+                                //errorMeassgaeAlert(res.message);
+                            } else {
+                                //notify("error", "Error", res.message);
+                            }
+                        }
+                    },
+                    error: function (err) { }
+                });
+            }
+        }
+    }
+
+    function AssignCounter() {
+        showCounterSpinner("#btn_counter1");
+        var url = window.location.origin;
+
+        var ele = document.getElementsByName('CounterSelection');
+        var value = "";
+        for (i = 0; i < ele.length; i++) {
+            if (ele[i].checked)
+                value = ele[i].value
+        }
+        if (value.toUpperCase() == "NOCOUNTER") {
+            if ($("#LocationTerm").val() == "Housekeeping") {
+                window.location.href = url + '/housekeeping/HkpDashboard/Index';
+                hideCounterSpinner("#btn_counter1");
+            }
+            else if ($("#LocationTerm").val() == "Frontdesk") {
+                window.location.href = url + '/frontdesk/dashboard/index';
+                hideCounterSpinner("#btn_counter1");
+            }
+            else if ($("#LocationTerm").val() == "Backoffice") {
+                window.location.href = url + '/backoffice/AccountDashboard/AccountDashboard';
+                hideCounterSpinner("#btn_counter1");
+            }
+        }
+        else {
+            if ($("#Counter").attr("CounterID") != null && typeof ($("#Counter").attr("CounterID")) != undefined && $("#Counter").attr("CounterID") != "") {
+                setCounterID($("#Counter").attr("CounterID"));
+                if ($("#LocationTerm").val() == "Frontdesk") {
+                    window.location.href = url + '/frontdesk/dashboard/index';
+                    hideCounterSpinner("#btn_counter1");
+                }
+                else if ($("#LocationTerm").val() == "Housekeeping") {
+                    window.location.href = url + '/housekeeping/HkpDashboard/Index';
+                    hideCounterSpinner("#btn_counter1");
+                }
+                else if ($("#LocationTerm").val() == "Backoffice") {
+                    window.location.href = url + '/backoffice/AccountDashboard/AccountDashboard';
+                    hideCounterSpinner("#btn_counter1");
+                }
+            }
+            else {
+                if ($("#ddlCounterlist").val() != null && typeof ($("#ddlCounterlist").val()) != undefined && $("#ddlCounterlist").val() != "") {
+                    let tobepost = JSON.stringify({
+                        "CompanyID": getCompanyID(),
+                        "PropertyID": gePropertyID(),
+                        "Location_Term": $("#LocationTerm").val(),
+                        "CounterID": $("#ddlCounterlist").val()
+                    });
+                    $.ajax({
+                        url: `${getBaseURL()}/Counter/InsertCounter`,
+                        type: "POST",
+                        data: tobepost,
+                        enctype: 'multipart/form-data',
+                        processData: false,
+                        contentType: "application/json;charset=utf-8",
+                        datatype: "json",
+                        cache: false,
+                        headers: {
+                            'Authorization': 'Bearer ' + getToken()
+                        },
+                        beforeSend: function () {
+                            showCounterSpinner("#btn_counter1");
+                        },
+                        success: function (res) {
+                            hideCounterSpinner("#btn_counter1");
+                            if (res.statusCode == 401) {
+                                UnAuthorized();
+                            } else if (res.success) {
+                                if ($("#LocationTerm").val() == "Frontdesk") {
+                                    setCounterID($("#ddlCounterlist").val());
+                                    setCounterNo($("#ddlCounterlist option:selected").text());
+                                    window.location.href = url + '/frontdesk/dashboard/index';
+                                }
+                                else if ($("#LocationTerm").val() == "Housekeeping") {
+                                    setCounterID($("#ddlCounterlist").val());
+                                    setCounterNo($("#ddlCounterlist option:selected").text());
+                                    window.location.href = url + '/housekeeping/HkpDashboard/Index';
+                                }
+                                else if ($("#LocationTerm").val() == "Backoffice") {
+                                    setCounterID($("#ddlCounterlist").val());
+                                    setCounterNo($("#ddlCounterlist option:selected").text());
+                                    window.location.href = url + '/backoffice/AccountDashboard/AccountDashboard';
+                                }
+
+                               
+                            } else {
+                                if (res.statusValueCode != 1) {
+                                    //errorMeassgaeAlert(res.message);
+                                } else {
+                                    //notify("error", "Error", res.message);
+                                }
+                            }
+                        },
+                        error: function (err) { }
+                    });
+                } else {
+                    hideCounterSpinner("#btn_counter");
+                    notify("error", "Error", "Select Counter");
+                }
+            }
+        }
+    }
+
+
+</script>

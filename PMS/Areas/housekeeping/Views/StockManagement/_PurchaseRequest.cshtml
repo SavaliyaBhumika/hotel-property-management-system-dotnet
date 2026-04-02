@@ -1,0 +1,187 @@
+﻿@model DBconnection.Model.ViewModel.PurchaserequestnoteViewModel
+
+<div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content">
+        <form id="frmPurchaseRequest">
+            @Html.HiddenFor(c => c.Purchasere.PRNID)
+            @Html.HiddenFor(c => c.Purchasere.CompanyID)
+            @Html.HiddenFor(c => c.Purchasere.PropertyID)
+            @Html.HiddenFor(c => c.Purchasere.PRNNo)
+            <div class="modal-header">
+                <h2 id="Add" class="modal-heading"><span>Add</span> | Purchase Request</h2>
+                <h2 id="Edit" class="modal-heading"><span>Edit</span> | Purchase Request</h2>
+
+                <div class="btn btn-sm btn-icon btn-active-color-primary popup-close-img">
+                    <span class="svg-icon svg-icon-1 " onclick="closePurchaseRequestModal()">
+                        <img src="~/media/local-images/icons/cancel_black.png" />
+                    </span>
+                </div>
+            </div>
+
+            <div class="modal-body">
+
+                <div class="row">
+                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+
+                        <div class="row">
+                            <div class="col-2 mb-3">
+                                <label class="label-custom">Location_Term</label>
+                            </div>
+                            <div class="col-4 mb-3">
+                                @Html.DropDownListFor(c => c.Purchasere.Location_Term, new SelectList(Model.Locationslist.Select(x => new { Value = x.TermName, Text = x.TermName }), "Value", "Text"), "Select Location", new { @class = "select-menu", @required = "required" })
+                                @Html.ValidationMessageFor(c => c.Purchasere.Location_Term, "", new { @class = "text-danger" })
+                            </div>
+                            <div class="col-2 mb-3">
+                                <label class="label-custom">Requested On</label>
+                            </div>
+                            <div class="col-4 mb-3">
+                                @Html.TextBoxFor(c => c.Purchasere.RequestedOn, new { @class = "input-field-listing-date datepicker", type = "text", @placeholder = "start", @name = "RequestedDate", @required = "required" })
+                                @Html.ValidationMessageFor(c => c.Purchasere.RequestedOn, "", new { @class = "text-danger" })
+                            </div>
+                            <div class="col-2 mb-3">
+                                <label class="label-custom">Approved On</label>
+                            </div>
+                            <div class="col-4 mb-3">
+                                @Html.TextBoxFor(c => c.Purchasere.ApprovedOn, new { @class = "input-field-listing-date datepicker", type = "text", @placeholder = "start", @name = "RequestedDate", @required = "required" })
+                                @Html.ValidationMessageFor(c => c.Purchasere.ApprovedOn, "", new { @class = "text-danger" })
+                            </div>
+
+
+                            <div class="col-2 mb-3">
+                                <label class="label-custom">Priority_Term<span class="text-danger font-weight-bold">*</span></label>
+                            </div>
+                            <div class="col-4 mb-3">
+                                @Html.DropDownListFor(c => c.Purchasere.Priority_Term, new SelectList(ViewBag.PriorityList, "Value", "Text"), "Select Priority", new { @tabindex = "5" })
+                                @Html.ValidationMessageFor(c => c.Purchasere.Priority_Term, "", new { @class = "text-danger" })
+                            </div>
+
+
+                            @*<div class="col-2 mb-3">
+                            <label class="label-custom">PRN Note</label>
+                        </div>
+                        <div class="col-4 mb-3">
+                            @Html.TextAreaFor(c => c.Purchaseredetail.RequestNote, new { @class = "expense-textarea w-100", @rows = "4" })
+                        </div>*@
+
+
+                        </div>
+
+                        <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                            <div class="row mb-3">
+                                <div class="col-2">
+                                    <label class="label-custom" for="">Item</label>
+                                </div>
+                                <div class="col-2">
+                                    <label class="label-custom" for="">Request Note</label>
+                                </div>
+                                <div class="col-2">
+                                    <label class="label-custom" for="">Qty</label>
+                                </div>
+                                <div class="col-2">
+                                    <label class="label-custom" for="">Uom</label>
+                                </div>
+                            </div>
+                        </div>
+
+
+                        <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                            <div class="row mb-3">
+                                <div class="col-2">
+                                    <select id="itemId" class="select-menu">
+                                        <option value="">Select Item</option>
+                                        @{int iteration = 0;}
+                                        @foreach (var item in Model.Itemlist)
+                                        {
+                                            <option value=@Model.Itemlist[iteration].ItemID Tax=@Model.Itemlist[iteration].TAX amount=@Model.Itemlist[iteration].SalesPrice itemName=@Model.Itemlist[iteration].ItemName>@Model.Itemlist[iteration].ItemName</option>
+                                            iteration = iteration + 1;
+                                        }
+                                    </select>
+
+                                </div>
+                                <div class="col-2">
+                                    <input type="text" id="tex" name="tex" class="input-field-custom">
+                                </div>
+                                <div class="col-2">
+                                    <input type="number" id="qty" name="qty" class="input-field-custom text-right">
+                                </div>
+
+                                <div class="col-2">
+                                    @Html.DropDownList("Purchaseredetail_UOM_Term", new SelectList(Model.UomList.Select(x => new { Value = x.TermName, Text = x.TermName }), "Value", "Text"), "Select Unit of Measurement")
+                                </div>
+                                <div class="col-2">
+                                    <button type="button" class="btn btn-primary" onclick="addNewRecord()">Add</button>
+                                </div>
+
+                            </div>
+                        </div>
+
+                        <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                            <div class="row mb-3">
+                                <div class="col-12">
+                                    <div class="table-responsive mt-3">
+                                        <table id="tblPurchaser" class="table table-dashboard service-package-last-center">
+                                            <thead>
+                                                <tr>
+                                                    <th class="hide">Itemid</th>
+                                                    <th>Items</th>
+                                                    <th>Request Note</th>
+                                                    <th>Qty</th>
+                                                    <th>UOM</th>
+                                                    <th class="action-width">Action</th>
+                                                </tr>
+                                            </thead>
+
+                                            <tbody>
+
+                                                @{int iteration1 = 0; }
+                                                @foreach (var Item in Model.Purchaseredetail)
+                                                {
+                                                    <tr id="RowId_@iteration1">
+                                                        <td id="itemId_@iteration1" class="hide">
+                                                            @Html.DisplayFor(c => Model.Purchaseredetail[iteration1].ItemID, new { @class = "input-field-custom", @maxlength = "160", @id = "Itemid" + iteration })
+                                                        </td>
+
+                                                        <td id="itemName_@iteration1">
+                                                            @Html.DisplayFor(c => Model.Purchaseredetail[iteration1].ItemName, new { @class = "input-field-custom", @maxlength = "160", @id = "itemname" + iteration })
+                                                        </td>
+
+                                                        <td id="tex_@iteration1">
+                                                            @Html.DisplayFor(c => Model.Purchaseredetail[iteration1].RequestNote, new { @class = "input-field-custom", @maxlength = "160", @id = "tex" + iteration })
+                                                        </td>
+
+                                                        <td id="qty_@iteration1">
+                                                            @Html.DisplayFor(c => Model.Purchaseredetail[iteration1].Qty, new { @class = "input-field-custom", @maxlength = "160", @id = "qty" + iteration })
+                                                        </td>
+                                                        <td id="Purchaseredetail_UOM_Term_@iteration1">
+                                                            @Html.DisplayFor(c => Model.Purchaseredetail[iteration1].UOM_Term, new { @class = "input-field-custom", @maxlength = "160", @id = "Purchaseredetail_UOM_Term" + iteration })
+                                                        </td>
+                                                        <td>
+                                                            <a class="btn table-btns table-delete-button" onclick="deleteRaw(@iteration1)"></a>
+                                                        </td>
+                                                    </tr>
+
+                                                    iteration1 = iteration1 + 1;
+                                                }
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn cstm-secondary" onclick="closePurchaseRequestModal()">Cancel</button>
+                <button id="btn_Purchasere_save" class="btn cstm-primary" onclick="SavePurchasere()">
+                    Save
+                </button>
+            </div>
+
+        </form>
+
+    </div>
+</div>

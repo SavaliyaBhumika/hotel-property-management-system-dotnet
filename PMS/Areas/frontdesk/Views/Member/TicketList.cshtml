@@ -1,0 +1,17 @@
+﻿
+@{
+    ViewData["Title"] = "TicketList";
+    Layout = "~/Views/Shared/_ReservationHeaderMenu.cshtml";
+}
+
+@Html.Partial("~/Views/Ticket/_TicketMainList.cshtml")
+
+@section scripts{
+    <script type="text/Javascript">
+        $(document).ready(function () {
+            GetStatusTicketList();
+        });
+
+    </script>
+}
+

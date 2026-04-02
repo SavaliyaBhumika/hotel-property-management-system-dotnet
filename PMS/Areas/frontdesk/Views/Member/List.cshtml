@@ -1,0 +1,77 @@
+﻿@{
+    ViewData["Title"] = "Member List";
+    Layout = "~/Views/Shared/_ReservationHeaderMenu.cshtml";
+}
+
+<div class="content d-flex flex-column flex-column-fluid">
+    <div class="container-fluid">
+        <div class="caption font-dark pull-left d-flex">
+            <h1 class="main-header-name">Member List</h1>
+            @*<a class="btn btn-circle btn-icon-only btn-default" onclick="openModal('', true)"><i class="fas fa-plus-circle"></i></a>*@
+        </div>
+
+        <div class="container-fluid pt-4">
+            <div class="position-relative">
+                <div class="row mx-0">
+                    <div class="col-2 px-2">
+                        <input class="input-field-listing" type="text" placeholder="First name / Last name" name="txtMemberName" id="txtMemberName">
+                    </div>
+                    <div class="col-2 px-2">
+                        <input class="input-field-listing" type="text" placeholder="Contact No." name="txtContactNo" id="txtContactNo">
+                    </div>
+                    <div class="col-2 px-2">
+                        <input class="input-field-listing" type="text" placeholder="Email" name="txtEmail" id="txtEmail">
+                    </div>
+                    <div class="col-2 px-2">
+                        <select name="ddlStatus" id="ddlStatus">
+                            <option value="">Status</option>
+                        </select>
+                    </div>
+                    <div class="col-2 px-2 ml-3">
+                        <button onclick="fnMemberSearch();" class="btn btn-primary searching-btns">
+                            <img src="~/media/local-images/icons/search-white-icon.svg" />
+                        </button>
+                        <button onclick="fnClearSearch();" class="btn btn-primary searching-btns">
+                            <img src="~/media/local-images/icons/rotate-icon.svg" />
+                        </button>
+                    </div>
+                    
+                </div>
+            </div>
+            <div class="container-fluid p-0">
+                <div class="table-responsive min-height-for-table-with-actionmenu mt-3">
+                    <table id="memberListTable" class="table table-dashboard dt-responsive nowrap">
+                        <thead>
+                            <tr>
+                                <th>RES#</th>
+                                <th>FirstName</th>
+                                <th>LastName</th>
+                                <th>Contact#</th>
+                                <th>Email</th>
+                                <th>Organization</th>
+                                <th>Room Type</th>
+                                <th>Room#</th>
+                                <th>Total Reservations</th>
+                                <th>Status</th>
+                                @*<th>Total Stay</th>
+                                    <th>AppUser</th>
+                                    <th>Foreign National</th>
+                                    <th>Bank Detail</th>*@
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div class="modal fade" id="memberModal" role="dialog" data-backdrop="false"></div>
+
+<div class="modal" id="memberHistoryModal" role="dialog" data-backdrop="false"></div>
+
+<script src="~/view_Js/Member.js"></script>
+

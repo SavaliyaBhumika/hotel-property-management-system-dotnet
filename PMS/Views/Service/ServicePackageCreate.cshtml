@@ -1,0 +1,277 @@
+﻿@model DBconnection.Model.ViewModel.RateCardViewModel
+
+@{
+    ViewData["Title"] = "ServicePackageCreate";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<script src="//cdn.ckeditor.com/4.16.1/standard/ckeditor.js"></script>
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item">
+            <a href="javascript:" onclick="clearPropertyCookie()">Properties</a>
+        </li>
+        <li class="breadcrumb-item">
+            <a class="cursor-pointer" onclick="SWitchDashbord()">Switchboard</a>
+        </li>
+        <li class="breadcrumb-item"> <a href="@Url.Action("Index", "Service")">Services</a></li>
+        <li class="breadcrumb-item">Add</li>
+    </ol>
+</nav>
+
+<div class="content d-flex flex-column flex-column-fluid">
+    <div class="container-fluid">
+        <div class="caption font-dark pull-left d-flex  ">
+            <h1 class="main-header-name">Add Service Package</h1>
+        </div>
+
+        <nav>
+            @Html.HiddenFor(c => c.activeTabName, new { @id = "activeTabName" })
+
+            <div class="nav nav-tabs tabbing-wizard mb-3" id="nav-tab" role="tablist">
+                <a class="@( (Model.activeTabName == "general" || Model.activeTabName == null)? "nav-link nav-tabs-wizard active" : "nav-link nav-tabs-wizard")" id="nav_general" data-toggle="tab" onclick="gotoTab(0)" role="tab" aria-controls="general" aria-selected="true">General</a>
+                <a class="@( Model.activeTabName == "detail" ? "nav-link nav-tabs-wizard active" : "nav-link nav-tabs-wizard")" id="nav_detail" data-toggle="tab" onclick="gotoTab(1)" role="tab" aria-controls="nav-profile" aria-selected="false">Detail</a>
+            </div>
+        </nav>
+
+        <div class="tab-content" id="nav-tabContent">
+            <div class="tab-pane fade show active" id="general" role="tabpanel" aria-labelledby="nav-home-tab">
+                <form id="frm_general">
+                    <div class="row">
+                        <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                            <div class="row">
+                                <div class="col-xl-2 col-lg-4 col-md-4 col-sm-4 col-4 mb-3">
+                                    @Html.HiddenFor(c => c.ratecard.CompanyID)
+                                    @Html.HiddenFor(c => c.ratecard.PropertyID)
+                                    @Html.HiddenFor(c => c.ratecard.Policy)
+                                    @Html.HiddenFor(c => c.ratecard.RateDetail)
+                                    <label class="label-custom" for="">Name</label>
+                                </div>
+                                <div class="col-xl-6 col-lg-8 col-md-8 col-sm-8 col-8 mb-3">
+                                    @Html.TextBoxFor(c => c.ratecard.RateName, new { @class = "input-field-custom", @required = "required" })
+                                    <span asp-validation-for="ratecard.RateName" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                            <div class="row mb-3">
+                                <div class="col-xl-2 col-lg-4 col-md-4 col-sm-4 col-4 mb-3">
+                                    <label class="label-custom" for="">Package Code</label>
+                                </div>
+                                <div class="col-xl-4 col-lg-8 col-md-8 col-sm-8 col-8">
+                                    @Html.TextBoxFor(c => c.ratecard.RateCode, new { @class = "input-field-custom", @required = "required" })
+                                    <span asp-validation-for="ratecard.RateCode" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                            <div class="row">
+                                <div class="col-xl-2 col-lg-4 col-md-4 col-sm-4 col-4 mb-3">
+                                    <label class="label-custom" for="">Map Rate Name</label>
+                                </div>
+                                <div class="col-xl-6 col-lg-8 col-md-8 col-sm-8 col-8 mb-3">
+                                    @Html.DropDownListFor(c => c.ratecard.MapRateName_Term, new SelectList(Model.MapRatenameList.Select(x => new { Value = x.TermName, Text = x.TermName }), "Value", "Text"), "Select Map RateName", new { @class = "select-menu", @required = "required" })
+                                    <span asp-validation-for="ratecard.MapRateName_Term" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                            <div class="row">
+                                <div class="col-xl-2 col-lg-4 col-md-4 col-sm-4 col-4 mb-3">
+                                    <label class="label-custom" for="">Date</label>
+                                </div>
+                                <div class="col-8">
+                                    <div class="row mb-3">
+                                        <div class="col-xl-4 col-lg-5 col-md-5 col-sm-5 col-5">
+                                            @Html.TextBoxFor(c => c.ratecard.StartDate, new { @class = "input-field-custom datepicker startDate", @maxlength = "67", @required = "required" })
+                                            <span asp-validation-for="ratecard.StartDate" class="text-danger"></span>
+                                        </div>
+                                        <div class="col-xl-1 col-lg-2 col-md-2 col-sm-2 col-2">
+                                            <label class="label-custom" for="">To</label>
+                                        </div>
+                                        <div class="col-xl-4 col-lg-5 col-md-5 col-sm-5 col-5">
+                                            @Html.TextBoxFor(c => c.ratecard.EndDate, new { @class = "input-field-custom datepicker endDate", @maxlength = "67", @required = "required" })
+                                            <span asp-validation-for="ratecard.EndDate" class="text-danger"></span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                            <div class="row">
+                                <div class="col-xl-2 col-lg-4 col-md-4 col-sm-4 col-4 mb-3">
+                                    <label class="label-custom" for="">Posting Frequncy</label>
+                                </div>
+                                <div class="col-xl-6 col-lg-8 col-md-8 col-sm-8 col-8 mb-3">
+                                    @Html.DropDownListFor(c => c.ratecard.PostingFrequency_Term, new SelectList(Model.FrequencyTypeList.Select(x => new { Value = x, Text = x }), "Value", "Text"), "Select Posting Frequncy", new { @class = "select-menu", @required = "required" })
+                                    <span asp-validation-for="ratecard.PostingFrequency_Term" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                            <div class="row mb-3">
+                                <div class="col-2">
+                                    <label class="label-custom" for="">Item</label>
+                                </div>
+                                <div class="col-2">
+                                    <label class="label-custom" for="">Amount</label>
+                                </div>
+                                <div class="col-2">
+                                    <label class="label-custom" for="">Tax</label>
+                                </div>
+                                <div class="col-2">
+                                    <label class="label-custom" for="">Qty</label>
+                                </div>
+                                <div class="col-2">
+                                    <label class="label-custom" for="">Service Frequncy</label>
+                                </div>
+
+                            </div>
+                        </div>
+
+                        <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                            <div class="row mb-3">
+                                <div class="col-2">
+                                    <select id="itemId" onChange="getTax()" class="select-menu">
+                                        <option value="">Select Item</option>
+                                        @{ int iteration = 0; }
+
+                                        @if (Model.itemlist != null && Model.itemlist.Count > 0)
+                                        {
+                                            @foreach (var item in Model.itemlist)
+                                            {
+                                                <option value=@Model.itemlist[iteration].ItemID Tax=@Model.itemlist[iteration].TAX amount=@Model.itemlist[iteration].SalesPrice itemName=@Model.itemlist[iteration].ItemName>@Model.itemlist[iteration].ItemName</option>
+                                                iteration = iteration + 1;
+                                            }
+                                        }
+                                    </select>
+
+                                </div>
+                                <div class="col-2">
+                                    <input type="number" id="amount" name="amount" class="input-field-custom text-right">
+                                </div>
+                                <div class="col-2">
+                                    <input type="number" id="tax" name="tax" class="input-field-custom text-right" readonly>
+                                </div>
+                                <div class="col-2">
+                                    <input type="number" id="qty" name="qty" class="input-field-custom text-right">
+                                </div>
+                                <div class="col-2">
+                                    @Html.DropDownList("ServiceFrequncy", new SelectList(Model.FrequencyTypeList.Select(x => new { Value = x, Text = x }), "Value", "Text"), "Select Service Frequncy", new { @class = "select-menu" })
+                                </div>
+                                <div class="col-2">
+                                    <button type="button" class="btn btn-primary" onclick="addNewRecord()">Add</button>
+                                </div>
+
+                            </div>
+                        </div>
+                        <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                            <div class="row mb-3">
+                                <div class="col-12">
+                                    <div class="table-responsive mt-3">
+                                        <table id="tblrateservices" class="table table-dashboard service-package-last-center">
+                                            <thead>
+                                                <tr>
+                                                    <th class="hide">Itemid</th>
+                                                    <th>Items</th>
+                                                    <th>Amt</th>
+                                                    <th>GST</th>
+                                                    <th>Qty</th>
+                                                    <th>Total</th>
+                                                    <th>Service Frequncy</th>
+                                                    <th class="action-width">Action</th>
+                                                </tr>
+                                            </thead>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                            <div class="row mb-3">
+                                <div class="col-7">
+                                    <label class="label-custom float-end" for="">Total</label>
+                                </div>
+                                <div class="col-2 conte">
+                                    <label id="total" class="label-custom" for=""></label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="footer-btn submit-btns mt-5">
+                            <a href="@Url.Action("Index","Service")" class="btn cstm-secondary">Cancel</a>
+                            <button type="button" class="btn cstm-primary" onclick="submitGeneralForm()">Next</button>
+                        </div>
+                    </div>
+
+                </form>
+            </div>
+            <div class="tab-pane fade" id="detail" role="tabpanel" aria-labelledby="nav-home-tab">
+                <form id="frm_detail" class="row">
+                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                        <div class="row mb-3">
+                            <div class="col-2">
+                                <label class="label-custom" for="">Rate Detail</label>
+                            </div>
+                            <div class="col-10">
+                                @Html.TextAreaFor(c => c.ratecard.RateDetail, new { @id = "FullDescription", @class = "form-control", @rows = "200" })
+                                <script>
+                                    CKEDITOR.replace("FullDescription");
+                                </script>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                        <div class="row mb-3">
+                            <div class="col-2">
+                                <label class="label-custom" for="">Policy Detail</label>
+                            </div>
+                            <div class="col-10">
+                                @Html.TextAreaFor(c => c.ratecard.Policy, new { @id = "FullDescription1", @class = "form-control", @rows = "200" })
+                                <script>
+                                    CKEDITOR.replace("FullDescription1");
+                                </script>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                        <div class="row mb-3">
+                            <div class="col-12">
+                                <button type="button" id="saveService" class="btn btn-primary m-3 float-right" onclick="submitserviceForm(true)">Save</button>
+                                &nbsp;
+                                <button type="button" class="btn btn-primary m-3 float-right" onclick="gotoPreviousTab('nav_general', 'general')">Pervious</button>
+                                &nbsp;
+                                <a href="@Url.Action("Index","Service")" class="btn cstm-secondary m-3 float-right">Cancel</a>
+                            </div>
+                        </div>
+                    </div>
+
+                </form>
+            </div>
+
+        </div>
+    </div>
+</div>
+@section scripts  {
+
+    @*<script src="~/view_Js/RateCard.js"></script>*@
+
+    <script src="~/view_Js/ServicePackage.js"></script>
+
+    <script type="text/javascript">
+        $(document).ready(function () {
+
+            $('.datepicker').datepicker({
+                format: getDateFormat(),
+                todayHighlight: true,
+                weekStart: 0,
+                autoclose: true,
+                multidate: false,
+            });
+            $("#ratecard_StartDate").datepicker("update", new Date());
+            $("#ratecard_EndDate").datepicker("update", new Date());
+        });
+    </script>
+}
+/**/
+/**/

@@ -1,0 +1,652 @@
+﻿<div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content" id="myModalContent">
+        <div class="modal-header p-3">
+            <h2 id="Add" class="modal-heading">Statistic Report</h2>
+            <div class="btn btn-sm btn-icon btn-active-color-primary"
+                 style="height:25px; width:25px;">
+                <span class="svg-icon svg-icon-1 " onclick="closeCommonReportModal()">
+                    <img src="~/media/local-images/icons/cancel_black.png" />
+
+                </span>
+            </div>
+        </div>
+        <div id="modelBody" class="modal-body m-0 p-3 pl-4">
+            <div class="row mb-2">
+                <div class="col-3">Select Report</div>
+                <div class="col-4">
+                    <select id="selectedReport" name="selectedReport" onchange="getAllDropdown()">
+                        <option value="">Select Report</option>
+                        @foreach (var item in ViewBag.ReportList)
+                        {
+                            <option value="@item">@item</option>
+                        }
+                    </select>
+                </div>
+            </div>
+            <div class="row div-hide" id="selectDate">
+                <div class="col-3">Select Date</div>
+                <div class="col-4">
+                    <input type="text" class="input-field-custom w-100" name="datetimes" id="reportDateRangePicker" />
+                </div>
+            </div>
+            <div class="row div-hide" id="Date">
+                <div class="col-3">Select Date</div>
+                <div class="col-4">
+                    <input type="text" class="input-field-custom w-100" name="date" id="reportDatePicker" />
+                </div>
+            </div>
+
+            <div class="row div-hide" id="selectAccount">
+                <div class="col-3 mt-2">Select Account</div>
+                <div class="col-4 mt-2">
+                    @Html.DropDownList("ddlAcct", new SelectList(ViewBag.AccountList, "AcctID", "DisplayName"), "Select Account", new { @class = "required" })
+
+                    @*<select id="ddlAcct" name="ddlAcct">
+                    <option value="">Select Account</option>
+                </select>*@
+                </div>
+            </div>
+
+            <div class="row div-hide" id="selectDDL">
+                <div class="col-3 mt-2">Select Reservation</div>
+                <div class="col-4 mt-2">
+                    <select id="selecteReservation" name="selecteReservation" onchange="changeReservation(selecteReservation)">
+                        <option value="">Reservation</option>
+                    </select>
+                </div>
+                <div class="col-5 mt-2"></div>
+            </div>
+
+            <div class="row div-hide" id="selectDDL3">
+                <div class="col-3 mt-2">Member</div>
+                <div class="col-4 mt-2">
+                    <select id="selecteMember" name="selecteMember" onchange="changeMember();">
+                        <option value="">Select Member</option>
+                    </select>
+                </div>
+                <div class="col-5"></div>
+            </div>
+
+            <div class="row div-hide" id="displayMember">
+                <div class="col-3 mt-2">Member</div>
+                <div class="col-4 mt-2">
+                    <span id="memberName"></span>
+                    <input id="selecteMember" class="hide">
+                    @*<select id="selecteMember" name="selecteMember">
+                    <option value="">Select Member</option>
+                </select>*@
+                </div>
+                <div class="col-5"></div>
+            </div>
+
+            <div class="row div-hide" id="selectDDL1">
+                <div class="col-3 mt-2">Deposit</div>
+                <div class="col-4 mt-2">
+                    <select id="selecteDeposit" name="selecteDeposit">
+                        <option value="">Select Deposit</option>
+                    </select>
+                </div>
+                <div class="col-5"></div>
+            </div>
+
+            <div class="row div-hide" id="selectDDL2">
+                <div class="col-3 mt-2">MOP</div>
+                <div class="col-4 mt-2">
+                    @Html.DropDownList("ddlMOP", new SelectList(ViewBag.MOP, "TermName", "TermName"), "MOP", new { @onchange = "fnddlMOPChange();", @required = "required", @class = "required" })
+                </div>
+                <div class="col-5"></div>
+
+                <div class="col-3 mt-2">Payment Acct</div>
+                <div class="col-4 mt-2">
+                    <select name="ddlPaymentAcct" id="ddlPaymentAcct">
+                        <option value="">Payment Acct</option>
+                    </select>
+                </div>
+                <div class="col-5"></div>
+            </div>
+
+            <div class="row div-hide" id="BedType">
+                <div class="col-3 mt-2">Select BedType</div>
+                <div class="col-4 mt-2">
+                    <select name="selectBedType" id="selectBedType">
+                        @foreach (var item in ViewBag.BedList)
+                        {
+                            <option value="@item">@item</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-5"></div>
+            </div>
+
+            <div class="row div-hide" id="selectInvoice">
+                <div class="col-3 mt-2">Invoice</div>
+                <div class="col-4 mt-2">
+                    <select id="ddlInvoice" name="ddlInvoice">
+                        <option value="">Select Invoice</option>
+                    </select>
+                </div>
+                <div class="col-5"></div>
+            </div>
+
+            <div class="row div-hide" id="displayInvoice">
+                <div class="col-3 mt-2">Invoice</div>
+                <div class="col-4 mt-2">
+                    <span id="InvoiceName"></span>
+                    <input id="ddlInvoice" class="hide">
+                </div>
+                <div class="col-5"></div>
+            </div>
+
+        </div>
+        <div class="modal-footer">
+            <button id="generateInvoice" href="javascript:" class="btn cstm-primary float-right" onclick="viewReport();">
+                View Report
+            </button>
+        </div>
+    </div>
+</div>
+<script>
+
+    let dataRes;
+    let invoiceDataobj;
+    function getAllDropdown() {
+        $("#displayMember").addClass('div-hide');
+        if ($('#selectedReport').val() != '') {
+            $('#selecteReservation').empty();
+            $('#selecteMember').empty();
+            $('#selecteDeposit').empty();
+            $('#selecteRoomType').empty();
+            $('#selecteRoomType').append(
+                `<option value="" selected="selected">Select Roomtype</option>`);
+            $('#selecteReservation').append(
+                `<option value="" selected="selected">Select Reservation</option>`);
+            $('#selecteMember').append(
+                `<option value="" selected="selected">Select Member</option>`);
+            $('#selecteDeposit').append(
+                `<option value="" selected="selected">Select Deposit</option>`);
+            $('#ddlInvoice').append(
+                `<option value="" selected="selected">Select Invoice</option>`);
+            let selectedReport = $('#selectedReport').val();
+            if (selectedReport == 'Deposit Ledger' || selectedReport == 'Deposit List' || selectedReport == 'Room Monthly Chart' || selectedReport == 'Deposit Refund' || selectedReport == 'Rent collection' || selectedReport == 'Occupancy Report') {
+                $.ajax({
+                    type: "GET",
+                    url: `${getBaseURL()}/FrontDeskReport/GetAllListforDepositLedger?${$.param({ "startDate": startDate.toISOString(), "endDate": endDate.toISOString() })}`,
+                    contentType: "application/json;charset=utf-8",
+                    dataType: "json",
+                    headers: {
+                        'Authorization': 'Bearer ' + getToken()
+                    },
+                    success: function (data) {
+                        if (selectedReport == 'Room Monthly Chart') {
+                            $('#selectDate').removeClass('div-hide');
+                            $('#selectDDL').addClass('div-hide');
+                            $('#selectDDL1').addClass('div-hide');
+                            $('#selectDDL2').addClass('div-hide');
+                            $('#selectDDL3').addClass('div-hide');
+                            $('#BedType').removeClass('div-hide');
+                            $('#selectCounter').addClass('div-hide');
+                            $('#selectAccount').addClass('div-hide');
+                            $('#selectInvoice').addClass('div-hide');
+                            $('#Date').addClass('div-hide');
+                        }
+                        else if (selectedReport == 'Deposit Refund') {
+                            $('#selectDate').removeClass('div-hide');
+                            $('#selectCounter').addClass('div-hide');
+                            $('#selectAccount').addClass('div-hide');
+                            $('#selectMOP').addClass('div-hide');
+                            $('#selectDDL').removeClass('div-hide');
+                            $('#selectDDL1').addClass('div-hide');
+                            $('#selectDDL2').addClass('div-hide');
+                            $('#selectDDL3').removeClass('div-hide');
+                            $('#BedType').addClass('div-hide');
+                            $('#selectInvoice').addClass('div-hide');
+                            $('#Date').addClass('div-hide');
+
+                        }
+                        else if (selectedReport == 'Occupancy Report') {
+                            $('#Date').removeClass('div-hide');
+                            $('#selectDate').addClass('div-hide');
+                            $('#selectCounter').addClass('div-hide');
+                            $('#selectAccount').addClass('div-hide');
+                            $('#selectMOP').addClass('div-hide');
+                            $('#selectDDL').removeClass('div-hide');
+                            $('#selectDDL1').addClass('div-hide');
+                            $('#selectDDL2').addClass('div-hide');
+                            $('#selectDDL3').removeClass('div-hide');
+                            $('#BedType').addClass('div-hide');
+                            $('#selectInvoice').addClass('div-hide');
+                        }
+                        else if (selectedReport == 'Rent collection') {
+                            $('#selectDate').removeClass('div-hide');
+                            $('#selectCounter').addClass('div-hide');
+                            $('#selectAccount').addClass('div-hide');
+                            $('#selectMOP').addClass('div-hide');
+                            $('#selectDDL').removeClass('div-hide');
+                            $('#selectDDL1').addClass('div-hide');
+                            $('#selectDDL2').addClass('div-hide');
+                            $('#selectDDL3').removeClass('div-hide');
+                            $('#BedType').addClass('div-hide');
+                            $('#selectInvoice').removeClass('div-hide');
+                            $('#Date').addClass('div-hide');
+                        }
+                        else {
+                            $('#selectDate').removeClass('div-hide');
+                            $('#selectDDL').removeClass('div-hide');
+                            $('#selectDDL1').removeClass('div-hide');
+                            $('#selectDDL2').removeClass('div-hide');
+                            $('#selectDDL3').removeClass('div-hide');
+                            $('#BedType').addClass('div-hide');
+                            $('#selectCounter').addClass('div-hide');
+                            $('#selectAccount').addClass('div-hide');
+                            $('#selectInvoice').addClass('div-hide');
+                            $('#Date').addClass('div-hide');
+                        }
+
+                        if (data.success) {
+                            dataRes = data.data.reservationList;
+                            invoiceDataobj = data.data.invoiceType;
+                            data.data.reservationList.forEach(function (ele, ind) {
+                                $('#selecteReservation').append(
+                                    `<option value="${ele.ReservationID}">${ele.ReservationNo}</option>`);
+                            });
+                            data.data.memberList.forEach(function (ele, ind) {
+                                $('#selecteMember').append(
+                                    `<option value="${ele.MemberID}">${ele.DisplayName}</option>`);
+                            });
+                            data.data.depositList.forEach(function (ele, ind) {
+                                $('#selecteDeposit').append(
+                                    `<option value="${ele.depositID}">${ele.depositName}</option>`);
+                            });
+                            data.data.roomType.forEach(function (ele, ind) {
+                                $('#selecteRoomType').append(
+                                    `<option value="${ele.roomTypeID}">${ele.roomTypeName}</option>`);
+                            });
+                            data.data.invoiceType.forEach(function (ele, ind) {
+                                $('#ddlInvoice').append(
+                                    `<option value="${ele.InvoiceID}">${ele.InvoiceNo}</option>`);
+                            });
+                        }
+                        else {
+                            notify("error", "Error", data.message);
+                        }
+
+                    },
+                    error: function (response) {
+                        notify("error", "Error", response.message);
+                    }
+                });
+            }
+            else if (selectedReport == 'Collection Detail') {
+                $('#selectDate').removeClass('div-hide');
+                $('#selectAccount').removeClass('div-hide');
+                $('#selectMOP').removeClass('div-hide');
+                $('#selectDDL').addClass('div-hide');
+                $('#selectDDL1').addClass('div-hide');
+                $('#selectDDL2').addClass('div-hide');
+                $('#selectDDL3').addClass('div-hide');
+                $('#BedType').addClass('div-hide');
+                $('#selectInvoice').addClass('div-hide');
+                $('#Date').addClass('div-hide');
+
+            }
+            else if (selectedReport == 'Collection Summary') {
+
+                $('#selectDate').removeClass('div-hide');
+                $('#selectAccount').addClass('div-hide');
+                $('#selectMOP').removeClass('div-hide');
+                $('#selectDDL').addClass('div-hide');
+                $('#selectDDL1').addClass('div-hide');
+                $('#selectDDL2').addClass('div-hide');
+                $('#selectDDL3').addClass('div-hide');
+                $('#BedType').addClass('div-hide');
+                $('#selectInvoice').addClass('div-hide');
+                $('#Date').addClass('div-hide');
+
+                let tobepost = JSON.stringify({
+                    "UserID": getUserID(),
+                    "CompanyID": getEncryptedCompanyID(),
+                    "PropertyID": gePropertyID(),
+                    "Location_Term": 'Frontdesk'
+                });
+
+                $.ajax({
+                    url: `${getBaseURL()}/Counter/GetAvailableCounters`,
+                    type: "POST",
+                    data: tobepost,
+                    enctype: 'multipart/form-data',
+                    processData: false,
+                    contentType: "application/json;charset=utf-8",
+                    datatype: "json",
+                    cache: false,
+                    headers: {
+                        'Authorization': 'Bearer ' + getToken()
+                    },
+                    success: function (data) {
+                        $('#selectCounter').removeClass('div-hide');
+                        if (data.success) {
+                            data.data.forEach(function (ele, ind) {
+                                $('#selectCounterList').append(
+                                    `<option value="${ele.counterID}">${ele.counterNo} ${ele.counterDetail}</option>`);
+                            });
+                        }
+                        else {
+                            notify("error", "Error", data.message);
+                        }
+
+                    },
+                    error: function (response) {
+                        notify("error", "Error", response.message);
+                    }
+                });
+            }
+            else {
+                $('#selectDate').removeClass('div-hide');
+                $('#selectCounter').addClass('div-hide');
+                $('#selectAccount').addClass('div-hide');
+                $('#selectMOP').addClass('div-hide');
+                $('#selectDDL').addClass('div-hide');
+                $('#selectDDL1').addClass('div-hide');
+                $('#selectDDL2').addClass('div-hide');
+                $('#selectDDL3').addClass('div-hide');
+                $('#BedType').addClass('div-hide');
+                $('#selectInvoice').addClass('div-hide');
+                $('#Date').addClass('div-hide');
+            }
+        }
+        else {
+            $('#selectDate').addClass('div-hide');
+            $('#selectDDL').addClass('div-hide');
+            $('#selectDDL1').addClass('div-hide');
+            $('#selectDDL2').addClass('div-hide');
+            $('#selectDDL3').addClass('div-hide');
+            $('#BedType').addClass('div-hide');
+            $('#selectCounter').addClass('div-hide');
+            $('#selectAccount').addClass('div-hide');
+            $('#selectMOP').addClass('div-hide');
+            $('#selectInvoice').addClass('div-hide');
+            $('#Date').addClass('div-hide');
+
+        }
+    }
+    function viewReport() {
+        let dateRange = $('#reportDateRangePicker').val();
+        let selectedDate = dateRange.split('-');
+        let reservationId = $('#selecteReservation').val();
+        let memeberId = $('#selecteMember').val();
+        let depositId = $('#selecteDeposit').val();
+        let acctId = $('#ddlPaymentAcct').val();
+        let MOPType = $('#ddlMOP').val();
+        let accountID = $('#ddlAcct').val();
+        let accountName = $('#ddlAcct option:selected').text();
+        let beds = $('#selectBedType').val();
+        let InvoiceID = $('#ddlInvoice').val();
+        let memeberName = ($('#selecteMember').val() == '' ? '' : $("#selecteMember :selected").text().trim());
+        let singledate = $('#reportDatePicker').val();
+
+        if ($('#selectedReport').val() == 'Monthly Collection') {
+            var base_url = window.location.origin;
+            var url = base_url + `/frontdesk/StatisticReport/MonthlyCollectionReport?${$.param({ "startDate": selectedDate[0], "endDate": selectedDate[1] })}`;
+
+            window.open(url, '_blank');
+        }
+        else if ($('#selectedReport').val() == 'Monthly Income') {
+            var base_url = window.location.origin;
+            var url = base_url + `/frontdesk/StatisticReport/MonthlyIncomeReport?${$.param({ "startDate": selectedDate[0], "endDate": selectedDate[1] })}`;
+
+            window.open(url, '_blank');
+        }
+        else if ($('#selectedReport').val() == 'Deposit Ledger') {
+            var base_url = window.location.origin;
+            var url = base_url + `/frontdesk/StatisticReport/DepositLedgerReport?${$.param({ "reservationId": reservationId, "memberId": memeberId, "MOPType": MOPType, "acctId": acctId, "depositId": depositId, "startDate": selectedDate[0], "endDate": selectedDate[1] })}`;
+
+            window.open(url, '_blank');
+        }
+        else if ($('#selectedReport').val() == 'Deposit List') {
+            var base_url = window.location.origin;
+            var url = base_url + `/frontdesk/StatisticReport/DepositAllListReport?${$.param({ "reservationId": reservationId, "memberId": memeberId, "MOPType": MOPType, "acctId": acctId, "depositId": depositId, "startDate": selectedDate[0], "endDate": selectedDate[1] })}`;
+
+            window.open(url, '_blank');
+        }
+        else if ($('#selectedReport').val() == 'Room Monthly Chart') {
+            var base_url = window.location.origin;
+            let roomtypeId = null;
+            var url = base_url + `/frontdesk/StatisticReport/RoomMonthlyChartReport?${$.param({ "roomtypeId": roomtypeId, "bedType": beds, "startDate": selectedDate[0], "endDate": selectedDate[1] })}`;
+
+            window.open(url, '_blank');
+        }
+        else if ($('#selectedReport').val() == 'Room Reservation Chart By Room') {
+            var base_url = window.location.origin;
+            let roomtypeId = null;
+            var url = base_url + `/frontdesk/StatisticReport/RoomReservationChartReport?${$.param({ "roomtypeId": roomtypeId, "bedType": 'Beds', "startDate": selectedDate[0], "endDate": selectedDate[1] })}`;
+
+            window.open(url, '_blank');
+        }
+        else if ($('#selectedReport').val() == 'Collection Summary') {
+            //if ($("#selectCounterList").val() != '' && $("#ddlMOP").val() != '' && $("#ddlAcct").val() != '') {
+            var base_url = window.location.origin;
+            var url = base_url + `/frontdesk/StatisticReport/DailyCollectionReport?${$.param({ "startDate": selectedDate[0], "endDate": selectedDate[1] })}`;
+
+            window.open(url, '_blank');
+            //}
+            //else {
+            //    notify("error", "Error", "Please Fill Value");
+            //}
+
+        }
+        else if ($('#selectedReport').val() == 'Collection Detail') {
+            //if ($("#selectCounterList").val() != '' && $("#ddlMOP").val() != '' && $("#ddlAcct").val() != '') {
+
+            var base_url = window.location.origin;
+            var url = base_url + `/frontdesk/StatisticReport/DetailLedgerReport?${$.param({ "accountName": accountName, "acctId": accountID, "startDate": selectedDate[0], "endDate": selectedDate[1] })}`;
+
+            window.open(url, '_blank');
+            //}
+            //else {
+            //    notify("error", "Error", "Please Fill Value");
+            //}
+
+        }
+        else if ($('#selectedReport').val() == 'Daily Income') {
+            var base_url = window.location.origin;
+            var url = base_url + `/frontdesk/StatisticReport/DailyIncomeReport?${$.param({ "startDate": selectedDate[0], "endDate": selectedDate[1] })}`;
+
+            window.open(url, '_blank');
+        }
+        else if ($('#selectedReport').val() == 'Rent collection') {
+            var base_url = window.location.origin;
+            var url = base_url + `/frontdesk/StatisticReport/RatecollectionReport?${$.param({ "startDate": selectedDate[0], "endDate": selectedDate[1], "reservationId": reservationId, "memberId": memeberId, "InvoiceID": InvoiceID })}`;
+
+            window.open(url, '_blank');
+        }
+        else if ($('#selectedReport').val() == 'Tax collection') {
+            var base_url = window.location.origin;
+            var url = base_url + `/frontdesk/StatisticReport/TaxCollectionReport?${$.param({ "startDate": selectedDate[0], "endDate": selectedDate[1], "accountName": accountName, "acctId": accountID })}`;
+
+            window.open(url, '_blank');
+        }
+        else if ($('#selectedReport').val() == 'Deposit Refund') {
+            var base_url = window.location.origin;
+            var url = base_url + `/frontdesk/StatisticReport/DepositRefundReport?${$.param({ "startDate": selectedDate[0], "endDate": selectedDate[1], "reservationId": reservationId, "memberId": memeberId })}`;
+
+            window.open(url, '_blank');
+        }
+        else if ($('#selectedReport').val() == 'Occupancy Report') {
+            var base_url = window.location.origin;
+            var url = base_url + `/frontdesk/StatisticReport/OccupancyReport?${$.param({ "startDate": singledate, "reservationId": reservationId, "memberId": memeberId, "memberName": memeberName})}`;
+
+            window.open(url, '_blank');
+        }
+        else if ($('#selectedReport').val() == 'Income Report') {
+            var base_url = window.location.origin;
+            var url = base_url + `/frontdesk/StatisticReport/IncomeReport?${$.param({ "startDate": selectedDate[0], "endDate": selectedDate[1]})}`;
+            window.open(url, '_blank');
+        }
+        else if ($('#selectedReport').val() == 'Collection Report Ledger Wise') {
+            var base_url = window.location.origin;
+            var url = base_url + `/frontdesk/StatisticReport/MonthlyCollectionDetailReport?${$.param({ "startDate": selectedDate[0], "endDate": selectedDate[1] })}`;
+            window.open(url, '_blank');
+        }
+        
+    }
+    function fnddlMOPChange() {
+        $("#ddlPaymentAcct").empty();
+        $("#ddlPaymentAcct").append("<option value=''>Payment Acct</option>");
+        if ($("#ddlMOP").val() !== "") {
+            let input = {
+                MOP_Term: $("#ddlMOP").val(),
+                CompanyID: ""
+            }
+            $.ajax({
+                type: "POST",
+                data: JSON.stringify(input),
+                url: `${getBaseURL()}/Account/GetListByMOP`,
+                contentType: "application/json;charset=utf-8",
+                dataType: "json",
+                headers: {
+                    'Authorization': 'Bearer ' + getToken()
+                },
+                success: function (data) {
+                    if (data.statusCode === 401) {
+                        UnAuthorized();
+                    }
+                    else if (data.success) {
+                        if (data.data.length > 0) {
+                            for (key in data.data) {
+                                $("#ddlPaymentAcct").append("<option value='" + data.data[key].acctID + "'>" + data.data[key].accountName + "</option>");
+                            }
+                        }
+                    }
+                },
+                error: function (response) {
+                    notify("error", "Error", response.message);
+                }
+            });
+        }
+    }
+
+    function fnddlCollectionMOPChange() {
+        $("#ddlAcct").empty();
+        $("#ddlAcct").append("<option value=''>Select Account</option>");
+        if ($("#ddlMOP").val() !== "") {
+            let input = {
+                MOP_Term: $("#ddlMOP").val(),
+                CompanyID: getEncryptedCompanyID()
+            }
+            $.ajax({
+                type: "POST",
+                data: JSON.stringify(input),
+                url: `${getBaseURL()}/Account/GetListByMOP`,
+                contentType: "application/json;charset=utf-8",
+                dataType: "json",
+                headers: {
+                    'Authorization': 'Bearer ' + getToken()
+                },
+                success: function (data) {
+                    if (data.statusCode === 401) {
+                        UnAuthorized();
+                    }
+                    else if (data.success) {
+                        $('#selectAccount').removeClass('div-hide');
+                        if (data.data.length > 0) {
+                            for (key in data.data) {
+                                $("#ddlAcct").append("<option value='" + data.data[key].acctID + "'>" + data.data[key].accountName + "</option>");
+                            }
+                        }
+                    }
+                },
+                error: function (response) {
+                    notify("error", "Error", response.message);
+                }
+            });
+        }
+    }
+
+    function changeReservation(ReservationID) {
+        var resID = ReservationID.value;
+        if (resID != null && resID != undefined && resID != "") {
+            $("#displayMember").removeClass('div-hide');
+            $('#selectDDL3').addClass('div-hide');
+            let jsonReservation = dataRes || [];
+            let selectedReservationID = jsonReservation.find(x => x.ReservationID === resID);
+            $("#memberName").text(selectedReservationID.MemberName);
+            $("#selecteMember").val(selectedReservationID.MemberID);
+            if ($('#selectedReport').val() == 'Rent collection') {
+                $('#ddlInvoice').empty();
+                $('#ddlInvoice').append(
+                    `<option value="" selected="selected">Select Invoice</option>`);
+
+                let jsonInvoice = invoiceDataobj || [];
+                let selectedInvoice = jsonInvoice.filter(x => x.ReservationID === resID);
+
+                selectedInvoice.forEach(function (ele, ind) {
+                    $('#ddlInvoice').append(
+                        `<option value="${ele.InvoiceID}">${ele.InvoiceNo}</option>`);
+                });
+            }
+            //$("#displayInvoice").removeClass('div-hide');
+            //$('#ddlInvoice').addClass('div-hide');
+            //let jsonReservation = dataRes || [];
+            //let selectedReservationID = jsonReservation.find(x => x.ReservationID === resID);
+            //$("#InvoiceName").text(selectedReservationID.InvoiceName);
+            //$("#selectInvoice").val(selectedReservationID.InvoiceID);
+        }
+        else {
+            $("#displayMember").addClass('div-hide');
+            $("#selectDDL3").removeClass('div-hide');
+            $("#selecteMember").val("-");
+            $('#selecteMember').append(
+                `<option value="" selected="selected">Select Member</option>`);
+
+            if ($('#selectedReport').val() == 'Rent collection') {
+                $('#ddlInvoice').empty();
+                $('#ddlInvoice').append(
+                    `<option value="" selected="selected">Select Invoice</option>`);
+
+                let jsonInvoice = invoiceDataobj || [];
+
+                jsonInvoice.forEach(function (ele, ind) {
+                    $('#ddlInvoice').append(
+                        `<option value="${ele.InvoiceID}">${ele.InvoiceNo}</option>`);
+                });
+            }
+            //$("#displayInvoice").addClass('div-hide');
+            //$("#ddlInvoice").removeClass('div-hide');
+            //$("#selectInvoice").val("-");
+            //$('#selecteMember').append(
+            //    `<option value="" selected="selected">Select Invoice</option>`);
+        }
+    }
+    function changeMember() {
+        let member = $('#selecteMember').val();
+        if (member != null && member != undefined && member != "") {
+            if ($('#selectedReport').val() == 'Rent collection') {
+                $('#ddlInvoice').empty();
+                $('#ddlInvoice').append(
+                    `<option value="" selected="selected">Select Invoice</option>`);
+
+                let jsonInvoice = invoiceDataobj || [];
+                let selectedInvoice = jsonInvoice.filter(x => x.MemberID === member);
+
+                selectedInvoice.forEach(function (ele, ind) {
+                    $('#ddlInvoice').append(
+                        `<option value="${ele.InvoiceID}">${ele.InvoiceNo}</option>`);
+                });
+            }
+        }
+        else {
+            if ($('#selectedReport').val() == 'Rent collection') {
+                $('#ddlInvoice').empty();
+                $('#ddlInvoice').append(
+                    `<option value="" selected="selected">Select Invoice</option>`);
+
+                let jsonInvoice = invoiceDataobj || [];
+
+                jsonInvoice.forEach(function (ele, ind) {
+                    $('#ddlInvoice').append(
+                        `<option value="${ele.InvoiceID}">${ele.InvoiceNo}</option>`);
+                });
+            }
+        }
+    }
+
+</script>

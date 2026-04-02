@@ -1,0 +1,101 @@
+﻿
+@{
+    ViewData["Title"] = "List";
+    Layout = "~/Views/Shared/_BackOfficeHeaderMenu.cshtml";
+}
+
+@*<link href="~/css/jquery.dataTables.min.css" rel="stylesheet" />*@
+<link href="~/css/rowGroup.dataTables.min.css" rel="stylesheet" />
+<style>
+    tr.odd td:first-child,
+    tr.even td:first-child {
+        padding-left: 4em;
+    }
+
+    .display {
+        display: table !important;
+    }
+</style>
+
+
+<div class="content d-flex flex-column flex-column-fluid"
+     id="kt_content">
+    <div class="container-fluid">
+        <div class="caption font-dark pull-left d-flex pb-3">
+            <h1 class="main-header-name">Account List</h1>
+            <a class="btn btn-circle btn-icon-only btn-default" onclick="openModal('', true, null)"><i class="fas fa-plus-circle" style="position: relative; z-index: 2;"></i></a>
+        </div>
+
+        <div class="table-responsive margin-top-neg50">
+            <table id="accounttable" class="table display table-dashboard" width="100%" cellspacing="0">
+                <thead>
+                    <tr>
+                        <th>Account Code</th>
+                        <th>Account Name</th>
+                        @*<th>Parent Account</th>*@
+                        <th class="text-align-right">Balance</th>
+                        <th>Type</th>
+                        @*<th>Status</th>*@
+                        <th class="action-width">Action</th>
+                    </tr>
+                </thead>
+            </table>
+        </div>
+
+
+    </div>
+</div>
+<div class="modal fade" id="myModal" role="dialog" data-backdrop="false"></div>
+<div class="modal fade" id="dateSelectionModal" role="dialog" data-backdrop="false">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" id="myModalContent">
+            <div class="modal-header p-3">
+                <h2 id="Add" class="modal-heading">Account Ledger Report</h2>
+                <div class="btn btn-sm btn-icon btn-active-color-primary"
+                     style="height:25px; width:25px;">
+                    <span class="svg-icon svg-icon-1 " onclick="closeAccountLedgerModal()">
+                        <img src="~/media/local-images/icons/cancel_black.png" />
+
+                    </span>
+                </div>
+            </div>
+            <div class="modal-body m-0 p-3 pl-4">
+                <div class="row">
+                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                        <div class="row mb-3">
+                            <div class="col-4 mb-3">
+                                <input type="hidden" id="accId" name="accId">
+                                <label class="label-custom" for="">Account Name</label>
+                            </div>
+                            <div class="col-8 mb-3">
+                                <label id="accName" class="label-custom" for=""></label>
+                            </div>
+                            <div class="col-4 mb-3">
+                                <label class="label-custom" for="">Start Date To End Date</label>
+                            </div>
+                            <div class="col-8 mb-3">
+                                <input type="text" class="input-field-custom width-250px" name="datetimes" id="dateRangePicker" />
+                            </div>
+                            <div class="col-12">
+                                <a class="btn cstm-primary float-end" onclick="GenerateAccountLedger()">Generate Report</a>
+                                <a class="btn cstm-secondary float-end" onclick="closeAccountLedgerModal()">Cancel</a>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+<div class="no-reocrd-img hide" id="norecoadpage">
+    <img src="~/media/Error-images/no-record-found.svg" />
+</div>
+@section scripts
+    {
+    <script src="~/view_Js/Account.js"></script>
+
+}
+/**/
+/**/

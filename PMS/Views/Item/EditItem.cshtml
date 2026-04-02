@@ -1,0 +1,293 @@
+﻿
+@model DBconnection.Model.ItemViewModel
+@{
+    ViewData["Title"] = "EditItem";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item">
+            <a href="javascript:" onclick="clearPropertyCookie()">Properties</a>
+        </li>
+        <li class="breadcrumb-item">
+            <a class="cursor-pointer" onclick="SWitchDashbord()">Switchboard</a>
+        </li>
+        <li class="breadcrumb-item"> <a href="@Url.Action("Index", "item")" )">Items</a></li>
+        <li class="breadcrumb-item">@Html.DisplayFor(c => c.itemModel.ItemName)</li>
+    </ol>
+</nav>
+
+<div class="content d-flex flex-column flex-column-fluid"
+     id="kt_content">
+    <div class="container-fluid">
+        <div class="caption font-dark pull-left d-flex">
+            <h1 class="main-header-name">Item Management</h1>
+        </div>
+
+        <div class="tab-content" id="nav-tabContent">
+            <div class="tab-pane fade show active" id="general" role="tabpanel" aria-labelledby="nav-home-tab">
+                <form id="frm_item">
+                    @Html.HiddenFor(c => c.itemModel.AssetAcctID)
+                    @Html.HiddenFor(c => c.itemModel.BarcodeText)
+                    @Html.HiddenFor(c => c.itemModel.COGSAcctID)
+                    @Html.HiddenFor(c => c.itemModel.CompanyID, new { @id = "CompanyID" })
+                    @Html.HiddenFor(c => c.itemModel.CreatedBy)
+                    @Html.HiddenFor(c => c.itemModel.CreatedOn)
+                    @Html.HiddenFor(c => c.itemModel.IsActive)
+                    @Html.HiddenFor(c => c.itemModel.IsSynch)
+                    @Html.HiddenFor(c => c.itemModel.ItemID, new { @id = "ItemID" })
+                    @Html.HiddenFor(c => c.itemModel.MapItemName_Term)
+                    @Html.HiddenFor(c => c.itemModel.PostingFrequency)
+                    @Html.HiddenFor(c => c.itemModel.PreferredVendorID)
+                    @Html.HiddenFor(c => c.itemModel.PropertyID, new { @id = "PropertyID" })
+                    @Html.HiddenFor(c => c.itemModel.Status_Term)
+                    @Html.HiddenFor(c => c.itemModel.SynchOn)
+                    @Html.HiddenFor(c => c.itemModel.UpdateLog)
+                    @Html.HiddenFor(c => c.itemModel.jsonOldData)
+                    <div class="row">
+                        <h2 class="mb-3 header-with-bg">Item Management</h2>
+                        <div class="col-xl-2 col-lg-4 col-md-4 col-sm-4 col-4 mb-3"> Code </div>
+                        <div class="col-xl-4 col-lg-8 col-md-8 col-sm-8 col-8 mb-3">
+                            @Html.TextBoxFor(c => c.itemModel.Code, new { @class = "input-field-custom", @placeholder = "Item Code", @id = "Code" })
+                            <span asp-validation-for="itemModel.Code" class="text-danger"></span>
+                        </div>
+                        <div class="col-xl-2 col-lg-4 col-md-4 col-sm-4 col-4 mb-3"> Item Name </div>
+                        <div class="col-xl-4 col-lg-8 col-md-8 col-sm-8 col-8 mb-3">
+                            @Html.TextBoxFor(c => c.itemModel.ItemName, new { @class = "input-field-custom", @placeholder = "Item Name", @maxlength = "61" })
+                            <span asp-validation-for="itemModel.ItemName" class="text-danger"></span>
+                        </div>
+                    </div>
+
+
+                    <div class="row">
+                        <div class="col-xl-2 col-lg-4 col-md-4 col-sm-4 col-4 mb-3"> Mapping Type Term </div>
+                        <div class="col-xl-4 col-lg-8 col-md-8 col-sm-8 col-8 mb-3">
+                            @Html.DropDownListFor(c => c.itemModel.MapItemName_Term, new SelectList(Model.mappingList.Select(x => new { Value = x.TermName, Text = x.TermName }), "Value", "Text"), "Select Mapping Type Term",
+    new { @required = "true", @id = "MapItemName_Term" })
+                            <span asp-validation-for="itemModel.MapItemName_Term" class="text-danger"></span>
+                        </div>
+                        <div class="col-xl-2 col-lg-4 col-md-4 col-sm-4 col-4 mb-3"> Item Type Term </div>
+                        <div class="col-xl-4 col-lg-8 col-md-8 col-sm-8 col-8 mb-3">
+                            @Html.DropDownListFor(c => c.itemModel.ItemType_Term, new SelectList(Model.itemTypeTermList.Select(x => new { Value = x.TermName, Text = x.TermName }), "Value", "Text"), "Select Item Type Term",
+    new { @required = "true", @id = "ItemType_Term" })
+                            <span asp-validation-for="itemModel.ItemType_Term" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-xl-2 col-lg-4 col-md-4 col-sm-4 col-4 mb-3"> Item Detail </div>
+                        <div class="col-xl-4 col-lg-8 col-md-8 col-sm-8 col-8 mb-3">
+                            @Html.TextAreaFor(c => c.itemModel.ItemDetail, new { @class = "form-control", @cols = 40, @rows = 6, @placeholder = "Item Detail", @maxlength = "321" })
+                            <span asp-validation-for="itemModel.ItemDetail" class="text-danger"></span>
+                        </div>
+                        <div class="col-xl-2 col-lg-4 col-md-4 col-sm-4 col-4 mb-3"> Thumbnail</div>
+                        <div class="col-xl-4 col-lg-8 col-md-8 col-sm-8 col-8 mb-3">
+                            @Html.HiddenFor(c => c.itemModel.Thumbnail)
+                            @Html.TextBoxFor(c => c.itemModel.ThumbnailImageModel.ThumbnailImage, new { @class = "input-field-custom", type = "file", accept = "image/png, image/jpeg, image/jpg, image/jfif, image/gif", @id = "itemThumbnailImageBrowser" })
+                            <img src="@Model.itemModel.ThumbnailImagePath " id="itemThumbnailImage" style="width:100px; height:100px;" />
+
+                        </div>
+                    </div>
+
+
+                    <div class="row mb-3">
+                        <h2 class="header-with-bg">Inventory Information</h2>
+                    </div>
+
+
+                    <div class="row">
+                        <div class="col-xl-2 col-lg-4 col-md-4 col-sm-4 col-4 mb-3"> Purchase Price</div>
+                        <div class="col-xl-4 col-lg-8 col-md-8 col-sm-8 col-8 mb-3">
+                            @Html.TextBoxFor(c => c.itemModel.PurchasePrice, new { @class = "input-field-custom text-right", @placeholder = "Purchase Price", @id = "PurchasePrice", @maxlength = "8", @required = "required" })
+                            <span asp-validation-for="itemModel.PurchasePrice" class="text-danger"></span>
+                        </div>
+
+                        <div class="col-xl-2 col-lg-4 col-md-4 col-sm-4 col-4 mb-3"> Sale Price </div>
+                        <div class="col-xl-4 col-lg-8 col-md-8 col-sm-8 col-8 mb-3">
+                            @Html.TextBoxFor(c => c.itemModel.SalesPrice, new { @class = "input-field-custom text-right", @placeholder = "Sale Price", @id = "SalesPrice", @maxlength = "8", @required = "required" })
+                            <span asp-validation-for="itemModel.SalesPrice" class="text-danger"></span>
+                        </div>
+                    </div>
+
+
+                    <div class="row">
+                        <div class="col-xl-2 col-lg-4 col-md-4 col-sm-4 col-4 mb-3"> Minimum Stock</div>
+                        <div class="col-xl-4 col-lg-8 col-md-8 col-sm-8 col-8 mb-3">
+                            @Html.TextBoxFor(c => c.itemModel.MinStock, new { @class = "input-field-custom text-right", @placeholder = "Minimum Stock", @maxlength = "8", @required = "required" })
+                            <span asp-validation-for="itemModel.MinStock" class="text-danger"></span>
+                        </div>
+
+                        <div class="col-xl-2 col-lg-4 col-md-4 col-sm-4 col-4 mb-3"> Maximum Stock </div>
+                        <div class="col-xl-4 col-lg-8 col-md-8 col-sm-8 col-8 mb-3">
+                            @Html.TextBoxFor(c => c.itemModel.MaxStock, new { @class = "input-field-custom text-right", @placeholder = "Maximum Stock", @maxlength = "8", @required = "required" })
+                            <span asp-validation-for="itemModel.MaxStock" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-xl-2 col-lg-4 col-md-4 col-sm-4 col-4 mb-3"> Current Stock</div>
+                        <div class="col-xl-4 col-lg-8 col-md-8 col-sm-8 col-8 mb-3">
+                            @Html.TextBoxFor(c => c.itemModel.StockOnHand, new { @class = "input-field-custom text-right", @placeholder = "Current Stock", @maxlength = "8", @required = "required" })
+                            <span asp-validation-for="itemModel.StockOnHand" class="text-danger"></span>
+                        </div>
+
+
+                        <div class="col-xl-2 col-lg-4 col-md-4 col-sm-4 col-4 mb-3"> Unit of Measurement</div>
+                        <div class="col-xl-4 col-lg-8 col-md-8 col-sm-8 col-8 mb-3">
+                            @Html.DropDownListFor(c => c.itemModel.UnitOfMeasure_Term, new SelectList(Model.unitOfMessureList.Select(x => new { Value = x.TermName, Text = x.TermName }), "Value", "Text"), "Select Unit of Measurement",
+    new { @required = "true", @id = "UnitOfMeasure_Term" })
+                            @*  <span asp-validation-for="itemModel.UnitOfMeasure_Term" class="text-danger"></span>*@
+                        </div>
+                    </div>
+
+
+                    <div class="row">
+                        <div class="col-xl-6 col-lg-12 col-md-12 col-sm-12 col-12 mb-3">
+                            <div class="row">
+                                <h2 class="header-with-bg mb-3">Account Information</h2>
+                                <div class="col-4 mb-3">Posting Account </div>
+                                <div class="col-8 mb-3">
+                                    @Html.DropDownListFor(c => c.itemModel.PostingAcctID, new SelectList(Model.postingAccountList.Select(x => new { Value = x.AcctID, Text = x.DisplayName }), "Value", "Text"), "Select Posting Account",
+            new { @required = "true", @id = "PostingAcctID" })
+                                    <span asp-validation-for="itemModel.PostingAcctID" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-xl-6 col-lg-12 col-md-12 col-sm-12 col-12 mb-3">
+                            <div class="row">
+                                <h2 class="header-with-bg mb-3">Account Tax Information</h2>
+                                @if (Model.taxAccountList.Count > 0)
+                                {
+                                    <div class="table-responsive">
+                                        <table id="usertable" class="table table-dashboard dt-responsive nowrap" width="100%" cellspacing="0">
+                                            <thead>
+                                                <tr>
+                                                    <th class="width-150px">Tax Type</th>
+                                                    <th>Tax (%)</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @for (var k = 0; k < Model.taxAccountList.Count; k++)
+                                                {
+
+                                                    <tr>
+                                                        @Html.HiddenFor(c => Model.taxAccountList[k].AssignBy)
+                                                        @Html.HiddenFor(c => Model.taxAccountList[k].AssignOn)
+                                                        @Html.HiddenFor(c => Model.taxAccountList[k].UpdateLog)
+                                                        @Html.HiddenFor(c => Model.taxAccountList[k].TaxAcctID)
+                                                        @Html.HiddenFor(c => Model.taxAccountList[k].DisplayName)
+                                                        @Html.HiddenFor(c => Model.taxAccountList[k].IsActive)
+                                                        @Html.HiddenFor(c => Model.taxAccountList[k].IsSynch)
+                                                        @Html.HiddenFor(c => Model.taxAccountList[k].IsTaxFlat)
+                                                        @Html.HiddenFor(c => Model.taxAccountList[k].SalesPrice)
+                                                        @Html.HiddenFor(c => Model.taxAccountList[k].SynchOn)
+                                                        @Html.HiddenFor(c => Model.taxAccountList[k].CompanyID)
+                                                        @Html.HiddenFor(c => Model.taxAccountList[k].PropertyID)
+                                                        @Html.HiddenFor(c => Model.taxAccountList[k].ItemTaxID)
+                                                        @Html.HiddenFor(c => Model.taxAccountList[k].ItemID)
+
+                                                        <td>  @Html.DisplayFor(c => Model.taxAccountList[k].DisplayName)  </td>
+                                                        <td>
+                                                            @Html.TextBoxFor(c => Model.taxAccountList[k].TAXRate, new { @class = "text-right", @type = "number", max = "100", min = "0" })
+                                                            <span class="text-danger" asp-validation-for="@Model.taxAccountList[k].TAXRate"></span>
+                                                        </td>
+                                                    </tr>
+                                                }
+
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+
+
+
+
+                </form>
+
+                <form id="frm_CategoryForm">
+
+                    <div class="row mb-3">
+                        <h2 class="header-with-bg mb-3">Category Location</h2>
+                    </div>
+
+
+                    <div class="row mb-3">
+                        <div class="col-11 row">
+
+                            @Html.HiddenFor(c => c.itemCategory.ItemID, new { @id = "ItemID" })
+                            @Html.HiddenFor(c => c.itemCategory.CategoryName, new { @id = "CategoryName" })
+                            @Html.HiddenFor(c => c.itemCategory.Location_Term, new { @id = "Location_Term" })
+                            @Html.HiddenFor(c => c.itemCategory.TransactionPointID, new { @id = "TransactionPointID" })
+
+                            @Html.HiddenFor(c => c.itemCategory.CompanyID, new { @id = "Category_CompanyID" })
+                            @Html.HiddenFor(c => c.itemCategory.PropertyID, new { @id = "Category_PropertyID" })
+
+                            <div class="col-2 mb-3"> Category  </div>
+                            <div class="col-4 mb-3">
+                                @Html.DropDownListFor(c => c.itemCategory.CategoryID, new SelectList(Model.categoryList.Select(x => new { Value = x.CategoryID, Text = x.CategoryName }), "Value", "Text"), "Select Category",
+                                    new { @id = "CategoryID", @required = "true", @onchange = "chnageCategory(this)" })
+                            </div>
+                            <div class="col-2 mb-3"> Category Location </div>
+                            <div class="col-4 mb-3">
+
+                                @Html.DropDownListFor(c => c.itemCategory.Category_Location_Term, new SelectList(Model.categoryLocationList.Select(x => new { Value = x, Text = x.Location_Term }), "Value", "Text"), "Select Category Location",
+                            new { @id = "Category_Location_Term", @required = "true", @onchange = "chnageLocationType(this)" })
+
+                            </div>
+                        </div>
+                        <div class="col-1">
+                            <button type="button" class="btn btn-add-green" onclick="addItemCategory()"><i class="fas fa-plus-circle add-plus-icon"></i></button>
+                        </div>
+
+
+                        <div id="itemcategoryList" class="mb-3">
+                        </div>
+                    </div>
+
+
+                </form>
+
+                <div class="row mb-3 justify-content-end">
+                    <div class="col-4 text-right">
+                        <a class="btn cstm-secondary" onclick="redirectToItemList()">Cancel</a>
+                        @*<a class="btn cstm-primary" onclick="UpdateItem()">Save</a>*@
+                        <button type="button" id="saveItem" class="btn btn-primary" onclick="UpdateItem()">Save</button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts{
+    <script src="~/view_Js/Item.js"></script>
+    <script type="text/javascript">
+
+        $(document).ready(function () {
+            hideLoader();
+            let inputdata = new Object();
+            inputdata.companyID = $("#CompanyID").val();
+            inputdata.itemID = $("#ItemID").val();
+            inputdata.propertyID = $("#PropertyID").val();
+
+            $.post(`/Item/AddCategoryItems`, inputdata, function (res) {
+
+                $("#itemcategoryList").html(res);
+                $("#CategoryID").val("");
+                $("#CategoryNameID").val("");
+                $("#CategoryName").val("");
+                $("#Location_Term").val("");
+                $("#TransactionPointID").val("");
+                $("#Category_Location_Term").val("");
+            });
+        });
+
+
+    </script>
+}

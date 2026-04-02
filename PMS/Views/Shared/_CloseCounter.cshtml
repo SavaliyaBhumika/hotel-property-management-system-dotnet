@@ -1,0 +1,694 @@
+﻿@model DBconnection.Model.CloseCounterViewModel
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+        -webkit-appearance: none;
+        -moz-appearance: none;
+        appearance: none;
+        margin: 0;
+    }
+
+    body {
+        font-size: 0.9rem !important;
+    }
+
+    .padding-50px {
+        margin: 50px 50px;
+        padding: 1.5rem;
+    }
+
+    .outline-main {
+        outline: 3px solid black;
+    }
+
+    .table td, .table th {
+        padding: 0 !important;
+        vertical-align: middle;
+        border: none !important;
+    }
+
+    .table tbody tr {
+        height: 40px;
+    }
+
+    .height-25px {
+        height: 25px !important;
+    }
+
+    .table thead th, .table tfoot th {
+        vertical-align: middle;
+        border-bottom: 2px solid #dee2e6 !important;
+        border-top: 2px solid #dee2e6 !important;
+    }
+
+    .table.table-dashboard > thead > tr > th, .table.table-dashboard > tbody > tr > td, .table.table-dashboard > tfoot > tr > th {
+        padding: 0 10px !important;
+    }
+
+    .border-bottom {
+        border: none !important;
+    }
+
+    .div-background {
+        background-color: #CFD2E3;
+    }
+
+        .div-background h4 {
+            line-height: 2;
+        }
+
+    .printable {
+        position: absolute;
+        z-index: -3000;
+    }
+
+    .visiblity-hide {
+        visibility: hidden;
+    }
+
+    .width-33 {
+        max-width: 33% !important;
+        min-width: 33% !important;
+        width: 33% !important;
+    }
+
+    @@media print {
+        .modal-body {
+            overflow: hidden;
+        }
+
+        .printable {
+            position: static;
+            z-index: inherit;
+        }
+
+        .non-printable {
+            display: none !important;
+        }
+
+        input, textarea {
+            border: none !important;
+        }
+
+        a {
+            color: black;
+            text-decoration: none !important;
+        }
+
+        textarea {
+            vertical-align: middle !important;
+        }
+
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+
+        .modal {
+            position: absolute;
+            left: 0;
+            top: 0;
+            margin: 0;
+            padding: 0;
+            visibility: visible;
+            /**Remove scrollbar for printing.**/
+            overflow: visible !important;
+        }
+
+        .modal-dialog {
+            visibility: visible !important;
+            /**Remove scrollbar for printing.**/
+            overflow: visible !important;
+            width: 100% !important;
+            max-width: 100% !important;
+        }
+
+        .prevent-body-scroll-popup {
+            height: 100%;
+            padding: 50px !important;
+        }
+
+        header, footer {
+            visibility: hidden;
+        }
+    }
+</style>
+<div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content" id="myModalContent">
+        <div class="modal-header p-3 non-printable">
+            <h2 id="Add" class="modal-heading">Close Counter</h2>
+
+            <div class="btn btn-sm btn-icon btn-active-color-primary"
+                 style="height:25px; width:25px;">
+                <span id="closeCounterModel" class="svg-icon svg-icon-1 " onclick="closeCounterCloseModal()">
+                    <img src="~/media/local-images/icons/cancel_black.png" />
+
+                </span>
+            </div>
+        </div>
+
+        <div class="modal-body m-0 p-3 pl-4 print-content prevent-body-scroll-popup">
+            <table class="table table-overFlow table-fix-height-full" style="max-width:100%">
+                <tbody>
+                    <tr class="printable">
+                        <td colspan="6">
+                            <table class="table">
+                                <tbody>
+                                    <tr>
+                                        <td colspan="3">
+                                            <h2 class="text-center"> Close Counter</h2>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="2" style="vertical-align: top;">
+                                            <img src="~/media/logos/logo-2-dark.svg" />
+                                        </td>
+                                        <td class="left-side-move" colspan="1">
+
+                                            <table class="table" style="max-width: 300px; min-width: 200px; margin-left: auto !important;">
+                                                <tbody>
+                                                    <tr class="height-25px">
+                                                        <td colspan="2">
+                                                            <h5><label class="label-Color">@ViewBag.PropertyName<span> Property</span></label></h5>
+                                                        </td>
+                                                    </tr>
+                                                    <tr class="height-25px">
+                                                        <td>
+                                                            <b>User Name : </b>
+                                                        </td>
+                                                        <td>
+                                                            <p class="m-0">@ViewBag.UserName</p>
+                                                        </td>
+                                                    </tr>
+                                                    <tr class="height-25px">
+                                                        <td>
+                                                            <b>Login Time : </b>
+                                                        </td>
+                                                        <td>
+                                                            <p class="m-0">@Model.counterDetail[0].LogInDateTime</p>
+                                                        </td>
+                                                    </tr>
+                                                    <tr class="height-25px">
+                                                        <td>
+                                                            <b>Counter# : </b>
+                                                        </td>
+                                                        <td>
+                                                            <p class="m-0">@Model.counterDetail[0].CounterNo</p>
+                                                        </td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </td>
+                    </tr>
+                    <tr class="non-printable">
+                        <td class="width-33"><b>User Name : </b> @ViewBag.UserName</td>
+                        <td class="width-33"><b>Login Time : </b> @Model.counterDetail[0].LogInDateTime</td>
+                        <td class="width-33">
+                            <b>Counter# : </b> <label id="counternolabel" class="mt-1" for="">@Model.counterDetail[0].CounterNo</label>
+                            <input type="hidden" id="conunterLogId" value="@Model.counterDetail[0].CounterLogID" />
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="4">
+                            <div class="table-responsive">
+                                <table id="CloseCounterTable" class="table table-dashboard dt-responsive nowrap" width="100%" cellspacing="0">
+                                    <thead>
+                                        <tr>
+                                            <th class="div-hide">Code</th>
+                                            <th class="div-hide">Account</th>
+                                            <th class="div-hide">IsShort</th>
+                                            <th class="div-hide">IsOver</th>
+                                            <th>Description</th>
+                                            <th class="text-align-right"><lable class="mr-2">Amount</lable></th>
+                                            <th class="text-align-right div-hide">Adjustment Amount</th>
+                                            <th class="text-align-right width-150px"><lable class="mr-2">Net</lable></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+
+                                        @{
+                                            decimal amtTotal = 0m;
+                                            decimal netTotal = 0m;
+                                            decimal paymentTotal = 0m;
+                                            decimal paidOutTotal = 0m;
+                                            decimal suggestAmt = 0m;
+                                            var payType = "";
+                                        }
+                                        @{int iteration1 = 0;}
+                                        @foreach (var item in Model.counterAccountList)
+                                        {
+                                            if (Model.counterAccountList[iteration1].AcctID == null)
+                                            {
+                                                payType = @Model.counterAccountList[iteration1].PayType;
+                                            }
+                                            if (Model.counterAccountList[iteration1].Code == null)
+                                            {
+                                                <tr>
+                                                    <td id="code_@iteration1" class="div-hide"></td>
+                                                    <td id="Acct_@iteration1" class="div-hide"></td>
+                                                    <td id="isshort_@iteration1" class="div-hide">0</td>
+                                                    <td id="isover_@iteration1" class="div-hide">0</td>
+                                                    <td id="paytype_@iteration1"><b>@Model.counterAccountList[iteration1].PayType</b></td>
+                                                </tr>
+
+                                            }
+                                            else
+                                            {
+                                                <tr>
+                                                    <td id="code_@iteration1" class="div-hide">@Model.counterAccountList[iteration1].Code</td>
+                                                    <td id="Acct_@iteration1" class="div-hide">@Model.counterAccountList[iteration1].AcctID</td>
+                                                    <td class="div-hide"><label id="isShort_@iteration1">0</label></td>
+                                                    <td class="div-hide"><label id="isOver_@iteration1">0</label></td>
+                                                    <td>
+                                                        @if (Model.counterAccountList[iteration1].isReadOnly == 1)
+                                                        {
+                                                            <lable id="paytype_@iteration1"><b>@Model.counterAccountList[iteration1].PayType</b></lable>
+                                                        }
+                                                        else
+                                                        {
+                                                            <a href="javascript:" id="paytype_@iteration1" onclick="counterDetailbyType('@Model.counterAccountList[iteration1].Code','@Model.counterAccountList[iteration1].PayType');">@Model.counterAccountList[iteration1].PayType</a>
+                                                        }
+                                                    </td>
+                                                    <td class="text-align-right">
+                                                        <lable id="Amt_@iteration1" class="mr-2">@Model.counterAccountList[iteration1].System_Amount.ToString("0.00")</lable>
+                                                    </td>
+                                                    <td class="div-hide">
+                                                        <lable id="adjustmentAmt_@iteration1" class="mr-2">@Model.counterAccountList[iteration1].AdjustedAmount.ToString("0.00")</lable>
+                                                    </td>
+                                                    <td class="text-align-right width-150px">
+                                                        @if (Model.counterAccountList[iteration1].isReadOnly == 1)
+                                                        {
+                                                            <lable id="netAmount_@iteration1" class="mr-2">@Model.counterAccountList[iteration1].System_Amount.ToString("0.00")</lable>
+                                                        }
+                                                        else
+                                                        {
+                                                            <input type="number" min="0" class="input-field-custom text-align-right" id="netAmount_@iteration1" data-oldvalue="@Model.counterAccountList[iteration1].System_Amount.ToString("0.00")" value="@Model.counterAccountList[iteration1].System_Amount.ToString("0.00")" onkeyup="calculateTotal('@iteration1','@payType')" />
+                                                        }
+                                                    </td>
+                                                </tr>
+                                            }
+
+                                            if (payType == "****** PAYMENTS ******")
+                                            {
+                                                paymentTotal += decimal.Parse(Model.counterAccountList[iteration1].System_Amount.ToString(), System.Globalization.NumberStyles.Any);
+                                                amtTotal += decimal.Parse(Model.counterAccountList[iteration1].System_Amount.ToString(), System.Globalization.NumberStyles.Any);
+                                                netTotal += decimal.Parse(Model.counterAccountList[iteration1].System_Amount.ToString(), System.Globalization.NumberStyles.Any);
+                                            }
+                                            else if (payType == "****** PAID OUT ******")
+                                            {
+                                                paidOutTotal += decimal.Parse(Model.counterAccountList[iteration1].System_Amount.ToString(), System.Globalization.NumberStyles.Any);
+                                                amtTotal -= decimal.Parse(Model.counterAccountList[iteration1].System_Amount.ToString(), System.Globalization.NumberStyles.Any);
+                                                netTotal -= decimal.Parse(Model.counterAccountList[iteration1].System_Amount.ToString(), System.Globalization.NumberStyles.Any);
+                                            }
+
+                                            iteration1 = iteration1 + 1;
+                                        }
+                                        @{
+                                            suggestAmt = paymentTotal - paidOutTotal;
+                                        }
+
+                                        <tr>
+                                            <td>Total</td>
+                                            <td class="text-align-right"><lable class="mr-2"><b>@amtTotal</b></lable></td>
+                                            <td class="text-align-right"><lable class="mr-2" id="colNetTotal"><b>@netTotal</b></lable></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="no-reocrd-img hide mt-10" id="norecoadpage">
+                                <img src="~/media/Error-images/no-record-found.svg" />
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="3">
+                            <table style="max-width:90%;">
+                                <tr>
+                                    <td><b>Beginning Amount :</b></td>
+                                    <td class="width-150px text-align-right"><label id="beginingAmt" class="label-custom" for="">@Model.counterDetail[0].OpeningAmt.ToString("0.00")</label></td>
+                                </tr>
+                                <tr>
+                                    <td><b>Suggested Amount :</b></td>
+                                    <td class="width-150px text-align-right"><label id="suggestAmt" class="label-custom" for="">@suggestAmt</label></td>
+                                </tr>
+                                <tr>
+                                    <td><b>Actual Amount :</b></td>
+                                    <td class="width-150px text-align-right"><label id="actualAmt" class="label-custom" for="">@suggestAmt</label></td>
+                                </tr>
+                                <tr>
+                                    <td><b>Short/Over Amount :</b></td>
+                                    <td class="width-150px text-align-right">
+                                        @{
+                                            decimal shortAmt = suggestAmt - suggestAmt;
+                                        }
+                                        <input type="text" id="closecounterShortAmt" class="input-field-custom text-align-right" value="@shortAmt" onkeyup="changeShort()" />
+                                    </td>
+                                    <td id="lableReason" class="text-align-right visiblity-hide"><b class="mr-2">Reason</b></td>
+                                    <td id="textBoxReason" class="visiblity-hide">
+                                        <input type="text" id="closecounterReason" class="input-field-custom" />
+                                        <span id="reasonValidation" class="text-danger div-hide">Reason should not be null</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><b>Dropped Amount :</b></td>
+                                    <td class="width-150px text-align-right">
+                                        <input type="hidden" id="oldDropAmt" value="@Model.counterDetail[0].DropAmt.ToString("0.00")" />
+                                        <input type="text" id="closecounterDropAmt" class="input-field-custom text-align-right" value="@Model.counterDetail[0].DropAmt.ToString("0.00")" />
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+
+                    @*<tr>
+                            <td><b>Remark :</b></td>
+                            <td colspan="3">
+                                <textarea type="text" class="input-field-custom-textarea" id="closecounterRemark" rows="3" cols="150"></textarea>
+                            </td>
+                        </tr>*@
+                </tbody>
+            </table>
+        </div>
+
+        <div class="modal-footer non-printable">
+            <div class="dropdown dropup show">
+                <a class="btn cstm-primary print-dropdown-btn p-0 float-right" href="#" role="button" id="dropdownMenuLink" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                    Print
+                </a>
+                <div class="dropdown-menu operation-dropdown" aria-labelledby="dropdownMenuLink">
+                    <ul>
+                        <li><a href="javascript:" data-toggle="modal" onclick="window.print();">Print Summary</a></li>
+                        <li><a href="javascript:" data-toggle="modal" onclick="printDetailReport('@Model.counterDetail[0].LogInDateTime','@Model.counterDetail[0].CounterNo');">Print Detail</a></li>
+                    </ul>
+                </div>
+            </div>
+            <a class="btn cstm-primary float-right" onclick="CloseCounterHistory('@ViewBag.conterId','@Model.counterDetail[0].LogInDateTime','@Model.counterDetail[0].CounterNo')">History</a>
+            <button id="btn_close_counter" class="btn cstm-primary float-right" onclick="CloseCounter()">Counter Close</button>
+        </div>
+        <div class="modal" id="CounterDetail"></div>
+        <div class="modal" id="CounterDetailReport"></div>
+        <div class="modal" id="CounterHistory"></div>
+
+    </div>
+</div>
+
+<script>
+
+    var newpayment = @paymentTotal;
+    var newpayOut = @paidOutTotal;
+    var newTotalNet = @netTotal;
+    var newsugestAmount = @suggestAmt;
+    function calculateTotal(rowId, payType) {
+        if ((event.which != 8 && event.which != 38 && event.which != 40) && isNaN(event.key)) {
+            event.preventDefault(); //stop character from entering input
+        }
+        else {
+            let oldAmount = $("#netAmount_" + rowId).data("oldvalue");
+            let newAmount = ($("#netAmount_" + rowId).val() == '') ? 0 : $("#netAmount_" + rowId).val();
+            let amt = $("#Amt_" + rowId).text();
+            let adjustment = parseFloat(amt) - parseFloat(newAmount);
+            $("#adjustmentAmt_" + rowId).text(adjustment);
+            let shortAmount = 0.00;
+            if (payType == '****** PAYMENTS ******') {
+                newpayment = parseFloat(newpayment) - parseFloat(oldAmount);
+                newpayment = parseFloat(newpayment) + parseFloat(newAmount);
+                newTotalNet = parseFloat(newTotalNet) - parseFloat(oldAmount);
+                newTotalNet = parseFloat(newTotalNet) + parseFloat(newAmount);
+                let amountActual = parseFloat(newpayment) - parseFloat(newpayOut);
+                shortAmount = parseFloat(amountActual) - parseFloat(newsugestAmount);
+                $('#colNetTotal').text(newTotalNet);
+                $('#actualAmt').text(amountActual);
+                $('#closecounterShortAmt').val(shortAmount);
+            }
+            else if (payType == '****** PAID OUT ******') {
+                newpayOut = parseFloat(newpayOut) - parseFloat(oldAmount);
+                newpayOut = parseFloat(newpayOut) + parseFloat(newAmount);
+                newTotalNet = parseFloat(newTotalNet) + parseFloat(oldAmount);
+                newTotalNet = parseFloat(newTotalNet) - parseFloat(newAmount);
+                let amountActual = parseFloat(newpayment) - parseFloat(newpayOut);
+                shortAmount = parseFloat(amountActual) - parseFloat(newsugestAmount);
+                $('#colNetTotal').text(newTotalNet);
+                $('#actualAmt').text(amountActual);
+                $('#closecounterShortAmt').val(shortAmount);
+            }
+            $("#netAmount_" + rowId).data('oldvalue', newAmount);
+            if (shortAmount < 0) {
+                $('#reasonReplace').addClass('visiblity-hide');
+                $('#lableReason').removeClass('visiblity-hide');
+                $('#textBoxReason').removeClass('visiblity-hide');
+                $("#isShort_" + rowId).text(1);
+                $("#isOver_" + rowId).text(0);
+            }
+            else {
+                $('#reasonReplace').removeClass('visiblity-hide');
+                $('#lableReason').addClass('visiblity-hide');
+                $('#textBoxReason').addClass('visiblity-hide');
+                $("#isShort_" + rowId).text(0);
+                $("#isOver_" + rowId).text(1);
+
+            }
+        }
+
+    }
+    function CloseCounter() {
+        if (getCounterID() == '' || getCounterID() == null) {
+            notify("error", "Error", "Please Login With Counter");
+            return false;
+        }
+        if ($('#closecounterReason').val() == '' && $("#closecounterReason").css('visibility') !== 'hidden') {
+            $('#reasonValidation').removeClass('div-hide');
+            return false;
+        }
+        else {
+            $('#reasonValidation').addClass('div-hide');
+        }
+        let isShort = false;
+        let isOver = false;
+        if ($('#closecounterShortAmt').val() < 0) {
+            isShort = true;
+        }
+        else {
+            isOver = true;
+        }
+
+        let dataArray = $("#CloseCounterTable tbody tr");
+        let lenth = parseInt(dataArray.length);
+        let itemList = [];
+        for (var i = 0; i < lenth-1; i++) {
+            if ($("#code_" + i).html() != '') {
+                let Code = $("#code_" + i).html();
+                let AcctID = $("#Acct_" + i).html();
+                let PayType = $("#paytype_" + i).text();
+                let System_Amount = $("#Amt_" + i).text();
+                let AdjustedAmount = $("#adjustmentAmt_" + i).text();
+                let Net_Amount = ($("#netAmount_" + i).val() == '') ? $("#netAmount_" + i).text() : $("#netAmount_" + i).val();
+                let isShort = $("#isShort_" + i).text();
+                let isOver = $("#isOver_" + i).text();
+                let addItem = {
+                    "Code": Code, "AcctID": AcctID, "PayType": PayType, "System_Amount": System_Amount,
+                    "AdjustedAmount": AdjustedAmount, "Net_Amount": Net_Amount, "isShort": isShort, "isOver": isOver
+                };
+                itemList.push(addItem);
+            }
+            else {
+                let Code = '';
+                let AcctID = '';
+                let PayType = $("#paytype_" + i).text();
+                let System_Amount = 0;
+                let AdjustedAmount = 0;
+                let Net_Amount = 0;
+                let isShort = 0;
+                let isOver = 0;
+                let addItem = {
+                    "Code": Code, "AcctID": AcctID, "PayType": PayType, "System_Amount": System_Amount,
+                    "AdjustedAmount": AdjustedAmount, "Net_Amount": Net_Amount, "isShort": isShort, "isOver": isOver
+                };
+                itemList.push(addItem);
+            }
+        }
+        let input = {
+            CounterID: getCounterID(),
+            CounterLogID: $('#conunterLogId').val(),
+            BeginningAmt: $('#beginingAmt').text(),
+            SuggestedAmt: $('#suggestAmt').text(),
+            DroppedAmt: $('#oldDropAmt').val(),
+            NewOpeningDrawerAmt: $('#closecounterDropAmt').val(),
+            IsShort: isShort,
+            Reason: $('#closecounterReason').val(),
+            IsCloseAtDayEnd: false,
+            IsOver: isOver,
+            CounterCloseSummery: JSON.stringify(itemList)
+        }
+        showLoader();
+        $.ajax({
+            type: "POST",
+            data: JSON.stringify(input),
+            url: `${getBaseURL()}/Counter/SaveCloseCounters`,
+            contentType: "application/json;charset=utf-8",
+            dataType: "json",
+            headers: {
+                'Authorization': 'Bearer ' + getToken()
+            },
+            beforeSend: function () {
+                showSwitchDashboardSpinner('#btn_close_counter');
+            },
+            success: function (data) {
+                if (data.success) {
+                    hideSpinner('#btn_close_counter');
+                    if (data.data != null) {
+                        hideLoader();
+                        let tokenvalue = getToken();
+                        let companyID = getCompanyID();
+                        let propertyID = gePropertyID();
+
+                        var pathName = window.location.pathname
+                            .split("/")
+                            .filter(function (c) { return c.length; })
+                            .pop();
+                        if (pathName == 'DayEnd') {
+                            closeCounterCloseModal();
+                        }
+                        else {
+                            window.location.href = `../Home/SwitchboardLayout?companyID=${companyID}&propertyID=${propertyID}&data=${tokenvalue}`;
+                        }
+                        notify("success", "Success", data.message);
+                        let actionLogData = {
+                            CompanyID: getEncryptedCompanyID(),
+                            PropertyID: gePropertyID(),
+                            AssociationID: getCounterID(),
+                            UserID: getUserID(),
+                            PageURL: window.location.href,
+                            AssociationType_Term: 'CLOSE COUNTER',
+                            OperationType_Term: 'UPDATE',
+                            EntityName: 'usr_Counter_SaveCounterClose',
+                            APIName: `${baseURL}/Counter/SaveCloseCounters`,
+                            MethodName: 'usr_Counter_SaveCounterClose',
+                            OldJSON: JSON.stringify(input),
+                            Narration: 'Close Counter ' + $('#counternolabel').text() + ' is Closed'
+                        }
+                        actionLog(actionLogData);
+                    }
+                    else {
+                        hideLoader();
+                        notify("error", "Error", data.message);
+                    }
+                }
+                else {
+                    hideLoader();
+                    notify("error", "Error", data.message);
+                    hideSpinner('#btn_close_counter');
+                }
+
+            },
+            error: function (response) {
+                hideLoader();
+                notify("error", "Error", response.message);
+                hideSpinner('#btn_close_counter');
+            }
+        });
+    }
+    function closeCounterDetailModal() {
+        $('#CounterDetail').html('');
+        $('#CounterDetail').modal('hide');
+    }
+    function counterDetailbyType(code, accountName) {
+        $.ajax({
+            type: "POST",
+            url: `/home/CloseCounterDetailByType?${$.param({ "token": getToken(), "code": code, "accountname": accountName, "counterId": getCounterID() })}`,
+        //contentType: "application/json;charset=utf-8",
+        //datatype: "json",
+        success: function (data) {
+            $('#CounterDetail').html(data);
+            $("#CounterDetail").modal('show');
+            $('#counterType').text(code);
+            $('#acctName').text(accountName);
+            $('#CounterDetail').modal({
+            backdrop: 'static',
+            keyboard: true,
+            show: true
+            });
+        },
+        error: function () {
+            notify("error", "Error", "Content Load Fail");
+        }
+        });
+    }
+    function printDetailReport(logintime, counterNo) {
+        $.ajax({
+            type: "POST",
+            url: `/home/CloseCounterDetailReport?${$.param({ "token": getToken(), "loginTime": logintime, "counterNo": counterNo, "counterId": getCounterID() })}`,
+            //contentType: "application/json;charset=utf-8",
+            //datatype: "json",
+            success: function (data) {
+                $('#CounterDetailReport').html(data);
+                $('#CounterDetailReport').modal('show');
+                $('#CounterDetailReport').modal({
+                    backdrop: 'static',
+                    keyboard: true,
+                    show: true
+                });
+            },
+            error: function () {
+                notify("error", "Error", "Content Load Fail");
+            }
+        });
+        //var base_url = window.location.origin;
+        //var url = base_url + `/home/CloseCounterDetailReport?${$.param({ "loginTime": logintime, "counterNo": counterNo})}`;
+
+        //window.open(url, '_blank');
+    }
+    function CounterDetailModal() {
+        $('#CounterDetailReport').html('');
+        $('#CounterDetailReport').modal('hide');
+    }
+    function CloseCounterHistory(counterId,loginTime,counterNo) {
+        $.ajax({
+            type: "POST",
+            url: `/home/CloseCounterHistory?${$.param({ "data": getToken(), "CounterId": counterId, "loginTime": loginTime, "counterNo": counterNo})}`,
+            //contentType: "application/json;charset=utf-8",
+            //datatype: "json",
+            success: function (data) {
+                $('#CounterHistory').html(data);
+                $('#CounterHistory').modal({
+                    backdrop: 'static',
+                    keyboard: true,
+                    show: true
+                });
+            },
+            error: function () {
+                notify("error", "Error", "Content Load Fail");
+            }
+        });
+    }
+    function CounterHistoryModal() {
+        $('#CounterHistory').html('');
+        $('#CounterHistory').modal('hide');
+    }
+    function changeShort() {
+        if ($('#closecounterShortAmt').val() < 0) {
+            $('#reasonReplace').addClass('visiblity-hide');
+            $('#lableReason').removeClass('visiblity-hide');
+            $('#textBoxReason').removeClass('visiblity-hide');
+        }
+        else {
+            $('#reasonReplace').removeClass('visiblity-hide');
+            $('#lableReason').addClass('visiblity-hide');
+            $('#textBoxReason').addClass('visiblity-hide');
+        }
+    }
+</script>

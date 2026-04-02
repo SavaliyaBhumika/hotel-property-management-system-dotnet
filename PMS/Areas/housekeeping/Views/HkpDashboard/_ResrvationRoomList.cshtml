@@ -1,0 +1,176 @@
+﻿<div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content" id="myModalContent">
+
+        <div class="modal-header">
+            <h4 class="modal-title">Resrvation HkpRoom List</h4>
+            <button type="button" class="close" data-dismiss="modal">
+                <img src="/media/local-images/icons/cancel_black.png">
+            </button>
+        </div>
+
+        @*<div class="modal-header p-3">
+                <h2 id="Add" class="modal-heading">Resrvation HkpRoom List</h2>
+                <div class="btn btn-sm btn-icon btn-active-color-primary"
+                     style="height:25px; width:25px;">
+                    <span class="svg-icon svg-icon-1 " onclick="closehkproomModel()">
+                        <img src="~/media/local-images/icons/cancel_black.png" />
+                    </span>
+                </div>
+            </div>*@
+        <div class="modal-body prevent-body-scroll-popup">
+            <div class="row mt-3">
+                @*<div class="container-fluid position-relative">
+                    <div class="row justify-content-center position-relative mt-3">
+                        <div class="col-11 buttonclass">
+                            <input type="button" class="upper-btns buttons-pdf float-right" value="Print" onclick="printClick()" />
+                            <input type="button" class="upper-btns buttons-export float-right" value="Export" onclick="exportClick()" />
+                            <input type="button" class="upper-btns buttons-excel float-right" value="Excel" onclick="ExportToExcel('xlsx')" />
+                        </div>
+                    </div>
+                </div>*@
+                <div class="col-12">
+                    <div class="table-responsive">
+                        <table id="reshkproomTable" class="table table-dashboard dt-responsive nowrap tableWithLessHeightForRow">
+                            <thead>
+                                <tr>
+                                    <th>Guest Name</th>
+                                    <th>Room No#</th>
+                                    <th>Room Type</th>
+                                    <th>Arreival</th>
+                                    <th>Departure</th>
+                                    <th>Floor</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="no-reocrd-img hide" id="norecoadpage">
+                    <img src="~/media/Error-images/no-record-found.svg" />
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+<style>
+
+    
+
+    
+
+    
+
+    
+   
+
+    .upper-btns {
+        font-size: 0;
+        /*position: absolute !important;*/
+        width: 50px;
+        height: 35px;
+        text-shadow: none !important;
+        color: #ffffff !important;
+        border-radius: 5px !important;
+        border: 2px solid transparent;
+    }
+
+        .upper-btns:hover {
+            border: 2px solid #01136e;
+        }
+
+    .buttons-pdf {
+        right: 0;
+        background: #ffffff url(../../../media/local-images/icons/printer.svg) no-repeat center center/20px;
+    }
+
+    .buttons-export {
+        right: 60px;
+        background: #ffffff url(../../../media/local-images/icons/pdf.svg) no-repeat center center/20px;
+    }
+
+    .buttons-excel {
+        right: 115px;
+        background: #ffffff url(../../../../../media/local-images/icons/xlsx.svg) no-repeat center center/20px;
+    }
+
+
+    @@media print {
+        body {
+            font-size: 0.6rem !important;
+        }
+    }
+</style>
+<script src="~/js/aes.js"></script>
+<script src="~/view_Js/LocalStorage.js"></script>
+<script src="~/js/ExportToExcel.js"></script>
+<script type="text/javascript">
+    $(document).ready(function () {
+
+        $("[data-convert-date]").each(function () {
+            if ($(this).attr("data-convert-date") != "") {
+                $(this).text($.fn.datepicker.DPGlobal.formatDate(new Date($(this).attr("data-convert-date")), getDateFormat(), "en"))
+            }
+        });
+
+    });
+
+    function printClick() {
+        $(".upper-btns").hide();
+        window.print();
+        $(".upper-btns").show();
+    }
+    function exportClick() {
+        var htmlString = document.documentElement.innerHTML;
+        let input = {
+            HtmlContent: htmlString
+        };
+
+        $.ajax({
+            type: "POST",
+            url: `${getBaseURL()}/FrontDeskReport/ExportReportToPDF`,
+            contentType: "application/json;charset=utf-8",
+            dataType: "json",
+            data: JSON.stringify(input),
+            cache: false,
+            headers: {
+                'Authorization': 'Bearer ' + getToken()
+            },
+            success: function (res) {
+                if (res.statusCode == 401) {
+                    UnAuthorized();
+                }
+                else {
+                    if (res.success) {
+                        if (res.data != null) {
+                            const linkSource = `data:application/pdf;base64,${res.data}`;
+                            const downloadLink = document.createElement("a");
+                            const fileName = "collectionReportSummary.pdf";
+                            downloadLink.href = linkSource;
+                            downloadLink.download = fileName;
+                            downloadLink.click();
+                        }
+                        //notify("success", "Success", res.message);
+                    }
+                    else {
+                        //notify("error", "Error", res.message);
+                        alert(res.message);
+                    }
+                }
+
+            },
+            error: function (err) {
+                alert(res.message);
+                //notify("error", "Error", err.responseText);
+            }
+        });
+    }
+
+    function ExportToExcel(type, fn, dl) {
+        var elt = document.getElementById('reshkproomTable');
+        var wb = XLSX.utils.table_to_book(elt, { sheet: "sheet1" });
+        return dl ?
+            XLSX.write(wb, { bookType: type, bookSST: true, type: 'base64' }) :
+            XLSX.writeFile(wb, fn || ('CollectionReportSummary.' + (type || 'xlsx')));
+    }
+</script>

@@ -1,0 +1,428 @@
+﻿
+@{
+    ViewData["Title"] = "SetUp";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<!--begin::Content-->
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item">
+            <a href="#">General Settings</a>
+        </li>
+        <li class="breadcrumb-item">Company Setup</li>
+    </ol>
+</nav>
+<div class="content d-flex flex-column flex-column-fluid"
+     id="kt_content">
+    <h1 class="main-header-name">Company Setup</h1>
+    <div class="row mt-5">
+        <div class="col-xl-8 col-lg-8 col-md-8 col-sm-12 col-12">
+            <div class="border-div">
+                <div class="row">
+                    <div class="row mb-3 mt-4">
+                        <div class="col-12">
+                            <div class="row">
+                                <div class="col-2">
+                                    <label class="label-custom" for="">Company Name</label>
+                                </div>
+                                <div class="col-10">
+                                    <input class="input-field-custom"
+                                           type="text"
+                                           name=""
+                                           id="" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-2">
+                            <label class="label-custom" for="">Display Name</label>
+                        </div>
+                        <div class="col-4">
+                            <input class="input-field-custom"
+                                   type="text"
+                                   name=""
+                                   id="" />
+                        </div>
+                        <div class="col-2">
+                            <label class="label-custom" for="">Company Code </label>
+                        </div>
+                        <div class="col-4">
+                            <input class="input-field-custom"
+                                   type="text"
+                                   name=""
+                                   id="" />
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-2">
+                            <label class="label-custom" for="">Company Type</label>
+                        </div>
+                        <div class="col-4">
+                            <select class="select-menu" name="cars" id="cars">
+                                <option value="volvo">Volvo</option>
+                                <option value="saab">Saab</option>
+                                <option value="mercedes">Mercedes</option>
+                                <option value="audi">Audi</option>
+                            </select>
+                        </div>
+                        <div class="col-2">
+                            <label class="label-custom" for="">Business Domain</label>
+                        </div>
+                        <div class="col-4">
+                            <select class="select-menu" name="cars" id="cars">
+                                <option value="volvo">Volvo</option>
+                                <option value="saab">Saab</option>
+                                <option value="mercedes">Mercedes</option>
+                                <option value="audi">Audi</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-2">
+                            <label class="label-custom" for="">Contact#</label>
+                        </div>
+                        <div class="col-4">
+                            <input class="input-field-custom"
+                                   type="text"
+                                   name=""
+                                   id="" />
+                        </div>
+                        <div class="col-2">
+                            <label class="label-custom" for="">Email</label>
+                        </div>
+                        <div class="col-4">
+                            <input class="input-field-custom"
+                                   type="text"
+                                   name=""
+                                   id="" />
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-2">
+                            <label class="label-custom" for="">Fax</label>
+                        </div>
+                        <div class="col-4">
+                            <input class="input-field-custom"
+                                   type="text"
+                                   name=""
+                                   id="" />
+                        </div>
+                        <div class="col-2">
+                            <label class="label-custom" for="">URL</label>
+                        </div>
+                        <div class="col-4">
+                            <input class="input-field-custom"
+                                   type="text"
+                                   name=""
+                                   id="" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-4 col-lg-4 col-md-4 col-sm-12 col-12">
+            <div class="border-div">
+                <h2 class="header-with-bg">Billing details</h2>
+                <div class="row">
+                    <div class="row mb-3">
+                        <div class="col-4">
+                            <label class="label-custom" for="">Credit Limit</label>
+                        </div>
+                        <div class="col-8">
+                            <input class="input-field-custom"
+                                   type="text"
+                                   name=""
+                                   id="" />
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-4">
+                            <label class="label-custom" for="">
+                                Bill Settlement Days
+                            </label>
+                        </div>
+                        <div class="col-8">
+                            <input class="input-field-custom"
+                                   type="text"
+                                   name=""
+                                   id="" />
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-4">
+                            <label class="label-custom" for="">Billing Frequency Days</label>
+                        </div>
+                        <div class="col-8">
+                            <input class="input-field-custom"
+                                   type="text"
+                                   name=""
+                                   id="" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-8 col-lg-8 col-md-8 col-sm-12 col-12 mt-5">
+            <div class="border-div">
+                <h2 class="header-with-bg">Address & Location</h2>
+                <div class="row mb-3">
+                    <div class="col-2">
+                        <label class="label-custom" for="">Registered Office</label>
+                    </div>
+                    <div class="col-4">
+                        <input class="input-field-custom"
+                               type="text"
+                               name=""
+                               id="" />
+                    </div>
+                    <div class="col-2">
+                        <label class="label-custom" for="">City</label>
+                    </div>
+                    <div class="col-4">
+                        <input class="input-field-custom"
+                               type="text"
+                               name=""
+                               id="" />
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-2"></div>
+                    <div class="col-4"></div>
+                    <div class="col-2">
+                        <label class="label-custom" for="">State</label>
+                    </div>
+                    <div class="col-4">
+                        <input class="input-field-custom"
+                               type="text"
+                               name=""
+                               id="" />
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-2">
+                        <label class="label-custom" for="">Zipcode</label>
+                    </div>
+                    <div class="col-4">
+                        <input class="input-field-custom"
+                               type="text"
+                               name=""
+                               id="" />
+                    </div>
+                    <div class="col-2">
+                        <label class="label-custom" for="">Country</label>
+                    </div>
+                    <div class="col-4">
+                        <input class="input-field-custom"
+                               type="text"
+                               name=""
+                               id="" />
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-2"></div>
+                    <div class="col-4">
+                        <input type="checkbox" name="" id="" />
+                        <label class="label-custom" for="">Same as Registered Address</label>
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-2">
+                        <label class="label-custom" for="">Admin Office</label>
+                    </div>
+                    <div class="col-4">
+                        <input class="input-field-custom"
+                               type="text"
+                               name=""
+                               id="" />
+                    </div>
+                    <div class="col-2">
+                        <label class="label-custom" for="">City</label>
+                    </div>
+                    <div class="col-4">
+                        <input class="input-field-custom"
+                               type="text"
+                               name=""
+                               id="" />
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-2"></div>
+                    <div class="col-4"></div>
+                    <div class="col-2">
+                        <label class="label-custom" for="">State</label>
+                    </div>
+                    <div class="col-4">
+                        <input class="input-field-custom"
+                               type="text"
+                               name=""
+                               id="" />
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-2">
+                        <label class="label-custom" for="">Zipcode</label>
+                    </div>
+                    <div class="col-4">
+                        <input class="input-field-custom"
+                               type="text"
+                               name=""
+                               id="" />
+                    </div>
+                    <div class="col-2">
+                        <label class="label-custom" for="">Country</label>
+                    </div>
+                    <div class="col-4">
+                        <input class="input-field-custom"
+                               type="text"
+                               name=""
+                               id="" />
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-4 col-lg-4 col-md-4 col-sm-12 col-12 mt-5">
+            <div class="border-div">
+                <h2 class="header-with-bg">Image / Company Logo</h2>
+                <div class="row mb-3">
+                    <label class="label-custom p-0" for="">Select Logo</label>
+                </div>
+                <img class="placeholder-img"
+                     src="~/media/local-images/place-holder-image.png"
+                     alt="" />
+            </div>
+        </div>
+
+        <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 mt-5">
+            <div class="border-div">
+                <h2 class="header-with-bg">Statutory Registration</h2>
+                <div class="table-responsive mt-3">
+                    <table class="table table-dashboard">
+                        <thead>
+                            <tr>
+                                <th>Document Name</th>
+                                <th class="width-150px">Number</th>
+                                <th class="width-150px">File</th>
+                                <th class="width-100px">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Khata No.</td>
+                                <td>
+                                    <input type="number"
+                                           name=""
+                                           id=""
+                                           class="number-field" />
+                                </td>
+                                <td>
+                                    <button class="table-button">
+                                        <img src="~/media/local-images/icons/fi-sr-file-add.svg"
+                                             alt="" />Browse...
+                                    </button>
+                                </td>
+                                <td class="action-table">
+                                    <img src="~/media/local-images/icons/fi-rr-eye.svg"
+                                         alt="" />
+                                    <img src="~/media/local-images/icons/fi-rr-trash.svg"
+                                         alt="" />
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Khata No.</td>
+                                <td>
+                                    <input type="number"
+                                           name=""
+                                           id=""
+                                           class="number-field" />
+                                </td>
+                                <td>
+                                    <button class="table-button">
+                                        <img src="~/media/local-images/icons/fi-sr-file-add.svg"
+                                             alt="" />Browse...
+                                    </button>
+                                </td>
+                                <td class="action-table">
+                                    <img src="~/media/local-images/icons/fi-rr-eye.svg"
+                                         alt="" />
+                                    <img src="~/media/local-images/icons/fi-rr-trash.svg"
+                                         alt="" />
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Khata No.</td>
+                                <td>
+                                    <input type="number"
+                                           name=""
+                                           id=""
+                                           class="number-field" />
+                                </td>
+                                <td>
+                                    <button class="table-button">
+                                        <img src="~/media/local-images/icons/fi-sr-file-add.svg"
+                                             alt="" />Browse...
+                                    </button>
+                                </td>
+                                <td class="action-table">
+                                    <img src="~/media/local-images/icons/fi-rr-eye.svg"
+                                         alt="" />
+                                    <img src="~/media/local-images/icons/fi-rr-trash.svg"
+                                         alt="" />
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Khata No.</td>
+                                <td>
+                                    <input type="number"
+                                           name=""
+                                           id=""
+                                           class="number-field" />
+                                </td>
+                                <td>
+                                    <button class="table-button">
+                                        <img src="~/media/local-images/icons/fi-sr-file-add.svg"
+                                             alt="" />Browse...
+                                    </button>
+                                </td>
+                                <td class="action-table">
+                                    <img src="~/media/local-images/icons/fi-rr-eye.svg"
+                                         alt="" />
+                                    <img src="~/media/local-images/icons/fi-rr-trash.svg"
+                                         alt="" />
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Khata No.</td>
+                                <td>
+                                    <input type="number"
+                                           name=""
+                                           id=""
+                                           class="number-field" />
+                                </td>
+                                <td>
+                                    <button class="table-button">
+                                        <img src="~/media/local-images/icons/fi-sr-file-add.svg"
+                                             alt="" />Browse...
+                                    </button>
+                                </td>
+                                <td class="action-table">
+                                    <img src="~/media/local-images/icons/fi-rr-eye.svg"
+                                         alt="" />
+                                    <img src="~/media/local-images/icons/fi-rr-trash.svg"
+                                         alt="" />
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer-btn submit-btns mt-5">
+            <a class="btn cstm-secondary" href="dashboard-card.html">Cancel</a>
+            <a class="btn cstm-primary" href="dashboard-card.html">Save</a>
+        </div>
+    </div>
+</div>
+<!--end::Content-->

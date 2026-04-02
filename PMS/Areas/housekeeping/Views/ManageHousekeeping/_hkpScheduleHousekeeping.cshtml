@@ -1,0 +1,76 @@
+﻿@model DBconnection.Model.ViewModel.WidHousekeepingScheduleViewModel
+
+
+<link href="~/css/bootstrap-datepicker.min.css" rel="stylesheet" />
+<link href="~/css/bootstrap-datetimepicker.min.css" rel="stylesheet" />
+
+<script src="~/js/moment/bootstrap-datepicker.min.js"></script>
+<script src="~/js/moment/bootstrap-datetimepicker.js"></script>
+
+<style>
+    .datepicker {
+        z-index: 16000 !important; /* has to be larger than 1050 */
+    }
+</style>
+<div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content" id="myModalContent">
+        <div class="modal-header p-3">
+            <h2 id="Add" class="modal-heading">Schedule Housekeeping</h2>
+            <div class="btn btn-sm btn-icon btn-active-color-primary"
+                 style="height:25px; width:25px;">
+                <span class="svg-icon svg-icon-1 " onclick="closehkphousekeepingModal()">
+                    <img src="~/media/local-images/icons/cancel_black.png" />
+                </span>
+            </div>
+        </div>
+
+        <div class="modal-body prevent-body-scroll-popup">
+            <div class="row mb-3">
+                <div class="col-3 pr-2">
+                    <label class="label-custom mr-2 white-space">From</label>
+                    <input class="input-field-listing-date datepicker" type="text" placeholder="start" name="hkpCheckInDate" id="hkpCheckInDate" onchange="datechage()">
+
+                </div>
+                <div class="col-3 px-2">
+                    <label class="label-custom mr-2 white-space">To</label>
+                    <input class="input-field-listing-date datepicker" type="text" placeholder="Upto" name="hkpCheckOutDate" id="hkpCheckOutDate" disabled>
+
+                </div>
+                <div class="col-3 px-2 d-flex align-items-center">
+                    <label class="label-custom mr-2 white-space">Room Type</label>
+                    @Html.DropDownListFor(c => c.RoomTypeList, new SelectList(Model.RoomTypeList.Select(x => new { Value = x.RoomTypeID, Text = x.RoomTypeName }), "Value", "Text"), "Select  Room Type Name", new { @class = "select-menu", @id = "roomselect", @required = "required",@onchange ="refreshTable()" })
+                </div>
+                <div class="col-3 pl-2 d-flex align-items-center">
+                    <button class="btn full-clean padding-custom">Full Clean</button>
+                    <button class="btn minimal-clean padding-custom">Minimal Clean</button>
+                    <button class="btn btn-primary padding-custom">Print</button>
+                </div>
+            </div>
+            <div class="row mt-3">
+                <div class="col-12">
+                    <div class="table-responsive">
+                        <table id="housekeepingroomTable" class="table table-dashboard dt-responsive nowrap house-keepingtable tableline housekeepingroomTable-main"></table>
+                    </div>
+                </div>
+                <div class="no-reocrd-img hide" id="norecoadpage">
+                    <img src="~/media/Error-images/no-record-found.svg" />
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+<script>
+
+    function datechage() {
+        var setdate = $("#hkpCheckInDate").datepicker().val();
+        var arr = setdate.split("/");
+        var date = new Date(arr[2] + "-" + arr[1] + "-" + arr[0]);
+        var d = date.getDate();
+        var m = date.getMonth();
+        var y = date.getFullYear();
+        var minDate = new Date(y, m, d + 6);
+        $("#hkpCheckOutDate").datepicker("update", new Date(minDate));
+    }
+</script>
+

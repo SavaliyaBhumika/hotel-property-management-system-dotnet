@@ -1,0 +1,56 @@
+﻿@*@model List<DBconnection.Model.UserModel>*@
+
+@{
+    ViewData["Title"] = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item">
+            <a href="#">User Setup</a>
+        </li>
+        <li class="breadcrumb-item">User</li>
+    </ol>
+</nav>
+
+<div class="content d-flex flex-column flex-column-fluid"
+     id="kt_content">
+    <div class="container-fluid">
+        <div class="caption font-dark pull-left d-flex">
+            <h1 class="main-header-name">User List</h1>
+        </div>
+        <div class="table-responsive mt-3">
+            <div id="userListMain"></div>
+            <table id="skelton_table" class="table table-dashboard dt-responsive nowrap" width="100%" cellspacing="0">
+                <thead>
+                    <tr>
+                        <th>Display Name</th>
+                        <th>Email</th>
+                        <th>User Type</th>
+                        <th>Contact#</th>
+                        <th>Status</th>
+                        <th class="action-width">Action</th>
+                    </tr>
+                </thead>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+@section scripts
+    {
+    <script src="~/view_Js/User.js"></script>
+    <script type="text/Javascript">
+        $(document).ready(function () { 
+            $(document).ready(function () { 
+                getUserList();
+
+            });
+        }); 
+    </script>
+}
+
+

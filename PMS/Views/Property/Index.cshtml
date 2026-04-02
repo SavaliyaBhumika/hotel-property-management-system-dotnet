@@ -1,0 +1,48 @@
+﻿
+@model List<DBconnection.Model.PropertyResultVM>
+
+@{
+    ViewData["Title"] = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item">
+            <a href="#">General Settings</a>
+        </li>
+        <li class="breadcrumb-item">Properties
+        </li>
+    </ol>
+</nav>
+<div id="propertyListMain"></div>
+ 
+
+@section scripts {
+<script src="~/view_Js/Property.js"></script>
+    <script src="~/view_Js/LocalStorage.js"></script>
+
+    <script>
+        $(document).ready(function () {
+            showLoader();
+            getPropertiesWithRefreshToken();
+            clearPropertyId(); 
+        });
+         
+
+        function editProperty(companyID, propertyID) {
+            let url = `../Property/EditProperty?companyID=${companyID}&propertyID=${propertyID}`; 
+            showLoader();
+            window.location.href = url;
+        }
+
+        function getPropertyDetailByID(companyID, propertyID, propertyName) { 
+            setPropertyWithRegenerateToken(companyID, propertyID, propertyName);
+        }
+
+
+        function deleteProperty(event, propertyID, displayName, updateLog) {
+            swtAlertDeleteProperty(event, propertyID, displayName, updateLog); 
+          }
+
+    </script>
+}

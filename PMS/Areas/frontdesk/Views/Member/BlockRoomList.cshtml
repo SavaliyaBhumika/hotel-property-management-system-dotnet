@@ -1,0 +1,63 @@
+﻿
+@{
+    ViewData["Title"] = "BlockRoomList";
+    Layout = "~/Views/Shared/_ReservationHeaderMenu.cshtml";
+}
+
+<div class="content d-flex flex-column flex-column-fluid">
+    <div class="container-fluid">
+        <div class="caption font-dark pull-left d-flex">
+            <h1 class="main-header-name">Block Room List</h1>
+            <a class="btn btn-circle btn-icon-only btn-default" onclick="openModal('', true)"><i class="fas fa-plus-circle"></i></a>
+        </div>
+        <div class="container-fluid pt-4">
+            <div class="position-relative">
+                <div class="row mx-0">
+                    <div class="col-3 grid-with2-gap px-2">
+                        <select name="ddlRoomType" id="ddlRoomType">
+                            <option value="">Room Type</option>
+                        </select>
+                        <input class="input-field-listing" type="text" placeholder="Room No." name="txtRoomNo" id="txtRoomNo">
+                    </div>
+                    <div class="col-2 px-2">
+                        <label class="listing-labels">Date</label>
+                        <input class="input-field-listing-date datetimepicker" autocomplete="off" type="text" placeholder="Date" name="txtStartDate" id="txtStartDate">
+                    </div>
+                    <div class="col-3 px-2">
+                        <button onclick="BlockRoomList();" class="btn btn-primary searching-btns">
+                            <img src="~/media/local-images/icons/search-white-icon.svg" />
+                        </button>
+                        <button onclick="fnClearSearch();" class="btn btn-primary searching-btns">
+                            <img src="~/media/local-images/icons/rotate-icon.svg" />
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+            <div class="container-fluid p-0">
+                <div class="table-responsive min-height-for-table-with-actionmenu mt-3">
+                    <table id="blockRoomListTable" class="table table-dashboard dt-responsive nowrap">
+                        <thead>
+                            <tr>
+                                <th>Room Type</th>
+                                <th>Room#</th>
+                                <th>Date</th>
+                                <th>Reason</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                    <div class="no-reocrd-img hide" id="norecoadpage">
+                        <img src="~/media/Error-images/no-record-found.svg" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="blockRoomModal" role="dialog" data-backdrop="false"></div>
+
+<script src="~/view_Js/BlockRoomList.js"></script>
+

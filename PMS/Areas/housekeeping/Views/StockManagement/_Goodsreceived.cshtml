@@ -1,0 +1,58 @@
+﻿
+@model DBconnection.Model.ViewModel.GoodsreceivViewModel
+<div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content" id="myModalContent">
+        <div class="modal-header p-3">
+            <h2 id="Add" class="modal-heading">Goods receive</h2>
+            <div class="btn btn-sm btn-icon btn-active-color-primary"
+                 style="height:25px; width:25px;">
+                <span class="svg-icon svg-icon-1 " onclick="closehGoodsreceivedModal()">
+                    <img src="~/media/local-images/icons/cancel_black.png" />
+                </span>
+            </div>
+        </div>
+        <form id="frmgoodsreceive">
+            @Html.HiddenFor(c => c.goodsreceiv.ID)
+            @Html.HiddenFor(c => c.goodsreceiv.CompanyID)
+            <div class="modal-body prevent-body-scroll-popup">
+                <div class="row mb-3">
+                    <div class="col-3 pr-2">
+                        <label class="label-custom mr-2 white-space">Purchase Order</label>
+                        @Html.DropDownListFor(c => c.goodsreceiv.PurchaseOrderID, new SelectList(Model.orderlist.Select(x => new { Value = x.PurchaseOrderID, Text = x.VendorName }), "Value", "Text"), "Select  Room Type Name", new { @class = "select-menu", @required = "required", @onchange = "refreshTable()" })
+                    </div>
+
+                    @*<div class="col-3 px-2 d-flex align-items-center">
+                        @Html.CheckBoxFor(c => c, new { id = "IsPaymentTrue"})
+                    </div>*@
+
+                </div>
+                <div class="row mt-3">
+                    <div class="col-12">
+                        <div class="table-responsive">
+                            <table id="GoodsreceivPurchaseorderTable" class="table table-dashboard dt-responsive nowrap house-keepingtable tableline housekeepingroomTable-main">
+                                <thead>
+                                    <tr>
+                                        <th><input type="checkbox" onclick="selectAllcheck()" id="selectAll"></th>
+                                        <th class="hide"></th>
+                                        <th>Item Name</th>
+                                        <th>Qty
+                                        <th>Received Qty</th>
+                                        <th>Rate</th>
+                                        <th>TAX</th>
+                                        <th>Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn cstm-secondary" onclick="closehGoodsreceivedModal()">Cancel</button>
+                <button id="btn_save" type="button" class="btn btn-primary" onclick="SubmitForm();">Save</button>
+            </div>
+        </form>
+    </div>
+</div>

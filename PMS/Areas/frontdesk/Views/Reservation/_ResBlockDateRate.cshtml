@@ -1,0 +1,289 @@
+﻿<table id="tblResBlockDateRate" class="table table-dashboard dt-responsive nowrap">
+    <thead>
+        <tr>
+            <th>Date</th>
+            <th title="Room Rate Discount" class='text-align-right'>RM Disc.</th>
+            <th title="Room Rate + Tax" class='text-align-right'>RM Rate + Tax</th>
+            <th title="Food Charge + Tax" class='text-align-right'>Food + Tax</th>
+            <th title="Food Discount" class='text-align-right'>Food Disc.</th>
+            <th title="Maintanece + Tax" class='text-align-right'>Main. + Tax</th>
+            <th title="Maintanece Discount" class='text-align-right'>Main. Disc.</th>
+            <th title="Extra Charge" class='text-align-right'>Extra(s)</th>
+            <th title="Discount Total" class='text-align-right'>Disc. Total</th>
+            <th title="Total" class='text-align-right'>Total</th>
+        </tr>
+    </thead>
+    <tbody></tbody>
+    <tfoot></tfoot>
+</table>
+
+<script>
+
+
+
+    function fnCalculate_Rates(input) {
+        $("#tblResBlockDateRate tbody").empty();
+        BindSkeleton('line', $("#tblResBlockDateRate").parent());
+        $.ajax({
+            type: "POST",
+            data: JSON.stringify(input),
+            url: `${getBaseURL()}/ResBlockDateRate/GetResBlockDateRateCalculateRates`,
+            contentType: "application/json;charset=utf-8",
+            dataType: "json",
+            headers: {
+                'Authorization': 'Bearer ' + getToken()
+            },
+            success: function (data) {
+                if (data.success) {
+                    if (data.data.length > 0) {
+                        if ($("#Reservation_DiscountID").val() != "") {
+                            if (dl != undefined && dl != typeof (undefined) && dl != null && dl.length != 0) {
+                                var Discount = 0;
+                                var IsFlat = true;
+                                var MinStay = 0;
+                                var ApplicableMonths = "";
+                                var DiscountTransType = "";
+
+                                var Reservation_NoOfStay = data.data.length;
+                                if ($("#Reservation_NoOfStay").length != 0) {
+                                    if ($("#Reservation_NoOfStay").val() != "") {
+                                        Reservation_NoOfStay = parseFloat($("#Reservation_NoOfStay").val());
+                                    }
+                                }
+                                for (key in dl) {
+                                    if (dl[key].di == $("#Reservation_DiscountID").val()) {
+                                        Discount = dl[key].da;
+                                        IsFlat = dl[key].idf;
+
+                                        if (dl[key].ms != null && dl[key].ms != "") {
+                                            MinStay = parseFloat(dl[key].ms);
+                                        }
+
+                                        if (dl[key].am != null && dl[key].am != "") {
+                                            ApplicableMonths = "," + dl[key].am + ",";
+                                        }
+                                        if (dl[key].dtt != null && dl[key].dtt != "") {
+                                            DiscountTransType = dl[key].dtt;
+                                        }
+                                    }
+
+                                }
+                                if (MinStay <= Reservation_NoOfStay) {
+                                    for (key in data.data) {
+                                        if (ApplicableMonths != "") {
+                                            if (ApplicableMonths.indexOf("," + (parseInt(key) + 1) + ",") >= 0) {
+                                                data.data[key].isDiscount = true;
+                                                if (IsFlat) {
+                                                    //data.data[key].discountAmt = Discount;
+                                                    if (DiscountTransType == 'Food Charges') {
+                                                        data.data[key].foodDiscountAmt = Discount;
+                                                    }
+                                                    else if (DiscountTransType == 'All') {
+                                                        data.data[key].foodDiscountAmt = Discount;
+                                                        data.data[key].serviceDiscountAmt = Discount;
+                                                        data.data[key].discountAmt = Discount;
+                                                    }
+                                                    else if (DiscountTransType == 'Service Charges') {
+                                                        data.data[key].serviceDiscountAmt = Discount;
+                                                    }
+                                                    else if (DiscountTransType == 'Accommodation') {
+                                                        data.data[key].discountAmt = Discount;
+                                                    }
+                                                }
+                                                else {
+                                                    if (DiscountTransType == 'Food Charges') {
+                                                        data.data[key].foodDiscountAmt = ((data.data[key].foodAmt + data.data[key].foodChargeGST) * Discount) / 100;
+                                                    }
+                                                    else if (DiscountTransType == 'All') {
+                                                        data.data[key].foodDiscountAmt = ((data.data[key].foodAmt + data.data[key].foodChargeGST) * Discount) / 100;
+                                                        data.data[key].serviceDiscountAmt = ((data.data[key].extraServiceAmt + data.data[key].extraServiceGST) * Discount) / 100;
+                                                        data.data[key].discountAmt = ((data.data[key].rackRate + data.data[key].rackRateGST) * Discount) / 100;
+                                                    }
+                                                    else if (DiscountTransType == 'Service Charges') {
+                                                        data.data[key].serviceDiscountAmt = ((data.data[key].extraServiceAmt + data.data[key].extraServiceGST) * Discount) / 100;
+                                                    }
+                                                    else if (DiscountTransType == 'Accommodation') {
+                                                        data.data[key].discountAmt = ((data.data[key].rackRate + data.data[key].rackRateGST) * Discount) / 100;
+                                                    }
+                                                    //if (DiscountTransType == 'Accommodation' || DiscountTransType == 'All') {
+                                                    //    data.data[key].discountAmt = ((data.data[key].rackRate + data.data[key].rackRateGST) * Discount) / 100;
+                                                    //}
+                                                }
+                                            }
+                                        }
+                                        else {
+                                            data.data[key].isDiscount = true;
+                                            if (IsFlat) {
+                                                //data.data[key].discountAmt = Discount;
+                                                if (DiscountTransType == 'Food Charges') {
+                                                    data.data[key].foodDiscountAmt = Discount;
+                                                }
+                                                else if (DiscountTransType == 'All') {
+                                                    data.data[key].foodDiscountAmt = Discount;
+                                                    data.data[key].serviceDiscountAmt = Discount;
+                                                    data.data[key].discountAmt = Discount;
+                                                }
+                                                else if (DiscountTransType == 'Service Charges') {
+                                                    data.data[key].serviceDiscountAmt = Discount;
+                                                }
+                                                else if (DiscountTransType == 'Accommodation') {
+                                                    data.data[key].discountAmt = Discount;
+                                                }
+
+                                            }
+                                            else {
+                                                if (DiscountTransType == 'Food Charges') {
+                                                    data.data[key].foodDiscountAmt = ((data.data[key].foodAmt + data.data[key].foodChargeGST) * Discount) / 100;
+                                                }
+                                                else if (DiscountTransType == 'All') {
+                                                    data.data[key].foodDiscountAmt = ((data.data[key].foodAmt + data.data[key].foodChargeGST) * Discount) / 100;
+                                                    data.data[key].serviceDiscountAmt = ((data.data[key].extraServiceAmt + data.data[key].extraServiceGST) * Discount) / 100;
+                                                    data.data[key].discountAmt = ((data.data[key].rackRate + data.data[key].rackRateGST) * Discount) / 100;
+                                                }
+                                                else if (DiscountTransType == 'Service Charges') {
+                                                    data.data[key].serviceDiscountAmt = ((data.data[key].extraServiceAmt + data.data[key].extraServiceGST) * Discount) / 100;
+                                                }
+                                                else if (DiscountTransType == 'Accommodation') {
+                                                    data.data[key].discountAmt = ((data.data[key].rackRate + data.data[key].rackRateGST) * Discount) / 100;
+                                                }
+                                                //if (DiscountTransType == 'Accommodation' || DiscountTransType == 'All') {
+                                                //    data.data[key].discountAmt = ((data.data[key].rackRate + data.data[key].rackRateGST) * Discount) / 100;
+                                                //}
+                                                //data.data[key].discountAmt = ((data.data[key].rackRate + data.data[key].rackRateGST) * Discount) / 100;
+                                            }
+                                        }
+                                    }
+                                }
+
+
+                            }
+                        }
+                        fnBindtblResBlockDateRate(data);
+                    }
+                }
+                RemoveSkeleton($("#tblResBlockDateRate").parent());
+            },
+            error: function (response) {
+                notify("error", "Error", response.message);
+                RemoveSkeleton($("#tblResBlockDateRate").parent());
+            }
+        });
+    }
+
+    function fnGetResBlockDateRateList(input) {
+        if ($("#Reservation_ReservationID").val() !== "") {
+            BindSkeleton('line', $("#tblResBlockDateRate").parent());
+
+
+            $.ajax({
+                type: "POST",
+                data: JSON.stringify(input),
+                url: `${getBaseURL()}/ResBlockDateRate/GetResBlockDateRateListByReservationID`,
+                contentType: "application/json;charset=utf-8",
+                dataType: "json",
+                headers: {
+                    'Authorization': 'Bearer ' + getToken()
+                },
+                success: function (data) {
+                    if (data.success) {
+                        if (data.data.length > 0) {
+                            fnBindtblResBlockDateRate(data);
+                        }
+                    }
+                    RemoveSkeleton($("#tblResBlockDateRate").parent());
+                },
+                error: function (response) {
+                    notify("error", "Error", response.message);
+                    RemoveSkeleton($("#tblResBlockDateRate").parent());
+                }
+            });
+        }
+    }
+
+    function fnBindtblResBlockDateRate(data) {
+        var TableTotal = 0;
+        var TableRackRateTotal = 0;
+        var TableFoodAmtTotal = 0;
+        var TableExtraServiceAmtTotal = 0;
+        var TableExtraTotal = 0;
+        var TableDiscountAmtTotal = 0;
+        var TableFoodDiscountAmtTotal = 0;
+        var TableServiceDiscountAmtTotal = 0;
+        var TableTotalDiscountAmtTotal = 0;
+        var ResBlockDates = "";
+
+        for (key in data.data) {
+            var RackRate = data.data[key].rackRate + data.data[key].rackRateGST;
+            var FoodAmt = data.data[key].foodAmt + data.data[key].foodChargeGST;
+            var FoodDisount = parseFloat(data.data[key].foodDiscountAmt);
+            var ExtraServiceAmt = data.data[key].extraServiceAmt + data.data[key].extraServiceGST;
+            var ServiceDisount = parseFloat(data.data[key].serviceDiscountAmt);
+            var DiscountAmt = data.data[key].discountAmt;
+            var TotalDiscountAmt = data.data[key].discountAmt + FoodDisount + ServiceDisount;
+
+            var TotalCharge = parseFloat(RackRate) + parseFloat(FoodAmt) + parseFloat(ExtraServiceAmt) + data.data[key].extra;
+            var TotalDiscount = parseFloat(DiscountAmt) + parseFloat(FoodDisount) + parseFloat(ServiceDisount)
+            var Total = parseFloat(TotalCharge) - parseFloat(TotalDiscount);
+
+
+            TableRackRateTotal = TableRackRateTotal + RackRate;
+            TableFoodAmtTotal = TableFoodAmtTotal + FoodAmt;
+            TableExtraServiceAmtTotal = TableExtraServiceAmtTotal + ExtraServiceAmt;
+            TableExtraTotal = TableExtraTotal + data.data[key].extra;
+            TableDiscountAmtTotal = TableDiscountAmtTotal + DiscountAmt;
+            TableFoodDiscountAmtTotal = TableFoodDiscountAmtTotal + FoodDisount;
+            TableServiceDiscountAmtTotal = TableServiceDiscountAmtTotal + ServiceDisount;
+            TableTotalDiscountAmtTotal = TableTotalDiscountAmtTotal + TotalDiscountAmt;
+            TableTotal = TableTotal + Total;
+
+            var tr = "<tr>";
+            tr += "<td>" + $.fn.datepicker.DPGlobal.formatDate(new Date(data.data[key].date.split("T")[0]), getDateFormat(), "en") + "</td>";
+            tr += "<td class='text-align-right'>" + parseFloat(DiscountAmt).toFixed(2) + "</td>";
+            tr += "<td class='text-align-right'>" + parseFloat(RackRate).toFixed(2) + "</td>";
+            tr += "<td class='text-align-right'>" + parseFloat(FoodAmt).toFixed(2) + "</td>";
+            tr += "<td class='text-align-right'>" + parseFloat(FoodDisount).toFixed(2) + "</td>";
+            tr += "<td class='text-align-right'>" + parseFloat(ExtraServiceAmt).toFixed(2) + "</td>";
+            tr += "<td class='text-align-right'>" + parseFloat(ServiceDisount).toFixed(2) + "</td>";
+            tr += "<td class='text-align-right'>" + data.data[key].extra.toFixed(2) + "</td>";
+            tr += "<td class='text-align-right'>" + parseFloat(TotalDiscountAmt).toFixed(2) + "</td>";
+            tr += "<td class='text-align-right'>" + parseFloat(Total).toFixed(2) + "</td>";
+            tr += "<input name='ResBlockDateRate[" + key + "].date' type='hidden' value='" + data.data[key].date + "'>";
+            tr += "<input name='ResBlockDateRate[" + key + "].RackRate' type='hidden' value='" + data.data[key].rackRate.toFixed(2) + "'>";
+            tr += "<input name='ResBlockDateRate[" + key + "].ExtraServiceAmt' type='hidden' value='" + data.data[key].extraServiceAmt.toFixed(2) + "'>";
+            tr += "<input name='ResBlockDateRate[" + key + "].FoodAmt' type='hidden' value='" + data.data[key].foodAmt.toFixed(2) + "'>";
+            tr += "<input name='ResBlockDateRate[" + key + "].RackRateGST' type='hidden' value='" + data.data[key].rackRateGST.toFixed(2) + "'>";
+            tr += "<input name='ResBlockDateRate[" + key + "].ExtraServiceGST' type='hidden' value='" + data.data[key].extraServiceGST.toFixed(2) + "'>";
+            tr += "<input name='ResBlockDateRate[" + key + "].FoodChargeGST' type='hidden' value='" + data.data[key].foodChargeGST.toFixed(2) + "'>";
+            tr += "<input name='ResBlockDateRate[" + key + "].TotalAmt' type='hidden' value='" + data.data[key].totalAmt.toFixed(2) + "'>";
+            tr += "<input name='ResBlockDateRate[" + key + "].Extra' type='hidden' value='" + data.data[key].extra.toFixed(2) + "'>";
+            tr += "<input name='ResBlockDateRate[" + key + "].DiscountAmt' type='hidden' value='" + data.data[key].discountAmt.toFixed(2) + "'>";
+            tr += "<input name='ResBlockDateRate[" + key + "].PostingAcctID' type='hidden' value='" + data.data[key].postingAcctID + "'>";
+            tr += "<input name='ResBlockDateRate[" + key + "].RateCardDetailID' type='hidden' value='" + data.data[key].rateCardDetailID + "'>";
+            tr += "<input name='ResBlockDateRate[" + key + "].ResBlockDateRateID' type='hidden' value='" + data.data[key].resBlockDateRateID + "'>";
+            tr += "<input name='ResBlockDateRate[" + key + "].isDiscount' type='hidden' value='" + data.data[key].isDiscount + "'>";
+            tr += "<input name='ResBlockDateRate[" + key + "].foodDiscountAmt' type='hidden' value='" + parseFloat(FoodDisount).toFixed(2) + "'>";
+            tr += "<input name='ResBlockDateRate[" + key + "].serviceDiscountAmt' type='hidden' value='" + parseFloat(ServiceDisount).toFixed(2) + "'>";
+            tr += "</tr>";
+            ResBlockDates += "<option value='" + data.data[key].date + "'>" + $.fn.datepicker.DPGlobal.formatDate(new Date(data.data[key].date.split("T")[0]), getDateFormat(), "en") + "</option>";
+            $("#tblResBlockDateRate tbody").append(tr);
+        }
+        if ($("#ddlNewServiceDate").length != 0) {
+            $("#ddlNewServiceDate").empty();
+            $("#ddlNewServiceDate").append(ResBlockDates);
+        }
+        $("#tblResBlockDateRate tfoot").empty();
+        var trfoot = "<tr>";
+        trfoot += "<th>Total</th>";
+        trfoot += "<th class='text-align-right'>" + TableDiscountAmtTotal.toFixed(2) + "</th>";
+        trfoot += "<th class='text-align-right'>" + TableRackRateTotal.toFixed(2) + "</th>";
+        trfoot += "<th class='text-align-right'>" + TableFoodAmtTotal.toFixed(2) + "</th>";
+        trfoot += "<th class='text-align-right'>" + TableFoodDiscountAmtTotal.toFixed(2) + "</th>";
+        trfoot += "<th class='text-align-right'>" + TableExtraServiceAmtTotal.toFixed(2) + "</th>";
+        trfoot += "<th class='text-align-right'>" + TableServiceDiscountAmtTotal.toFixed(2) + "</th>";
+        trfoot += "<th class='text-align-right'>" + TableExtraTotal.toFixed(2) + "</th>";
+        trfoot += "<th class='text-align-right'>" + TableTotalDiscountAmtTotal.toFixed(2) + "</th>";
+        trfoot += "<th class='text-align-right'>" + TableTotal.toFixed(2) + "</th>";
+        trfoot += "</tr>";
+        $("#tblResBlockDateRate tfoot").append(trfoot);
+    }
+</script>

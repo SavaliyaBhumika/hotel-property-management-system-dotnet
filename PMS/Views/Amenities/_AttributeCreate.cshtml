@@ -1,0 +1,86 @@
+﻿
+@model DBconnection.Model.ViewModel.AttributesViewModel
+<div class="modal-dialog mw-650px modal-dialog-centered">
+    <div class="modal-content" id="myModalContent">
+        <div class="modal-header p-3">
+            <h2 id="Add" class="modal-heading"><span>Add</span> | Attributes</h2>
+            <h2 id="Edit" class="modal-heading"><span>Edit</span> | Attributes</h2>
+            <div class="btn btn-sm btn-icon btn-active-color-primary popup-close-img">
+                <span class="svg-icon svg-icon-1 " onclick="closeModal()">
+                    <img src="~/media/local-images/icons/cancel_black.png" />
+
+                </span>
+            </div>
+        </div>
+        <div class="modal-body m-0 p-3">
+
+            <form id="frmAttribute" class="">
+                <div class="row">
+                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                        <div class="row mb-3">
+                            <div class="col-3">
+                                @Html.HiddenFor(c => c.AttributeID)
+                                @Html.HiddenFor(c => c.CompanyID)
+                                @Html.HiddenFor(c => c.PropertyID)
+                                @Html.HiddenFor(c => c.UpdateLog)
+                                @Html.HiddenFor(c => c.jsonOldData)
+                                <label class="label-custom" for="">Attribute Name</label>
+                            </div>
+                            <div class="col-9">
+                                @Html.TextBoxFor(c => c.AttributeName, new { @class = "input-field-custom",@id= "AttributeName", @required = "required" })
+                                <span asp-validation-for="AttributeName" class="text-danger"></span>
+                               
+                            </div>
+
+                        </div>
+                    </div>
+                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                        <div class="row mb-3">
+                            <div class="col-3">
+                                <label class="label-custom" for="">Mapping</label>
+                            </div>
+
+                            <div class="col-9">
+                                @Html.DropDownListFor(c => c.MapAttributeName_Term, new SelectList(
+ Model.MapAttributeNameTerm.Select(x => new { Value = x.TermName, Text = x.TermName}),
+ "Value",
+ "Text"
+), "Select Mapping", new {@id= "TermName", @class = "select-menu", @required = "required" })
+                                <span asp-validation-for="MapAttributeName_Term" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                        <div class="row mb-3">
+                            <div class="col-3">
+                                <label class="label-custom" for="">Attribute Detail</label>
+                            </div>
+                            <div class="col-9">
+                                @Html.TextAreaFor(c => c.AttributeDetail, new {@id = "AttributeDetail", @class = "input-field-custom-textarea", rows = "4" , @required = "true" })
+                                <span asp-validation-for="AttributeDetail" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+
+
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer m-0 p-3">
+            <a class="btn cstm-secondary" onclick="closeModal()">Cancel</a>
+            @*<button type="submit" class="btn cstm-primary" onclick="save()">Submit</button>*@
+            @*<a class="btn cstm-primary" onclick="submitAttribut(false)">Save</a>
+            <a class="btn cstm-primary" onclick="submitAttribut(true)">Save & New</a>*@
+            <button id="saveAttribut" href="javascript:" class="btn cstm-primary float-right" onclick="submitAttribut(false)">
+                Save
+            </button>
+            <button id="saveNewAttribut" href="javascript:" class="btn cstm-primary float-right" onclick="submitAttribut(true)">
+                Save & New
+            </button>
+        </div>
+
+
+    </div>
+
+</div>
+

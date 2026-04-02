@@ -1,0 +1,77 @@
+﻿@model DBconnection.Model.CompanyConfigViewModel
+
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item">
+            <a href="#">General Settings</a>
+        </li>
+        <li class="breadcrumb-item">Company Configuration</li>
+    </ol>
+</nav>
+
+<div class="content d-flex flex-column flex-column-fluid"
+     id="kt_content">
+    <h1 class="main-header-name pb-3 ml-0">Company Configuration</h1>
+
+    <form id="frmCompnayConfig">
+        <div class="row">
+            <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                <div class="row mb-3">
+                    <div class="col-xl-2 col-lg-2 col-md-2 col-sm-2 col-2">
+                        @Html.HiddenFor(c => c.configModel.CompanyID, new { @id = "CompanyID" })
+                        @Html.HiddenFor(c => c.configModel.UpdateLog, new { @id = "UpdateLog" })
+                        @Html.HiddenFor(c => c.configModel.jsonOldData)
+                        <label class="label-custom" for="">Date Format</label>
+                    </div>
+                    <div class="col-xl-6 col-lg-10 col-md-10 col-sm-10 col-10">
+                        @Html.DropDownListFor(c => c.configModel.DateFormat_Tern, new SelectList(
+Model.DateFormat_Tern.Select(x => new { Value = x.TermName, Text = x.TermName}),
+"Value",
+"Text"
+), "Select DateFormat", new { @class = "select-menu", @required = "required" })
+                        <span asp-validation-for="configModel.DateFormat_Tern" class="text-danger"></span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                <div class="row mb-3">
+                    <div class="col-xl-2 col-lg-2 col-md-2 col-sm-2 col-2">
+                        <label class="label-custom" for="">Time Format</label>
+                    </div>
+                    <div class="col-xl-6 col-lg-10 col-md-10 col-sm-10 col-10">
+                        @Html.DropDownListFor(c => c.configModel.TimeFormat_Term, new SelectList(
+Model.TimeFormat_Term.Select(x => new { Value = x.TermName, Text = x.TermName }),
+"Value",
+"Text"
+), "Select TimeFormat", new { @class = "select-menu", @required = "required" })
+                        <span asp-validation-for="configModel.TimeFormat_Term" class="text-danger"></span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                <div class="row mb-3">
+                    <div class="col-xl-2 col-lg-2 col-md-2 col-sm-2 col-2">
+                        <label class="label-custom" for="">Currency</label>
+                    </div>
+                    <div class="col-xl-6 col-lg-10 col-md-10 col-sm-10 col-10">
+                        @Html.DropDownListFor(c => c.configModel.Currency_Term, new SelectList(
+Model.Currency_Term.Select(x => new { Value = x.TermName, Text = x.TermName }),"Value","Text"), "Select Currency", new { @class = "select-menu", @required = "required" })
+                        <span asp-validation-for="configModel.Currency_Term" class="text-danger"></span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                <div class="row mb-3">
+                    <div class="col-xl-2 col-lg-2 col-md-2 col-sm-2 col-2">
+                    </div>
+                    <div class="col-xl-6 col-lg-10 col-md-10 col-sm-10 col-10">
+                        <button id="btn_save" class="btn cstm-primary float-end" onclick="submitCompanyConfig()">
+                            Save
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>

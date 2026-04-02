@@ -1,0 +1,51 @@
+﻿@using Microsoft.AspNetCore.Http
+@inject Microsoft.AspNetCore.Http.IHttpContextAccessor HttpContextAccessor
+@using DBconnection.Helpers
+@using System.Security.Claims
+@using Common.Helpers
+@{
+    ViewData["Title"] = "UnAuthorized";
+
+    var allCookie = HttpContextAccessor.HttpContext.Request.Cookies;
+    var userLayoutName = allCookie["LayoutName"];
+
+    var areaNameHeader = "";
+    var controllerNameHeader = ViewContext.RouteData.Values["Controller"].ToString();
+    if (ViewContext.RouteData.Values["Area"] != null)
+    {
+        areaNameHeader = ViewContext.RouteData.Values["Area"].ToString();
+    }
+
+    if (areaNameHeader.ToUpper() == "")
+    {
+        Layout = "~/Views/Shared/_Layout.cshtml";
+    }
+    //else if (areaNameHeader.ToUpper() == "FRONTDESK")
+    //{
+    //    Layout = "~/Views/Shared/_ReservationHeaderMenu.cshtml";
+    //}
+    //else if (areaNameHeader.ToUpper() == "BACKOFFICE")
+    //{
+    //    Layout = "~/Views/Shared/_BackOfficeHeaderMenu.cshtml";
+    //}
+    //else if (areaNameHeader.ToUpper() == "HOUSEKEEPING")
+    //{
+    //    Layout = "~/Views/Shared/_HousekeepingHeaderMenu.cshtml";
+    //}
+}
+
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>UnAuthorized</title>
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+    <div class="img-401">
+        <img src="~/media/Error-images/401.svg" />
+    </div>
+</body>
+</html>
+

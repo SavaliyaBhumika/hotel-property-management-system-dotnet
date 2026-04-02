@@ -1,0 +1,76 @@
+﻿@{
+    ViewData["Title"] = "Enquiry";
+    Layout = "~/Views/Shared/_ReservationHeaderMenu.cshtml";
+}
+
+<div class="content d-flex flex-column flex-column-fluid">
+    <div class="container-fluid">
+        <div class="caption font-dark pull-left d-flex">
+            <h1 class="main-header-name">Enquiry List</h1>
+            <a class="btn btn-circle btn-icon-only btn-default" href="/frontdesk/Reservation/EnquiryDetails" id="aAddNewRoomEnquiry"><i class="fas fa-plus-circle"></i></a>
+        </div>
+
+        <div class="container-fluid pt-4">
+            <div class="position-relative">
+                <div class="row">
+                    <div class="col-2 px-2">
+                        <input class="input-field-listing" type="text" placeholder="First name / Last name" name="txtMemberName" id="txtMemberName">
+                    </div>
+                    <div class="col-2 px-2">
+                        <input class="input-field-listing" type="text" placeholder="Enquiry No." name="txtEnquiryNo" id="txtEnquiryNo">
+                    </div>
+                    @*<div class="col-2 px-2">
+                        <label class="listing-labels">Release</label>
+                        <input class="input-field-listing-date datetimepicker" type="text" placeholder="Release" name="txtDateOfEnquiry" id="txtDateOfEnquiry">
+                    </div>*@
+                    <div class="col-3 px-2ml-3">
+                        <button onclick="fnAdvSearch();" class="select-listing-date" id="advanceSreach">Adv. Search</button>
+                        <button onclick="fnEnquirySearch();" class="btn btn-primary searching-btns">
+                            <img src="~/media/local-images/icons/search-white-icon.svg" />
+                        </button>
+                        <button onclick="fnClearSearch();" class="btn btn-primary searching-btns">
+                            <img src="~/media/local-images/icons/rotate-icon.svg" />
+                        </button>
+                    </div>
+                </div>
+                <div id="divAdvSearch" class="advserach">
+                    <div class="row my-3">
+                        <div class="col-5 d-flex align-items-center">
+                            <label class="listing-labels mb-0 mx-2">Arrival</label>
+                            <input class="input-field-listing-date datetimepicker" type="text" autocomplete="off" placeholder="Arrival" name="txtCheckInDate" id="txtCheckInDate">
+                            <label class="listing-labels mb-0 mx-2">Departure</label>
+                            <input class="input-field-listing-date datetimepicker" type="text" autocomplete="off" placeholder="Departure" name="txtCheckOutDate" id="txtCheckOutDate1">
+                        </div>
+                        <div class="col-7 pl-0 grid-with-three">
+                            <select name="ddlRoomType" id="ddlRoomType">
+                                <option value="">Room Type</option>
+                            </select>
+                            @*<select name="ddlConference" id="ddlConference">
+                                <option value="">Conference</option>
+                            </select>*@
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="container-fluid p-0">
+                <div class="table-responsive min-height-for-table-with-actionmenu mt-3">
+                    <table id="roomEnquiryListTable" class="table table-dashboard dt-responsive nowrap">
+                        <thead>
+                            <tr>
+                                <th>Enquiry#</th>
+                                <th>Guest </th>
+                                <th>Room Type</th>
+                                <th>Arrival - Departure</th>
+                                <th>Sales Type</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="~/view_Js/Enquiry.js"></script>

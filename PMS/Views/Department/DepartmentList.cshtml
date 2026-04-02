@@ -1,0 +1,58 @@
+﻿
+@{
+    ViewData["Title"] = "DepartmentList";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<!--begin::Content-->
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item">
+            <a href="#">User Setup</a>
+        </li>
+        <li class="breadcrumb-item">Department List</li>
+    </ol>
+</nav>
+
+
+<div class="content d-flex flex-column flex-column-fluid"
+     id="kt_content">
+    <div class="container-fluid">
+
+        <div class="caption font-dark pull-left d-flex">
+            <h1 class="main-header-name">Department List</h1>
+            @*<a class="btn btn-circle btn-icon-only btn-default" href="#"><i class="fas fa-plus-circle"></i></a>*@
+            @*<a class="btn btn-circle btn-icon-only btn-default" href="/EmailConfig/EmailConfigCreate/"><i class="fas fa-plus-circle""></i></a>*@
+            <a class="btn btn-circle btn-icon-only btn-default" onclick="openModal('', true)"><i class="fas fa-plus-circle"></i></a>
+
+        </div>
+        <div class="table-responsive">
+            <table id="DepartmentDatatable" class="table table-dashboard dt-responsive nowrap" width="100%" cellspacing="0">
+                <thead>
+                    <tr>
+                        @*<th>#</th>*@
+                        @*<th>Type</th>*@
+                        <th class="type-width">Department Code</th>
+                        <th>Department Name</th>
+                        <th class="action-width">Action</th>
+                    </tr>
+                </thead>
+            </table>
+        </div>
+        <div class="no-reocrd-img hide" id="norecoadpage">
+            <img src="~/media/Error-images/no-record-found.svg" />
+        </div>
+    </div>
+</div>
+
+
+<div class="modal fade" id="myModal" role="dialog" data-backdrop="false"></div>
+
+<!--end::Content-->
+@section scripts
+    {
+
+
+    <script src="~/view_Js/DepartmentList.js"></script>
+
+}
+

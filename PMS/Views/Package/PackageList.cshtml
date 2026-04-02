@@ -1,0 +1,48 @@
+﻿@{
+    ViewData["Title"] = "PackageList";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item">
+            <a href="#">Property Setup</a>
+        </li>
+        <li class="breadcrumb-item">Package</li>
+    </ol>
+</nav>
+<div class="content d-flex flex-column flex-column-fluid"
+     id="kt_content">
+    <div class="container-fluid">
+        <div class="caption font-dark pull-left d-flex">
+            <h1 class="main-header-name">Package List</h1>
+            <a class="btn btn-circle btn-icon-only btn-default" href="/Package/PackageCreate"><i class="fas fa-plus-circle"></i></a>
+        </div>
+        <div class="table-responsive">
+            <table id="packagetable" class="table table-dashboard dt-responsive nowrap" width="100%" cellspacing="0">
+                <thead>
+                    <tr>
+                        <th>Card Name</th>
+                        <th>Card Code</th>
+                        <th>Start Date</th>
+                        <th>End Date</th>
+                        <th>IRS</th>
+                        <th>Night</th>
+                        <th>Adults</th>
+                        <th class="action-width">Action</th>
+                    </tr>
+                </thead>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script src="~/view_Js/Package.js"></script>
+    <script type="text/Javascript">
+        $(document).ready(function () {
+            getPackageList();
+        });
+
+    </script>
+}

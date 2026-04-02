@@ -1,0 +1,329 @@
+﻿@model DBconnection.Model.PrintFolioStatementViewModel
+
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/css/bootstrap.min.css">
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <title>FolioStatement</title>
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-size: 0.9rem !important;
+        }
+
+        .padding-50px {
+            margin: 50px 50px;
+            padding: 1.5rem;
+        }
+
+        .outline-main {
+            outline: 3px solid black;
+        }
+
+        .table td, .table th {
+            padding: 0 !important;
+            vertical-align: middle;
+            border-top: none !important;
+        }
+
+        .table tbody tr {
+            height: 40px;
+        }
+
+        .height-25px {
+            height: 25px !important;
+        }
+
+        .table thead th, .table tfoot th {
+            vertical-align: middle;
+            border-bottom: 2px solid #dee2e6 !important;
+            border-top: 2px solid #dee2e6 !important;
+        }
+
+        .div-background {
+            background-color: #CFD2E3;
+        }
+
+            .div-background h4 {
+                line-height: 2;
+            }
+
+        .buttonclass {
+            position: absolute;
+        }
+
+        .btn.btn-primary {
+            background: #01136e;
+            color: #ffffff;
+            border-radius: 0;
+            border-color: #01136e;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            line-height: 1.33;
+            font-weight: 500;
+            width: 100px;
+            height: 40px;
+        }
+
+        .label-Color {
+            color: #01136e;
+        }
+    </style>
+    <script type="text/javascript">
+
+        function chargeHide() {
+            $('#chargeTable').toggle('slow');
+        }
+        function taxHide() {
+            $('#taxTable').toggle('slow');
+        }
+        function paymentHide() {
+            $('#paymentTable').toggle('slow');
+        }
+        function printClick() {
+            $(".btn-primary").hide();
+            window.print();
+            $(".btn-primary").show();
+        }
+    </script>
+</head>
+<body>
+    <div class="container-fluid position-relative">
+        <div class="row justify-content-center position-relative mt-3">
+            <div class="col-11 buttonclass">
+                <input type="button" class="btn btn-primary float-right" value="Print" onclick="printClick()" />
+            </div>
+        </div>
+    </div>
+    <div class="padding-50px outline-main">
+
+        <table class="table">
+            <tbody>
+                <tr>
+                    <td>
+                        <table class="table">
+                            <tbody>
+                                <tr>
+                                    <td colspan="3">
+                                        <h2 class="text-center"> Folio Statement </h2>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td colspan="2" style="vertical-align: top;">
+                                        <img src="~/media/logos/logo-2-dark.svg" />
+                                    </td>
+                                    <td colspan="1">
+                                        <table class="table" style="max-width: 400px; min-width: 300px; margin-left: auto;">
+                                            <tbody>
+                                                <tr class="height-25px">
+                                                    <td colspan="2">
+                                                        <h5><label class="label-Color">@ViewBag.PropertyName<span> Property</span></label></h5>
+                                                    </td>
+                                                </tr>
+                                                <tr class="height-25px">
+                                                    <td>
+                                                        <b>Folio# : </b>
+                                                    </td>
+                                                    <td>
+                                                        <p class="m-0">@ViewBag.folioDetail[0].FolioNo</p>
+                                                    </td>
+                                                </tr>
+                                                <tr class="height-25px">
+                                                    <td>
+                                                        <b>Room# : </b>
+                                                    </td>
+                                                    <td>
+                                                        <p class="m-0">@ViewBag.folioDetail[0].RoomNo</p>
+                                                    </td>
+                                                </tr>
+                                                <tr class="height-25px">
+                                                    <td>
+                                                        <b>Arrival Date : </b>
+                                                    </td>
+                                                    <td>
+                                                        <p class="m-0">@ViewBag.folioDetail[0].ActualCheckInDate.ToString("dd/MM/yyyy")</p>
+                                                    </td>
+                                                </tr>
+                                                <tr class="height-25px">
+                                                    <td>
+                                                        <b>Departure Date : </b>
+                                                    </td>
+                                                    <td>
+                                                        <p class="m-0">@ViewBag.folioDetail[0].CheckOutDate.ToString("dd/MM/yyyy")</p>
+                                                    </td>
+                                                </tr>
+                                                <tr class="height-25px">
+                                                    <td>
+                                                        <b>Rate Card : </b>
+                                                    </td>
+                                                    <td>
+                                                        <p class="m-0">@ViewBag.folioDetail[0].RateName</p>
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </td>
+                </tr>
+                <tr>
+                    <td colspan="3" onclick="chargeHide()">
+                        <div id="chargeDiv" class="col-12 div-background mb-3">
+                            <h4 class="m-0">Charges</h4>
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <td id="chargeTable">
+                        <table class="table linebreakonspecificline">
+                            <thead>
+                                <tr>
+                                    <th>Book#</th>
+                                    <th>Entry Date</th>
+                                    <th>Description</th>
+                                    <th class="text-right">Charges</th>
+                                    <th class="text-right">Tax</th>
+                                    <th class="text-right">Discount</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @{
+                                    decimal chargeTotal = 0m;
+                                    decimal TaxTotal = 0m;
+                                    decimal paymentTotal = 0m;
+                                }
+                                @{int interation = 0;}
+                                @foreach (var item in Model.chargesList)
+                                {
+                                    <tr class="pagebreaktr">
+                                        <td>@Model.chargesList[interation].BookNo</td>
+                                        <td>@Model.chargesList[interation].EntryDate.ToString("dd/MM/yyyy")</td>
+                                        <td>@Model.chargesList[interation].Narration</td>
+                                        <td class="text-right">@Model.chargesList[interation].Charge.ToString("0.00")</td>
+                                        <td class="text-right">@Model.chargesList[interation].TAX.ToString("0.00")</td>
+                                        <td class="text-right">@Model.chargesList[interation].Payment.ToString("0.00")</td>
+                                    </tr>
+                                    chargeTotal += decimal.Parse(Model.chargesList[interation].Charge.ToString(), System.Globalization.NumberStyles.Any);
+                                    TaxTotal += decimal.Parse(Model.chargesList[interation].TAX.ToString(), System.Globalization.NumberStyles.Any);
+                                    paymentTotal += decimal.Parse(Model.chargesList[interation].Payment.ToString(), System.Globalization.NumberStyles.Any);
+                                    interation = interation + 1;
+                                }
+                                
+                                <tr>
+                                    <th colspan="3">Total</th>
+                                    <th class="text-right">@chargeTotal</th>
+                                    <th class="text-right">@TaxTotal</th>
+                                    <th class="text-right">@paymentTotal</th>
+                                </tr>
+                            </tbody>
+
+                        </table>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td onclick="taxHide()">
+                        <div class="col-12 div-background mb-3 pagebreaktr">
+                            <h4 class="m-0">Tax</h4>
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <td id="taxTable">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Account Name</th>
+                                    <th class="text-right">Tax Rate</th>
+                                    <th class="text-right">Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @{
+                                    decimal TaxRateTotal = 0m;
+                                }
+                                @{int interation1 = 0;}
+                                @foreach (var item in Model.taxList)
+                                {
+                                    <tr>
+                                        <td>@Model.taxList[interation1].AccountName</td>
+                                        <td class="text-right">@Model.taxList[interation1].TaxRate.ToString("0.00")</td>
+                                        <td class="text-right">@Model.taxList[interation1].Amt.ToString("0.00")</td>
+                                    </tr>
+                                    TaxRateTotal += decimal.Parse(Model.taxList[interation1].Amt.ToString(), System.Globalization.NumberStyles.Any);
+                                    interation1 = interation1 + 1;
+                                }
+                                <tr>
+                                    <th colspan="2">Total</th>
+                                    <th class="text-right">@TaxRateTotal</th>
+                                </tr>
+                            </tbody>
+
+                        </table>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td onclick="paymentHide()">
+                        <div class="col-12 div-background mb-3 pagebreaktr">
+                            <h4 class="m-0">Payment</h4>
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <td id="paymentTable">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Account Name</th>
+                                    <th class="text-right">Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @{
+                                    decimal payment = 0m;
+                                }
+
+                                @{int interation2 = 0;}
+                                @foreach (var item in Model.paymentList)
+                                {
+                                    <tr>
+                                        <td>@Model.paymentList[interation2].AccountName</td>
+                                        <td class="text-right">@Model.paymentList[interation2].Amt.ToString("0.00")</td>
+                                    </tr>
+                                    payment += decimal.Parse(Model.paymentList[interation2].Amt.ToString(), System.Globalization.NumberStyles.Any);
+                                    interation2 = interation2 + 1;
+                                }
+                                <tr>
+                                    <th>Total</th>
+                                    <th class="text-right">@payment</th>
+                                </tr>
+                            </tbody>
+
+                        </table>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+</body>
+</html>

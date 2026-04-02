@@ -1,0 +1,307 @@
+﻿@model DBconnection.Model.LoginModel
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+    @*<base href="../../../" />*@
+    <meta charset="utf-8" />
+    <title>LOCL & Colive </title>
+    <link rel="preconnect" href="https://fonts.gstatic.com">
+    <link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,100;0,300;0,400;0,700;0,900;1,100;1,300;1,400;1,700;1,900&display=swap" rel="stylesheet">
+    <meta name="description"
+          content="Curated Living Solutions Private Limited (CLSPL) is a co-living company offering products and services for Millennials." />
+    <link rel="canonical" href="Https://preview.keenthemes.com/metronic8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="shortcut icon" href="~/favicon.ico" />
+    <!--begin::Fonts-->
+    <link rel="stylesheet"
+          href="https://fonts.googleapis.com/css?family=Poppins:300,400,500,600,700" />
+
+    @*  <link href="~/css/plugins/global/plugins.bundle.css" rel="stylesheet" type="text/css" />
+        <link href="~/css/style.bundle.css" rel="stylesheet" type="text/css" />
+        <link href="~/css/plugins/global/mycustom.css" rel="stylesheet" type="text/css" />*@
+
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Poppins:300,400,500,600,700" />
+    <link href="~/css/plugins/global/plugins.bundle.css" rel="stylesheet" type="text/css" />
+    <link href="~/css/style.bundle.css" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/css/bootstrap.min.css">
+    <link href="~/css/plugins/global/mycustom.css" rel="stylesheet" type="text/css" />
+    <link href="~/css/plugins/global/common.css" rel="stylesheet" />
+
+</head>
+<body id="kt_body"
+      class="bg-white header-fixed header-tablet-and-mobile-fixed toolbar-enabled toolbar-fixed toolbar-tablet-and-mobile-fixed aside-enabled aside-fixed"
+      style="
+      --kt-toolbar-height: 55px;
+      --kt-toolbar-height-tablet-and-mobile: 55px;
+    ">
+    <!--begin::loader-->
+    <div class="loader-full hide" id="main_loader">
+        <div id="loader">
+            <div class="main-loader">
+                <img class="loader-logo"
+                     src="~/media/logos/logo-2-dark.svg"
+                     alt="" />
+                <p class="loader-text">Please Wait</p>
+                <img class="loader-image"
+                     src="~/media/local-images/loader/loader.svg"
+                     alt="" />
+            </div>
+        </div>
+    </div>
+    <!--end::loader-->
+
+    <div class="d-flex flex-column flex-root">
+        <div class="d-flex flex-column flex-column-fluid bgi-position-y-bottom position-x-center bgi-no-repeat bgi-size-contain bgi-attachment-fixed">
+            <div class="d-flex flex-center flex-column flex-column-fluid justify-content-start p-10 pb-lg-20">
+                <a href="@Url.Action("Login", "Login")" class="mb-12">
+                    <img alt="Logo" src="~/media/logos/logo-2-dark.svg" />
+                </a>
+                <div class="w-lg-500px border-thick-radius mx-auto p-t-0">
+                    <form class="form w-100" id="kt_sign_in_form" autocomplete="off" action="javascript:;">
+                        <div class="mb-10 colored-bg">
+                            <h1 class="mb-3">Login</h1>
+                        </div>
+
+                        <div class="fv-row mb-3">
+                            <label class="form-label fs-6 fw-bolder text-dark">User Name</label>
+                            @Html.TextBoxFor(c => c.UserName, new { @type = "email", @id = "UserName", @class = "form-control form-control-lg form-control-solid custome-input" })
+                            <span asp-validation-for="UserName" class="text-danger"></span>
+                        </div>
+
+                        <div class="fv-row mb-3">
+                            <div class="d-flex flex-stack mb-2">
+                                <label class="form-label fw-bolder text-dark fs-6 mb-0">Password</label>
+                            </div>
+                            @Html.TextBoxFor(c => c.Password, new { @type = "password", @id = "Password", @class = "form-control form-control-lg form-control-solid custome-input" })
+                            <span asp-validation-for="Password" class="text-danger"></span>
+                        </div>
+
+                        <div class="fv-row mb-3">
+                            <div class="d-flex align-items-center mb-2">
+                                @Html.CheckBoxFor(c => c.RememberMe, new { @id = "RememberMe" })
+                                @*<input class="custome-checkbox"
+                                    type="checkbox"
+                                    name="Forgotpass"
+                                    id="forgotpass" />*@
+                                <label class="form-label fw-bolder fs-6 ml-2 mb-0">Remember me</label>
+                            </div>
+                        </div>
+
+                        <div class="text-center d-flex flex-stack mb-10 submit-btns">
+                            <button class="btn cstm-primary" type="button" id="btn_login">
+                                Login
+                                @*<span class="hide" id="login_spinner">
+                                        <img class="white-loader " src="~/media/local-images/loader/loader-white.svg" />
+                                    </span>*@
+                            </button>
+                            <button id="passwordForget" class="btn cstm-secondary" onclick="forgetPassword()" type="button">Forgot Password</button>
+                        </div>
+                    </form>
+                    <!--end::Form-->
+                </div>
+                <div class="w-lg-500px mx-auto mt-5 custom-note">
+                    <p>
+                        <b>Note :</b> Only authorised members are permitted to log into
+                        this portal. Any unauthorised access or attempt to access will be
+                        a breach of our data security and liable for prosecution under IT
+                        Act 2000 of India.
+                    </p>
+                </div>
+                <!--end::Wrapper-->
+            </div>
+            <!--end::Content-->
+        </div>
+        <!--end::Authentication - Sign-in-->
+    </div>
+    <div class="modal fade" id="cookieModal" role="dialog" data-backdrop="false">
+        <div class="modal-dialog mw-650px modal-dialog-centered">
+            <div class="modal-content" id="myModalContent">
+                <div class="modal-header p-3">
+                    <h2 class="modal-heading">Cookie</h2>
+                    <div class="btn btn-sm btn-icon btn-active-color-primary popup-close-img">
+                        <span class="svg-icon svg-icon-1 " onclick="closeCookieModel()">
+                            <img src="~/media/local-images/icons/cancel_black.png" />
+
+                        </span>
+                    </div>
+                </div>
+                <div class="modal-body m-0 p-3">
+                    <h7 class="modal-heading">Please Enable Cookie For Log In</h7>
+                    <div class="row">
+                        <div class="col-12">
+                            <label> Browser : <span id="browserName"></span></label>
+                        </div>
+                        <div class="col-12">
+                            <b>How to Enabled Cookie</b>
+                        </div>
+                        <div class="col-12">
+                            <div id="information">
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer m-0 p-3">
+                    <a class="btn cstm-secondary" onclick="closeCookieModel()">Ok</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="~/js/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/js/bootstrap.bundle.min.js" integrity="sha384-Piv4xVNRyMGpqkS2by6br4gNJ7DXjqk09RmUpJ8jgGtD7zP9yug3goQfGII0yAns" crossorigin="anonymous"></script>
+
+    <script src="https://ajax.aspnetcdn.com/ajax/jquery.validate/1.16.0/jquery.validate.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation-unobtrusive/3.2.12/jquery.validate.unobtrusive.min.js"></script>
+    <script src="~/js/aes.js"></script>
+    <script src="~/view_Js/LocalStorage.js"></script>
+    <script src="~/view_Js/Common.js"></script>
+    <script type="text/javascript">
+
+        $(document).ready(function () {
+            checkCookie();
+            $("#btn_login").click(function () {
+                checkCookie();
+                if ($("#kt_sign_in_form").valid()) {
+                    userLogin();
+                }
+            })
+        })
+        //function submitLogin() {
+
+        //    if ($("#kt_sign_in_form").valid()) {
+        //        userLogin();
+        //    }
+
+        //}
+        function checkCookie() {
+            if (!navigator.cookieEnabled) {
+                //alert("Cookie are Disabled");
+
+                let enabledCookies = '';
+                if ((navigator.userAgent.indexOf("Opera") || navigator.userAgent.indexOf('OPR')) != -1) {
+                    $('#browserName').html('<b>Opera Browser</b>');
+                    enabledCookies = 'Go to Setting => Advanced => Privacy and Security => Site settings => Cookies and site data => Allow sites to save and read cookie data';
+                    $('#information').text(enabledCookies);
+                }
+                else if (navigator.userAgent.indexOf("Edg") != -1) {
+                    $('#browserName').html('<b>Microsoft Edge Browser</b>');
+                    enabledCookies = 'Go to Setting => Cookies and site permissions => Manage and Delete cookie and Site Data => Allow sites to save and read cookie data (recommended)';
+                    $('#information').text(enabledCookies);
+                }
+                else if (navigator.userAgent.indexOf("Chrome") != -1) {
+                    $('#browserName').html('<b>Chrome Browser</b>');
+                    enabledCookies = 'Go to Setting => Privacy and Security => Allow all Cookie';
+                    $('#information').text(enabledCookies);
+                }
+                else if (navigator.userAgent.indexOf("Safari") != -1) {
+                    $('#browserName').html('<b>Safari Browser</b>');
+                    enabledCookies = 'Go to Setting => Scroll down and select Safari => Privacy and Security => turn off “Prevent Cross-Site Tracking” and “Block All Cookies”';
+                    $('#information').text(enabledCookies);
+                }
+                else if (navigator.userAgent.indexOf("Firefox") != -1) {
+                    $('#browserName').html('<b>Firefox Browser</b>');
+                    enabledCookies = 'Go to Setting => Privacy and Security => Select Custom and Uncheked checkbox of Cookies';
+                    $('#information').text(enabledCookies);
+                }
+                else if ((/trident/i).test(navigator.userAgent)) //IF IE > 10
+                {
+                    $('#browserName').html('<b>Internet Explorer Browser</b>');
+                    enabledCookies = 'Go to Tools (the gear icon)  => Internet Options => Privacy => Under Setting Advance => Accept Cookie';
+                    $('#information').text(enabledCookies);
+                }
+                else {
+                    $('#browserName').html('<b>Unkonw Browser</b>');
+                    enabledCookies = 'Please Enabled Your Browser Cookies';
+                    $('#information').text(enabledCookies);
+                }
+                $('#btn_login').prop('disabled', true);
+                $('#passwordForget').prop('disabled', true);
+                $('#cookieModal').modal({
+                    backdrop: 'static',
+                    keyboard: true,
+                    show: true
+                });
+                return false;
+            }
+            else {
+                $('#btn_login').prop('disabled', false);
+                $('#passwordForget').prop('disabled', false);
+            }
+        }
+        function closeCookieModel() {
+            $('#cookieModal').modal('hide');
+        }
+        function userLogin() {
+            checkCookie();
+            var input = $("#kt_sign_in_form").serialize();
+            $.ajax({
+                url: "/Login/CheckLogin",
+                type: "POST",
+                dataType: 'json',
+                contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+                data: input,
+                processData: false,
+                beforeSend: function () {
+                    ShowLoader('#btn_login');
+                },
+                success: function (res) {
+                    if (res.success) {
+                        setSession(res.data);
+                        setCookie('LayoutName', '~/Views/Shared/_Layout.cshtml');
+                        //res.data.displayUserName
+                        //setCookie('PropertyToken',res.data.access_Token);
+                        //setCookie('DisplayName', res.data.displayUserName.toString().replace(' ', '$'));
+                        //setCookie('Designation', res.data.designation_Term.toString().replace(' ', '$'));
+                        window.location.href = `/Property/SelectProperty`;
+                    }
+                    else {
+                        notify("error", "Error", res.message);
+                    }
+                    hideSpinner('#btn_login');
+
+                },
+                error: function (err) {
+                    hideSpinner('#btn_login');
+                }
+            });
+        }
+
+        function forgetPassword() {
+            window.location.href = '/Login/ForgetPassword';
+        }
+
+        //function ShowLoader() {
+        //    $("#login_spinner").removeClass('hide');
+        //}
+
+        function ShowLoader(id) {
+            $(id).prop('disabled', true);
+            $(id).attr("data-text", $(id).text().trim())
+            $(id).html('Logging in...<span><img class="white-loader " src="../media/local-images/loader/loader-white.svg" /></span>')
+        }
+
+        function hideSpinner(id) {
+            $(id).prop('disabled', false);
+            $(id).text($(id).attr("data-text"));
+        }
+
+        $(window).on("load", function () {
+            let userName = $("#UserName").val();
+            let password = $("#Password").val();
+            let rememberMe = $("#RememberMe").prop("checked");
+
+            if ((userName != null && userName != "") && (password != null && password != "") && rememberMe == true) {
+                showLoader();
+                userLogin();
+            }
+
+        });
+    </script>
+</body>
+</html>

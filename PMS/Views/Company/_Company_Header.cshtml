@@ -1,0 +1,21 @@
+﻿@{
+    var homeMenus = TempData["HeaderMenu"] as BaseViewModel;
+}
+@if (homeMenus != null)
+{
+    <div class="sub-menu">
+        <ul>
+            @{int iteration = 1;}
+            @foreach (var item in homeMenus.Header)
+            {
+                <li><a href="#">@item</a></li>
+                if (iteration < homeMenus.Header.Count)
+                {
+                    <span>|</span>
+                }
+                iteration++;
+
+            }
+        </ul>
+    </div>
+}

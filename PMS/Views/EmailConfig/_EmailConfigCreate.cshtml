@@ -1,0 +1,110 @@
+﻿
+@model DBconnection.Model.EmailConfigResultVm
+@*<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Poppins:300,400,500,600,700" />
+    <link href="~/css/plugins/global/plugins.bundle.css" rel="stylesheet" type="text/css" />
+    <link href="~/css/style.bundle.css" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/css/bootstrap.min.css">
+    <link href="~/css/plugins/global/mycustom.css" rel="stylesheet" type="text/css" />
+    <link href="~/css/plugins/global/common.css" rel="stylesheet" />*@
+
+<div class="modal-dialog mw-650px modal-dialog-centered">
+    <div class="modal-content" id="myModalContent">
+        <div class="modal-header p-3">
+            <h2 id="Add" class="modal-heading"><span>Add</span> | Email Configuration</h2>
+            <h2 id="Edit" class="modal-heading"><span>Edit</span> | Email Configuration</h2>
+            <div class="btn btn-sm btn-icon btn-active-color-primary popup-close-img">
+                <span class="svg-icon svg-icon-1 " onclick="closeModal()">
+                    <img src="~/media/local-images/icons/cancel_black.png" />
+
+                </span>
+            </div>
+        </div>
+        <div class="modal-body m-0 p-3 pl-4">
+
+            <form id="frmEmail" class="" autocomplete="off">
+                <div class="row">
+                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                        <div class="row mb-3">
+                            @Html.HiddenFor(c => c.EMailAccountID)
+                            @Html.HiddenFor(c => c.CompanyID)
+                            @Html.HiddenFor(c => c.UpdateLog)
+                            @Html.HiddenFor(c => c.jsonOldData)
+                            <div class="col-3">
+                                <label class="label-custom" for="">Email</label>
+                            </div>
+                            <div class="col-9">
+                                @Html.TextBoxFor(c => c.EMail, new { @class = "input-field-custom", @required = "required" })
+                                <span asp-validation-for="EMail" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                        <div class="row mb-3">
+                            <div class="col-3">
+                                <label class="label-custom" for="">User Name</label>
+                            </div>
+                            <div class="col-9">
+                                @Html.TextBoxFor(c => c.UserName, new { @class = "input-field-custom", @required = "required" })
+                                <span asp-validation-for="UserName" class="text-danger"></span>
+                                @*@Html.ValidationMessageFor(c => c.OperationType_Term)*@
+                                @*<input class="input-field-custom" type="text" name="" id="" />*@
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                        <div class="row mb-3">
+                            <div class="col-3">
+                                <label class="label-custom" for="">Password</label>
+                            </div>
+                            <div class="col-9">
+                                @Html.TextBoxFor(c => c.Password, new { @type = "password", @class = "input-field-custom", @required = "required" })
+                                <span asp-validation-for="Password" class="text-danger"></span>
+                                @*@Html.ValidationMessageFor(c => c.EMailTitle)*@
+                                @*<input class="input-field-custom" type="text" name="" id="" />*@
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                        <div class="row mb-3">
+                            <div class="col-3">
+                                <label class="label-custom" for="">Outgoing Port</label>
+                            </div>
+                            <div class="col-9">
+                                @Html.TextBoxFor(c => c.OutgoingMailServer, new { @class = "input-field-custom", @required = "required" })
+                                <span asp-validation-for="OutgoingMailServer" class="text-danger"></span>
+
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                        <div class="row mb-3">
+                            <div class="col-3">
+                                <label class="label-custom" for="">SSL Port</label>
+                            </div>
+                            <div class="col-9">
+                                @Html.TextBoxFor(c => c.PortNo, new { @class = "input-field-custom", @required = "required" })
+                                <span asp-validation-for="PortNo" class="text-danger"></span>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </form>
+        </div>
+        <div class="modal-footer m-0 p-3">
+            <a class="btn cstm-secondary" onclick="closeModal()">Cancel</a>
+            @*<button type="submit" class="btn cstm-primary" onclick="save()">Submit</button>*@
+            <button id="btn_save" class="btn cstm-primary" onclick="submitEmailConfig()">
+                Save
+            </button>
+        </div>
+
+
+    </div>
+
+</div>
+

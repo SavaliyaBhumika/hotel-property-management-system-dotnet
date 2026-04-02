@@ -1,0 +1,500 @@
+﻿@{
+    ViewData["Title"] = "View Folio";
+    Layout = "~/Views/Shared/_ReservationHeaderMenu.cshtml";
+}
+<style>
+    
+</style>
+<div class="content content-less-height d-flex flex-column flex-column-fluid">
+    <div class="container-fluid">
+        <div class="caption font-dark pull-left d-flex align-items-center justify-content-between">
+            <h1 class="main-header-name">Folio Details - <span id="folioName" class="cursor-pointer" onclick="fnMemberProfileOpenModal('@ViewBag.memberId')">@ViewBag.folioName</span></h1>
+            <div class="filter-viewFolio">
+                <div class="px-2">
+                    <input type="text" class="input-field-custom width-250px" name="datetimes" id="dateRangePicker" />
+                </div>
+                <div class="px-2 d-flex">
+                    <input type="search" class="input-field-custom width-250px" placeholder="Search" name="" id="" />
+                    <button class="btn btn-primary searching-btns ml-3 width-40px" onclick="GetSearchRecord()">
+                        <img src="~/media/local-images/icons/search-white-icon.svg" />
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="container-fluid pt-4">
+            <div class="row">
+                <div class="col-xl-3 col-lg-5 col-md-12 col-sm-12 col-12">
+                    <div class="heading-popup d-flex align-items-center justify-content-between">
+                        <div class="font-18px">
+                            <input id="FolioId" type="hidden" value="@ViewBag.folioId">
+                            <input id="ReservationId" type="hidden" value="@ViewBag.reservationId">
+                            <input id="MemberId" type="hidden" value="@ViewBag.memberId">
+                            <input id="RoomId" type="hidden" value="@ViewBag.roomId">
+                            <input id="CheckInDate" type="hidden">
+                            <input id="reservationStatus" type="hidden">
+                            <input id="balanceFolio" type="hidden">
+                            <input id="mobileno" type="hidden" value="mobileno">
+                            <input id="email" type="hidden" value="email">
+
+                            <label class="label-custom opacity-50">Folio# : </label>
+                            <span class="font-weight-500" id="foliono"></span>
+                        </div>
+                        <div class="font-18px">
+                            <label class="label-custom opacity-50">Room# : </label>
+                            <span class="font-weight-500" id="roomno"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xl-5 col-lg-7 col-md-12 col-sm-12 col-12">
+                    <div class="heading-popup d-flex align-items-center justify-content-between">
+                        <div class="font-18px">
+                            <label class="label-custom opacity-50">Arrival : </label>
+                            <span class="font-weight-500" id="arrivalDate"></span>
+                        </div>
+                        <div class="font-18px">
+                            <label class="label-custom opacity-50">Departure : </label>
+                            <span class="font-weight-500" id="depatureDate"></span>
+                        </div>
+                        <div class="font-18px">
+                            <label class="label-custom opacity-50">Nights/Months : </label>
+                            <span class="font-weight-500" id="nights">0</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xl-4 col-lg-12 col-md-12 col-sm-12 col-12 mt-xl-0 mt-lg-3">
+                    <div class="heading-popup d-flex align-items-center justify-content-between height-for-43px">
+                        <div class="font-18px">
+                            <label class="label-custom opacity-50">Rate Card : </label>
+                            <span class="font-weight-500" id="rateCard"></span>
+                        </div>
+                        <div class="font-18px">
+                            <label class="label-custom balance-text">Balance : </label>
+                            <span class="font-weight-500 font-size-24px" id="balance">0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="buttonDiv" class="d-flex align-items-center justify-content-end p-0 viewFolio-buttons">
+                <button type="button" class="btn btn-secondary hide-button-checkout" data-toggle="modal" onclick="QuickPostModal();">Quick Post</button>
+                <button type="button" class="btn btn-secondary hide-button-checkout" data-toggle="modal" onclick="openPostAccomodationModal('@ViewBag.folioId','@ViewBag.reservationId','@ViewBag.roomId');">Room Charges</button>
+                <div class="dropdown show hide-button-checkout">
+                    <a class="btn btn-secondary print-dropdown-btn p-0" href="#" role="button" id="dropdownMenuLink" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                        Operation
+                    </a>
+                    <div class="dropdown-menu operation-dropdown cursor-pointer" aria-labelledby="dropdownMenuLink">
+                        <ul>
+                            <li><a href="javascript:;" onclick="fnMemberProfileOpenModal('@ViewBag.memberId')">Guest Profile</a></li>
+                            <li><a href="javascript:;" onclick="openHistoryModal('@ViewBag.memberId','@ViewBag.folioName','',$('#mobileno').val())">Guest History</a></li>
+                        </ul>
+                        <ul>
+                            <li><a data-toggle="modal" onclick="openPostServiceModal('@ViewBag.folioId','@ViewBag.reservationId','@ViewBag.roomId');">Service Charges</a></li>
+                        </ul>
+                        <ul>
+                            <li><a data-toggle="modal" onclick="openFolioInvoiceModal();">Create Invoice</a></li>
+                            <li><a data-toggle="modal" onclick="openFolioInvoiceHistoryModal();">Invoice History</a></li>
+                            <li><a data-toggle="modal" onclick="openFolioInvoicePaymentModal();">Invoice Payment</a></li>
+                        </ul>
+                        <ul>
+                            <li><a data-toggle="modal" onclick="FolioMooveRoom('@ViewBag.reservationId');">Move Room</a></li>
+                        </ul>
+                        <ul>
+                            <li><a data-toggle="modal" onclick="ResHouseKeeping('@ViewBag.reservationId','@ViewBag.roomId','@ViewBag.folioName');">House Keeping</a></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <button type="button" class="btn btn-secondary hide-button-checkout" data-toggle="modal" onclick="openFolioInvoicePaymentModal();">Payment</button>
+                @*                <button type="button" class="btn btn-secondary hide-button-checkout" data-toggle="modal" onclick="fnOpenmodalViewFolioPayment();">Payment</button>*@
+                <button type="button" class="btn btn-secondary hide-button-checkout" data-toggle="modal" onclick="CheckOutReservation('@ViewBag.folioId','@ViewBag.reservationId','@ViewBag.memberId');">Check-Out</button>
+                <button type="button" class="btn btn-secondary show-button-checkout" data-toggle="modal" onclick="openFolioInvoiceHistoryModal();">Invoice</button>
+                <div class="dropdown show">
+                    <a class="btn btn-secondary print-dropdown-btn p-0" href="#" role="button" id="dropdownMenuLink" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                        Print
+                    </a>
+                    <div class="dropdown-menu print-dropdown" aria-labelledby="dropdownMenuLink">
+                        <ul>
+                            <li><a href="javascript:" onclick="printStatement('@ViewBag.folioId','@ViewBag.reservationId')">Statement</a></li>
+                            @*<li><a href="#">Confirmation</a></li>
+                    <li><a href="#">Signing Sheet</a></li>*@
+                        </ul>
+                    </div>
+                </div>
+                @*<p class="amount-for-deposit m-0 mx-3">₹ <span id="diffTotal">00.00</span></p>*@
+            </div>
+
+            <ul class="nav nav-tabs tabbing-wizard mt-xl-4 mt-lg-5 w-100" role="tablist">
+                <li class="nav-item">
+                    <a class="nav-link nav-tabs-wizard active" data-toggle="tab" href="#home">All Charges : ₹ <span id="totalCharge"> 00.00 </span></a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link nav-tabs-wizard" data-toggle="tab" href="#menu1">Accomodation</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link nav-tabs-wizard" data-toggle="tab" href="#menu2">Food</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link nav-tabs-wizard" data-toggle="tab" href="#menu3">MISC</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link nav-tabs-wizard" data-toggle="tab" href="#menu4">Payment</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link nav-tabs-wizard" data-toggle="tab" href="#menu5">Deposit : ₹ <span id="totaldeposit"> 0.00 </span></a>
+                </li>
+            </ul>
+
+            <!-- Tab panes -->
+            <div class="tab-content viewFolio-fix-height">
+                <div id="home" class="tab-pane active">
+                    <br>
+                    <div class="table-responsive">
+                        <table id="viewFolioListTable" class="table table-dashboard dt-responsive nowrap">
+                            <thead>
+                                <tr>
+                                    <th>Transaction</th>
+                                    <th>Date</th>
+                                    <th>Room#</th>
+                                    <th>Account</th>
+                                    <th>Description</th>
+                                    <th>Charges</th>
+                                    <th>Payment</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tfoot>
+                                <tr>
+                                    <th colspan="5">Total</th>
+                                    <th><span id="folioCharge"></span></th>
+                                    <th><span id="folioPayment"></span></th>
+                                    <th></th>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                    <div class="no-reocrd-img hide mt-10" id="norecoadpage">
+                        <img src="~/media/Error-images/no-record-found.svg" />
+                    </div>
+                </div>
+                <div id="menu1" class="tab-pane fade">
+                    <br>
+                    <div class="table-responsive">
+                        <table id="viewAccomodationTable" class="table table-dashboard dt-responsive nowrap">
+                            <thead>
+                                <tr>
+                                    <th>Transaction</th>
+                                    <th>Date</th>
+                                    <th>Room#</th>
+                                    <th>Account</th>
+                                    <th>Description</th>
+                                    <th>Charges</th>
+                                    <th>Payment</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                        </table>
+                    </div>
+                    <div class="no-reocrd-img mt-10 hide" id="norecoadaccomodation">
+                        <img src="~/media/Error-images/no-record-found.svg" />
+                    </div>
+                </div>
+                <div id="menu2" class="tab-pane fade">
+                    <br>
+                    <div class="table-responsive">
+                        <table id="viewFoodChargeTable" class="table table-dashboard dt-responsive nowrap">
+                            <thead>
+                                <tr>
+                                    <th>Transaction</th>
+                                    <th>Date</th>
+                                    <th>Room#</th>
+                                    <th>Account</th>
+                                    <th>Description</th>
+                                    <th>Charges</th>
+                                    <th>Payment</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                        </table>
+                    </div>
+                    <div class="no-reocrd-img mt-10 hide" id="norecoadfood">
+                        <img src="~/media/Error-images/no-record-found.svg" />
+                    </div>
+                </div>
+                <div id="menu3" class="tab-pane fade">
+                    <br>
+                    <div class="table-responsive">
+                        <table id="viewMISCTable" class="table table-dashboard dt-responsive nowrap">
+                            <thead>
+                                <tr>
+                                    <th>Transaction</th>
+                                    <th>Date</th>
+                                    <th>Room#</th>
+                                    <th>Account</th>
+                                    <th>Description</th>
+                                    <th>Charges</th>
+                                    <th>Payment</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                        </table>
+                    </div>
+                    <div class="no-reocrd-img mt-10 hide" id="norecoadmisc">
+                        <img src="~/media/Error-images/no-record-found.svg" />
+                    </div>
+                </div>
+                <div id="menu4" class="tab-pane fade">
+                    <br>
+                    <div class="table-responsive">
+                        <table id="viewPaymentTable" class="table table-dashboard dt-responsive nowrap">
+                            <thead>
+                                <tr>
+                                    <th>Transaction</th>
+                                    <th>Date</th>
+                                    <th>Room#</th>
+                                    <th>Account</th>
+                                    <th>Description</th>
+                                    <th>Charges</th>
+                                    <th>Payment</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                        </table>
+                    </div>
+                    <div class="no-reocrd-img mt-10 hide" id="norecoadpayment">
+                        <img src="~/media/Error-images/no-record-found.svg" />
+                    </div>
+                </div>
+                <div id="menu5" class="tab-pane fade">
+                    <br>
+                    <div class="table-responsive">
+                        <table id="viewDepositTable" class="table table-dashboard dt-responsive nowrap">
+                            <thead>
+                                <tr>
+                                    <th>Transaction</th>
+                                    <th>Date</th>
+                                    <th>Room#</th>
+                                    <th>Account</th>
+                                    <th>Description</th>
+                                    <th>Charges</th>
+                                    <th>Payment</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                        </table>
+                    </div>
+                    <div class="no-reocrd-img mt-10 hide" id="norecoaddeposit">
+                        <img src="~/media/Error-images/no-record-found.svg" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+</div>
+
+<div class="modal" id="ReservationHouseKeepingmodel">
+</div>
+
+<div class="modal" id="modalReservationPayment" role="dialog" data-backdrop="false">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form action="javascript:;" id="frmPayment" name="frmPayment">
+
+                <div class="modal-header">
+                    <h4 class="modal-title">Add Payment</h4>
+                    <button type="button" class="close" onclick="$('#modalReservationPayment').modal('hide');">
+                        <img src="~/media/local-images/icons/cancel_black.png" />
+                    </button>
+                </div>
+
+                <div class="modal-body">
+                    <input type="hidden" id="isFolio" value="true" />
+                    @Html.Partial("~/Areas/frontdesk/Views/Reservation/_ReservationPayment.cshtml")
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="$('#modalReservationPayment').modal('hide');">Cancel</button>
+                    <button id="btn_res_payment_save" type="button" class="btn btn-primary" onclick="fnCallSavePaymentFunctionFromViewFolioPageWithPara();">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="folioBookDetail" role="dialog" data-backdrop="false">
+
+</div>
+
+<div class="modal fade" id="DepositModel" role="dialog" data-backdrop="false">
+
+</div>
+<div class="modal fade" id="folioTransactionModel" role="dialog" data-backdrop="false">
+
+</div>
+
+<div class="modal" id="quickPostModel">
+
+</div>
+<div class="modal" id="PostAccomodationModel">
+
+</div>
+<div class="modal" id="PostServiceModel">
+</div>
+<div class="modal" id="FolioInvoice">
+
+</div>
+
+<div class="modal" id="memberHistoryModal" role="dialog" data-backdrop="false"></div>
+
+<div class="modal" id="memberModal" role="dialog" data-backdrop="false">
+
+</div>
+<div class="modal" id="modalCheckOutReservation" role="dialog" data-backdrop="false">
+
+</div>
+<div class="modal" id="modalRoomAvailabilityMoveRoom" role="dialog" data-backdrop="false">
+
+</div>
+
+<div class="modal" id="modalMemberBankDetails" role="dialog" data-backdrop="false">
+
+</div>
+<div class="modal" id="modalInvoicePayment" role="dialog" data-backdrop="false">
+
+</div>
+
+@section scripts
+    {
+    <script src="~/view_Js/ViewFolio.js"></script>
+    <script src="~/view_Js/MemberDetail.js"></script>
+    <script type="text/Javascript">
+        let date = new Date();
+        let firstDate = new Date(date.getFullYear(), date.getMonth(), date.getDate() - 1);
+        let lastDate = new Date(date.getFullYear(), date.getMonth() + 1, 0);
+        let firstServiceDate = new Date(date.getFullYear(), date.getMonth(), 1);
+        let lastServiceDate = new Date(date.getFullYear(), date.getMonth() + 1, 0);
+        let invoiceStartDate = firstDate;
+        let invoiceEndDate = lastDate;
+        $('#dateRangePicker').daterangepicker({
+            "showDropdowns": true,
+            ranges: {
+                'Today': [moment(), moment()],
+                'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
+                'Last 7 Days': [moment().subtract(6, 'days'), moment()],
+                'Last 30 Days': [moment().subtract(29, 'days'), moment()],
+                'This Month': [moment().startOf('month'), moment().endOf('month')],
+                'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')]
+            },
+            "alwaysShowCalendars": true,
+            "startDate": firstDate,
+            "endDate": lastDate,
+            "cancelClass": "btn-secondary"
+        }, function (start, end, label) {
+            console.log('New date range selected: ' + start.format('YYYY-MM-DD') + ' to ' + end.format('YYYY-MM-DD') + ' (predefined range: ' + label + ')');
+            firstDate = start.format('YYYY-MM-DD');
+            lastDate = end.format('YYYY-MM-DD');
+        });
+
+        $(document).ready(function () {
+            //$('#viewFolioListTable').DataTable({
+            //    "paging": false,
+            //    "searching": false,
+            //    "ordering": true,
+            //    "info": false
+            //});
+            //GetTransactionList();
+            GetFolioDetail();
+
+        });
+        $(document).ready(function () {
+            $('#folioQuickPostTable').DataTable({
+                "paging": false,
+                "searching": false,
+                "ordering": true,
+                "info": false
+            });
+        });
+        $(document).ready(function () {
+            $('#viewFolioGuestHistoryListTable').DataTable({
+                "paging": false,
+                "searching": false,
+                "ordering": true,
+                "info": false
+            });
+        });
+        $(document).ready(function () {
+            $('#viewFolioAddServiceTable').DataTable({
+                "paging": false,
+                "searching": false,
+                "ordering": true,
+                "info": false
+            });
+        });
+        $(document).ready(function () {
+            $('#viewFolioAssignpkgTable').DataTable({
+                "paging": false,
+                "searching": false,
+                "ordering": true,
+                "info": false
+            });
+        });
+        $(document).ready(function () {
+            $('#viewFolioAssignSRVPKGTable').DataTable({
+                "paging": false,
+                "searching": false,
+                "ordering": true,
+                "info": false
+            });
+        });
+        $(document).ready(function () {
+            $('#viewFolioMsgListTable').DataTable({
+                "paging": false,
+                "searching": false,
+                "ordering": true,
+                "info": false
+            });
+        });
+        $(document).ready(function () {
+            $('#viewfolioMoveRoomTable').DataTable({
+                "paging": false,
+                "searching": false,
+                "ordering": true,
+                "info": false
+            });
+        });
+        $(document).ready(function () {
+            $('#viewfolioDiscountListTable').DataTable({
+                "paging": false,
+                "searching": false,
+                "ordering": true,
+                "info": false
+            });
+        });
+        $(document).ready(function () {
+            $('#viewFolioOverrideListTable').DataTable({
+                "paging": false,
+                "searching": false,
+                "ordering": true,
+                "info": false
+            });
+        });
+        $(document).ready(function () {
+            $('#viewFolioHouseKeepTable').DataTable({
+                "paging": false,
+                "searching": false,
+                "ordering": true,
+                "info": false
+            });
+        });
+        $(document).ready(function () {
+            $('#roomToSellTable').DataTable({
+                "paging": false,
+                "searching": false,
+                "ordering": true,
+                "info": false
+            });
+        });
+
+    </script>
+}

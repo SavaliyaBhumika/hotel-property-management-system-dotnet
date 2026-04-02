@@ -1,0 +1,184 @@
+﻿
+<div class="table-responsive table-with-scroll min-height-for-table-with-actionmenu">
+    <table id="tblSearchMember" class="table table-dashboard dt-responsive nowrap">
+        <thead>
+            <tr>
+                <th>First Name</th>
+                @*<th>Middle Name</th>*@
+                <th>Last Name</th>
+                <th>Nationality</th>
+                <th>Mobile#</th>
+                @*<th>Mobile# 2</th>*@
+                <th>E-Mail</th>
+                <th>Organization</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+</div>
+
+<script>
+
+    function BindMemberList(searchtext, input) {
+        $("#tblSearchMember").DataTable({
+            "processing": false,
+            //"language": {
+            //    "processing": "Wait Data Are Loading...!!!"
+            //},
+            "search": {
+                "search": searchtext
+            },
+            "serverSide": true,
+            "orderMulti": false,
+            "destroy": true,
+            "bAutoWidth": true,
+            "responsive": true,
+            "fnCreatedRow": function (nRow, aData, iDataIndex) {
+                $(nRow).attr('id', aData.memberID);
+            },
+            "ajax": {
+                "url": `${getBaseURL()}/Member/GetMemberList`,
+                "type": "POST",
+                'data': input,
+                "datatype": "json",
+                "headers": {
+                    'Authorization': 'Bearer ' + getToken()
+                },
+                "beforeSend": function () {
+                    BindSkeleton('line', $("#tblSearchMember").parent());
+                    $("#tblSearchMember").parent().addClass("min-height-for-table-with-actionmenu");
+                },
+                "error": function () {
+                    $("#tblSearchMember").parent().addClass("min-height-for-table-with-actionmenu");
+                    RemoveSkeleton($("#tblSearchMember").parent());
+                },
+                "dataFilter": function (data) {
+                    $("#tblSearchMember").parent().addClass("min-height-for-table-with-actionmenu");
+                    RemoveSkeleton($("#tblSearchMember").parent());
+                    data = jQuery.parseJSON(data);
+                    var TotalRecords = 0;
+                    if (data.data.list.length > 0) {
+                        TotalRecords = data.data.list[0].TotalRecords;
+                    }
+                    var json = {
+                        recordsTotal: TotalRecords,
+                        recordsFiltered: TotalRecords,
+                        data: data.data.list
+                    };
+                    return JSON.stringify(json);
+                }
+            },
+            "columns": [
+                { "data": "FirstName", "name": "First Name" },
+                //{ "data": "MiddleName", "name": "Middle Name" },
+                { "data": "LastName", "name": "Last Name" },
+                { "data": "Nationality_Term", "name": "Nationality" },
+                { "data": "MobileNo", "name": "Mobile# 1" },
+                //{ "data": "MobileNo2", "name": "Mobile# 2" },
+                 {"data": "EMail", "name": "E-Mail" },
+                 {"data": "CompanyName", "name": "Company Name" },
+                {
+                    "data": "MemberID", "name": "MemberID", "render": function (data, type, row, meta) {
+                        var Action = '<div class="dropdown dropleft show">';
+                        Action += '<a class="btn action-dropdown-btn p-0" href="#" role="button" id="dropdownMenuLink" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">';
+                        Action += '<img src="../../media/local-images/icons/option-menu-icon.svg" />';
+                        Action += '</a>';
+                        Action += '<div class="dropdown-menu action-dropdown" aria-labelledby="dropdownMenuLink">';
+
+                        Action += '<ul class="border-bottom-none">';
+                        Action += '<li><a href="javascript:;" onclick=fnSelectMemberAndLoadDetails("' + data + '")>Select</a></li>';
+                        Action += '<li><a href="javascript:;" onclick=fnMemberSearchOpenModal("' + data + '","#frmMember")>Profile</a></li>';
+                        Action += '<li><a href="#" onclick="openHistoryModal(\'' + data + '\',\'' + row.FirstName + '\',\'' + row.LastName + '\',\'' + row.MobileNo + '\')">History</a></li>';
+                        //Action += '<li><a href="#">Print</a></li>';
+                        Action += '</ul>';
+                        Action += '<ul>';
+
+                        Action += '</div>';
+                        Action += '</div>';
+                        return Action;
+                    }
+                },
+            ],
+        });
+    }
+
+    function fnSelectMemberAndLoadDetails(id) {
+        let input = {
+            MemberID: id,
+        };
+        $.ajax({
+            type: "POST",
+            data: JSON.stringify(input),
+            url: `${getBaseURL()}/Member/GetMemberFullDetailsByID`,
+            contentType: "application/json;charset=utf-8",
+            dataType: "json",
+            headers: {
+                'Authorization': 'Bearer ' + getToken()
+            },
+            success: function (data) {
+                if (data.statusCode === 401) {
+                    UnAuthorized();
+                }
+                else if (data.success) {
+                    if (data.data.length > 0) {
+                        if (window.location.pathname.toUpperCase() === "/FRONTDESK/RESERVATION/DETAILS") {
+                            $("#Reservation_MemberID").val(id);
+                            $("#Member_PermanentAddressID").val(data.data[0].PermanentAddressID);
+                            $("#Reservation_MemberName").val(data.data[0].DisplayName);
+                            $("#Member_MemberID").val(id);
+                            $("#Member_Title").val(data.data[0].Title);
+                            $("#Member_FirstName").val(data.data[0].FirstName);
+                            $("#Member_LastName").val(data.data[0].LastName);
+                            $("#Member_MobileNo").val(data.data[0].MobileNo);
+                            $("#Member_EMail").val(data.data[0].EMail);
+                            $("#Member_Add1").val(data.data[0].Add1);
+                            $("#Member_Add2").val(data.data[0].Add2);
+                            $("#Member_City").val(data.data[0].City);
+                            $("#Member_ZipCode").val(data.data[0].ZipCode);
+                            $("#Member_State").val(data.data[0].State);
+                            $("#Member_Country").val(data.data[0].Country);
+                            $("#MemBankDetail_MemberID").val(id);
+                            $("#MemBankDetail_MemBankDetailID").val(data.data[0].MemBankDetailID);
+                            $("#MemBankDetail_ACBankName").val(data.data[0].ACBankName);
+                            $("#MemBankDetail_ACNo").val(data.data[0].ACNo);
+                            $("#MemBankDetail_ACHolderName").val(data.data[0].ACHolderName);
+                            $("#MemBankDetail_ACIFSCCode").val(data.data[0].ACIFSCCode);
+                            $("#MemBankDetail_ACBranchName").val(data.data[0].ACBranchName);
+                            $("#Member_CompanyName").val(data.data[0].CompanyName);
+                            
+                        }
+                        else if (window.location.pathname.toUpperCase() === "/FRONTDESK/RESERVATION/ENQUIRYDETAILS") {
+                            $("#ReservationEnquiry_RefMemberID").val(id);
+                            $("#ReservationEnquiry_PermanentAddressID").val(data.data[0].PermanentAddressID);
+                            $("#ReservationEnquiry_MemberName").val(data.data[0].DisplayName);
+                            $("#ReservationEnquiry_Title").val(data.data[0].Title);
+                            $("#ReservationEnquiry_FirstName").val(data.data[0].FirstName);
+                            $("#ReservationEnquiry_LastName").val(data.data[0].LastName);
+                            $("#ReservationEnquiry_MobileNo").val(data.data[0].MobileNo);
+                            $("#ReservationEnquiry_EMail").val(data.data[0].EMail);
+                            $("#ReservationEnquiry_Add1").val(data.data[0].Add1);
+                            $("#ReservationEnquiry_Add2").val(data.data[0].Add2);
+                            $("#ReservationEnquiry_City").val(data.data[0].City);
+                            $("#ReservationEnquiry_State").val(data.data[0].State);
+                            $("#ReservationEnquiry_Country").val(data.data[0].Country);
+                            $("#MemBankDetail_MemberID").val(id);
+                            $("#MemBankDetail_MemBankDetailID").val(data.data[0].MemBankDetailID);
+                            $("#MemBankDetail_ACBankName").val(data.data[0].ACBankName);
+                            $("#MemBankDetail_ACNo").val(data.data[0].ACNo);
+                            $("#MemBankDetail_ACHolderName").val(data.data[0].ACHolderName);
+                            $("#MemBankDetail_ACIFSCCode").val(data.data[0].ACIFSCCode);
+                            $("#MemBankDetail_ACBranchName").val(data.data[0].ACBranchName);
+                            $("#Member_CompanyName").val(data.data[0].CompanyName);
+                        }
+                    }
+                }
+                $("#modalMemberSearch").modal('hide');
+            },
+            error: function (response) {
+                notify("error", "Error", response.message);
+                $("#modalMemberSearch").modal('hide');
+            }
+        });
+    }
+</script>

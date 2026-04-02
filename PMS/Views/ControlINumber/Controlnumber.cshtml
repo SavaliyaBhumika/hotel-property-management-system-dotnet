@@ -1,0 +1,223 @@
+﻿@model DBconnection.Model.ControlNumbersModel
+@{
+    ViewData["Title"] = "Controlnumber";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item">
+            <a href="javascript:" onclick="clearPropertyCookie()">Properties</a>
+        </li>
+        <li class="breadcrumb-item">
+            <a class="cursor-pointer" onclick="SWitchDashbord()">Switchboard</a>
+        </li>
+        <li class="breadcrumb-item">Control Number</li>
+    </ol>
+</nav>
+
+<div class="content d-flex flex-column flex-column-fluid"
+     id="kt_content">
+    <div class="caption font-dark pull-left d-flex">
+        <h1 class="main-header-name">Control number</h1>
+    </div>
+
+
+    <div class="row mt-3">
+        <form id="ControlnumberForm" class="row">
+
+            <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                <div class="border-div">
+                    <h2 class="header-with-bg">Control Number</h2>
+                    @Html.HiddenFor(c => c.ControlNumberID)
+                    @Html.HiddenFor(c => c.CompanyID)
+                    @Html.HiddenFor(c => c.PropertyID)
+                    @Html.HiddenFor(c => c.UpdateLog)
+                    @Html.HiddenFor(c => c.jsonOldData)
+                    <div class="table-responsive mt-3 table-width-for-inner-section">
+                        <table class="table table-dashboard" id="Controlnumbertable">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Prefix</th>
+                                    <th>Number</th>
+                                    <th>Postfix</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </form>
+        <div class="no-reocrd-img hide" id="norecoadpage">
+            <img src="~/media/Error-images/no-record-found.svg" />
+        </div>
+    </div>
+</div>
+
+@section scripts
+    {
+
+    <script type="text/Javascript">
+        let baseURL = getBaseURL();
+        let tokenvalue = getToken();
+
+        $(window).on('load', function () {
+            ControlNumberList();
+        });
+
+        function ControlNumberList() {
+            let data = {
+                CompanyID: getEncryptedCompanyID(),
+                PropertyID: gePropertyID(),
+                PageNum: 1,
+                PageSize: 10
+            }
+            //showLoader();
+            BindSkeleton('line', $("#ControlnumberForm").parent());
+            $.ajax({
+                type: "POST",
+                data: JSON.stringify(data),
+                url: `${baseURL}/ControlNumber/GetControlNumberList`,
+                contentType: "application/json;charset=utf-8",
+                dataType: "json",
+                headers: {
+                    'Authorization': 'Bearer ' + tokenvalue
+                },
+                success: function (data) {
+                    if (data.statusCode == 401) {
+                        UnAuthorized();
+                    }
+                    else {
+                        RemoveSkeleton($("#ControlnumberForm").parent());
+                        if (data.success) {
+                            if (data != null && data.data.length > 0) {
+                                let dataObject = data.data;
+                                var rows = "<tbody>";
+                                $.each(dataObject, function (i, item) {
+                                    rows += "<tr>" +
+                                        //   let controlJsonObject = JSON.stringify(item);
+
+                                        "<td>" + item.identityName + "</td>" +
+                                        "<td><input class='input-field-custom' type = 'text' value = '" + item.preFix + "'  id = 'PreFix_" + i + "'    /> </td>" +
+                                        "<td><input class='input-field-custom text-center' type = 'text' value = '" + item.numbers + "' id='Numbers_" + i + "' /> </td>" +
+                                        "<td><input class='input-field-custom' type = 'text' value = '" + item.postFix + "' id='PostFix_" + i + "' /> </td>" +
+                                        "<td class='p-2'><a class='btn cstm-primary pull-right' id='itemObject_" + i + "' data-itemObject='" + JSON.stringify(item) + "' onclick=ControlNumberupdate('" + i + "') /> Save </td>" +
+                                        "</tr > ";
+
+                                }); //End of foreach Loop
+                                rows += "</tbody>";
+                                $('#Controlnumbertable').append(rows);
+
+                                let actionLogData = {
+                                    CompanyID: getEncryptedCompanyID(),
+                                    PropertyID: gePropertyID(),
+                                    UserID: getUserID(),
+                                    PageURL: window.location.href,
+                                    AssociationType_Term: 'ControlNumber',
+                                    OperationType_Term: 'SELECT',
+                                    EntityName: 'con_controlnumbers',
+                                    APIName: `${baseURL}/ControlNumber/GetControlNumberList`,
+                                    MethodName: 'con_controlnumbers_GetList',
+                                    Narration: 'Get List of controlnumbers'
+                                }
+                                actionLog(actionLogData);
+
+                                //hideLoader();
+                                RemoveSkeleton($("#ControlnumberForm").parent());
+                            }
+                            else {
+                                $('#ControlnumberForm').hide();
+
+                                $('#norecoadpage').removeClass('hide');
+                            }
+                           
+                        }
+
+                    }
+
+                },
+                error: function (response) {
+                    //toastr.error('Error', response);
+                    notify("error", "Error", response.message);
+                    //hideLoader();
+                    RemoveSkeleton($("#ControlnumberForm").parent());
+                }
+            });
+        }
+
+        function ControlNumberupdate(rowID) {
+            let item = $("#itemObject_" + rowID).data("itemobject");
+            item.postFix = $("#PostFix_" + rowID).val();
+            item.numbers = $("#Numbers_" + rowID).val();
+            item.prefix = $("#PreFix_" + rowID).val();
+            //var newjsonobj = [].reduce.call(document.forms['frmFloor'].elements, (a, b) => (a[b.name] = b.value, a), {});
+            //delete newjsonobj.jsonOldData;
+            var json = JSON.stringify(item);
+            //showLoader();
+            BindSkeleton('line', $("#ControlnumberForm").parent());
+            $.ajax({
+                type: "POST",
+                url: `${baseURL}/ControlNumber/UpdateControlNumber`,
+                contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+                dataType: "json",
+                data: item,
+                headers: {
+                    'Authorization': 'Bearer ' + tokenvalue
+                },
+                success: function (res) {
+                    if (res.statusCode == 401) {
+                        UnAuthorized();
+                    }
+                    else {
+
+                        if (res.success) {
+                            let actionData = {
+                                CompanyID: getEncryptedCompanyID(),
+                                PropertyID: gePropertyID(),
+                                AssociationID: $("#ControlNumberID").val(),
+                                UserID: getUserID(),
+                                PageURL: window.location.href,
+                                AssociationType_Term: 'ControlNumber',
+                                OperationType_Term: 'UPDATE',
+                                EntityName: 'con_controlnumbers',
+                                APIName: `${baseURL}/ControlNumber/UpdateControlNumber`,
+                                MethodName: 'con_ControlNumbers_Update',
+                                NewJSON: json,
+                                OldJSON: $("#jsonOldData").val(),
+                                Narration: 'ControlNumber ' + $("#identityName").val() + ' is Updated'
+                            }
+                            actionLog(actionData);
+                            //hideLoader();
+                            notify("success", "Success", res.message);
+                            RemoveSkeleton($("#ControlnumberForm").parent());
+                            ControlNumberList();
+                            //window.location.reload();
+
+                        } else {
+                            //hideLoader();
+                            RemoveSkeleton($("#ControlnumberForm").parent());
+                            notify("error", "Error", res.message);
+                        }
+
+                    }
+
+
+                },
+                error: function (err) {
+                    //hideLoader();
+                    RemoveSkeleton($("#ControlnumberForm").parent());
+                    notify("error", "Error", err.responseText);
+
+                }
+            });
+
+        }
+    </script>
+}
+
+

@@ -1,0 +1,199 @@
+﻿@model DBconnection.Model.UserProfileModel
+@{
+    ViewData["Title"] = "UserProfile";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@inject Microsoft.AspNetCore.Http.IHttpContextAccessor HttpContextAccessor
+@using DBconnection.Helpers
+@using System.Security.Claims
+@using Common.Helpers
+
+@{
+    var allCookie = HttpContextAccessor.HttpContext.Request.Cookies;
+    var userCompanyAdmin = allCookie["IsCompanyAdmin"];
+}
+@if (userCompanyAdmin.ToUpper() != "TRUE")
+{
+    <style>
+        .aside-enabled.aside-fixed .wrapper {
+            padding-left: 0px;
+        }
+    </style>
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item">
+            <a href="#">General Settings</a>
+        </li>
+        <li class="breadcrumb-item">User Profile</li>
+    </ol>
+</nav>
+
+<div class="content d-flex flex-column flex-column-fluid"
+     id="kt_content">
+    <div class="container-fluid">
+        <div class="caption font-dark pull-left d-flex">
+            <h1 class="main-page-header">User Profile</h1>
+        </div>
+        <form id="frmProfile">
+            <div class="row">
+                <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                    <div class="row mb-3">
+                        <div class="col-4 mb-3">
+                            @Html.HiddenFor(c => c.CompanyID)
+                            @Html.HiddenFor(c => c.UserID)
+                            @Html.HiddenFor(c => c.EMail)
+                            @Html.HiddenFor(c => c.AssociationID)
+                            @Html.HiddenFor(c => c.AssociationType_Term)
+                            @Html.HiddenFor(c => c.UserType_Term)
+                            @Html.HiddenFor(c => c.UserName)
+                            @Html.HiddenFor(c => c.Password)
+                            @Html.HiddenFor(c => c.ConfirmPassword)
+                            @Html.HiddenFor(c => c.jsonOldData)
+                            @Html.HiddenFor(c => c.UpdateLog)
+                            @Html.HiddenFor(c => c.Status_Term)
+                            <label class="label-custom" for="">First Name</label>
+                        </div>
+                        <div class="col-4 mb-3">
+                            <label class="label-custom" for="">Last Name</label>
+                        </div>
+                        <div class="col-4 mb-3">
+                            <label class="label-custom" for="">Display Name</label>
+                        </div>
+                        <div class="col-4 mb-3">
+                            @Html.TextBoxFor(c => c.firstName, new { @class = "input-field-custom", @onkeyup = "getDisplayName()", @required = "required" })
+                            <span asp-validation-for="firstName" class="text-danger"></span>
+                        </div>
+                        <div class="col-4 mb-3">
+                            @Html.TextBoxFor(c => c.lastName, new { @class = "input-field-custom", @onkeyup = "getDisplayName()", @required = "required" })
+                            <span asp-validation-for="lastName" class="text-danger"></span>
+                        </div>
+                        <div class="col-4 mb-3">
+                            @Html.TextBoxFor(c => c.DisplayUserName, new { @class = "input-field-custom", @required = "required" })
+                            <span asp-validation-for="DisplayUserName" class="text-danger"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                    <div class="row mb-3">
+                        <div class="col-4">
+                            <label class="label-custom" for="">Contact#</label>
+                        </div>
+                        <div class="col-4">
+                            <label class="label-custom" for="">User Type</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                    <div class="row mb-3">
+                        <div class="col-4 mb-3">
+                            @Html.TextBoxFor(c => c.MobileNo, new { @class = "input-field-custom", @required = "required" })
+                            <span asp-validation-for="MobileNo" class="text-danger"></span>
+                        </div>
+                        <div class="col-4 mb-3">
+                            @Html.DisplayFor(c => c.UserType_Term)
+                        </div>
+
+                    </div>
+                </div>
+                <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                    <h1 class="main-page-header">User Detail</h1>
+
+                    <div class="row mb-3">
+                        <div class="col-4">
+                            <label class="label-custom" for="">User Name</label>
+                        </div>
+                        <div class="col-4 mb-3">
+                            @Html.DisplayFor(c => c.UserName)
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                    <div class="row mb-3">
+                        <div class="col-4">
+                            <label class="label-custom" for="">Password</label>
+                        </div>
+                        <div class="col-4 mb-3">
+                            <a class="cursor-pointer" onclick="openModal()">Change Password</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="footer-btn submit-btns mt-5">
+                    <button id="btn_save" class="btn cstm-primary" onclick="submitProfile()">Save</button>
+                </div>
+            </div>
+
+        </form>
+    </div>
+
+</div>
+<div class="modal fade" id="myModal" role="dialog" data-backdrop="false">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content" id="myModalContent">
+            <div class="modal-header p-3">
+                <h2 id="Add" class="modal-heading"><span>Change</span> | Password</h2>
+                <div class="btn btn-sm btn-icon btn-active-color-primary popup-close-img">
+                    <span class="svg-icon svg-icon-1 " onclick="closeModal()">
+                        <img src="~/media/local-images/icons/cancel_black.png" />
+                    </span>
+                </div>
+            </div>
+            <div class="modal-body m-0 p-3 pl-4">
+                <form id="frmPassword">
+                    <div class="row">
+                        <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                            <div class="row mb-3">
+                                <div class="col-4">
+                                    <label class="label-custom" for="">Current Password</label>
+                                </div>
+                                <div class="col-4 mb-3">
+                                    <input id="currentPassword" type="password" class="input-field-custom" required="required" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                            <div class="row mb-3">
+                                <div class="col-4">
+                                    <label class="label-custom" for="">New Password</label>
+                                </div>
+                                <div class="col-4 mb-3">
+                                    @Html.TextBoxFor(c => c.newPassword, new { @type = "password", @class = "input-field-custom", @required = "required" })
+                                    <span asp-validation-for="newPassword" class="text-danger"></span>
+
+                                    @*<input id="newpassword" type="password" class="input-field-custom" required="required" />*@
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                            <div class="row mb-3">
+                                <div class="col-4">
+                                    <label class="label-custom" for="">Confirm Password</label>
+                                </div>
+                                <div class="col-4 mb-3">
+                                    @Html.TextBoxFor(c => c.ConfirmPassword, new { @type = "password", @class = "input-field-custom", @required = "required" })
+                                    <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+
+                                    @*<input id="confirmpassword" type="password" class="input-field-custom" required="required" />*@
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer m-0 p-3">
+                <a class="btn cstm-secondary" onclick="closeModal()">Cancel</a>
+                <button id="btn_save" class="btn cstm-primary" onclick="UpdatePassword()">Save</button>
+            </div>
+
+
+        </div>
+
+    </div>
+</div>
+@section scripts{
+    <script src="~/view_Js/UserProfile.js"></script>
+}

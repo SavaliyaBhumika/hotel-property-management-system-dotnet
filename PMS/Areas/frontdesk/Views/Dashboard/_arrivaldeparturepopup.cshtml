@@ -1,0 +1,29 @@
+<div class="arrival-dropdown footer-menu-popup" id="arrival-departure-popup">
+    <div class="position-relative d-flex justify-content-center align-items-center mb-3">
+        <input class="input-field-listing-date datepicker width-250px" type="text" placeholder="Today" name="txtCheckInDate" id="datesValue">
+        <button class="arrival-refresh-button" onclick="filterDate();">
+            <img src="~/media/local-images/icons/refresh-icon.svg" />
+        </button>
+    </div>
+    @Html.Partial("~/Areas/frontdesk/Views/Dashboard/_ArrivalDepartureList.cshtml")
+
+</div>
+<script>
+    var filterDatesValue = $.fn.datepicker.DPGlobal.formatDate(new Date(), getDateFormat(), "en");
+    $("#datesValue").val(filterDatesValue);
+
+    $('.datepicker').datepicker({
+        format: getDateFormat(),
+        todayHighlight: true,
+        weekStart: 0,
+        autoclose: true,
+        multidate: false,
+    });
+
+    function filterDate() {
+        var filterDate = $("#datesValue").val();
+        ArrivalList(filterDate, "#arrival-departure-popup");
+        DepartureList(filterDate, "#arrival-departure-popup");
+    }
+</script>
+

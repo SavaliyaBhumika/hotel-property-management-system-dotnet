@@ -1,0 +1,474 @@
+﻿@model DBconnection.Model.ViewModel.RateCardViewModel
+@{
+    ViewData["Title"] = "Edit Package";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<script src="//cdn.ckeditor.com/4.16.1/standard/ckeditor.js"></script>
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item">
+            <a href="@Url.Action("Index", "Property")">Properties</a>
+        </li>
+        <li class="breadcrumb-item">
+            <a class="cursor-pointer" onclick="SWitchDashbord()">Switchboard</a>
+        </li>
+        <li class="breadcrumb-item"> <a href="@Url.Action("Index", "Package")">Package</a></li>
+        <li class="breadcrumb-item">@Html.DisplayFor(c => c.ratecard.RateName)</li>
+    </ol>
+</nav>
+
+<div class="content d-flex flex-column flex-column-fluid">
+    <div class="container-fluid">
+        <div class="caption font-dark pull-left d-flex  ">
+            <h1 class="main-header-name">Package Management</h1>
+        </div>
+
+        <nav>
+            @Html.HiddenFor(c => c.activeTabName, new { @id = "activeTabName" })
+
+            <div class="nav nav-tabs tabbing-wizard mb-3" id="nav-tab" role="tablist">
+                <a class="@( (Model.activeTabName == "general" || Model.activeTabName == null)? "nav-link nav-tabs-wizard active" : "nav-link nav-tabs-wizard")" id="nav_general" data-toggle="tab" onclick="gotoTab(0)" role="tab" aria-controls="general" aria-selected="true">General</a>
+                <a class="@( Model.activeTabName == "detail" ? "nav-link nav-tabs-wizard active" : "nav-link nav-tabs-wizard")" id="nav_detail" data-toggle="tab" onclick="gotoTab(1)" role="tab" aria-controls="nav-profile" aria-selected="false">Detail</a>
+            </div>
+        </nav>
+
+        <div class="tab-content" id="nav-tabContent">
+            <div class="tab-pane fade show active" id="general" role="tabpanel" aria-labelledby="nav-home-tab">
+                <form id="frm_general" class="row">
+                    @Html.HiddenFor(c => c.ratecard.RateID)
+                    @Html.HiddenFor(c => c.ratecard.CompanyID)
+                    @Html.HiddenFor(c => c.ratecard.PropertyID)
+                    @Html.HiddenFor(c => c.ratecard.IsActive)
+                    @Html.HiddenFor(c => c.ratecard.IsWithServices)
+                    @Html.HiddenFor(c => c.ratecard.CreatedBy)
+                    @Html.HiddenFor(c => c.ratecard.CreatedOn)
+                    @Html.HiddenFor(c => c.ratecard.IsSynch)
+                    @Html.HiddenFor(c => c.ratecard.UpdateLog)
+                    @Html.HiddenFor(c => c.ratecard.StartDate)
+                    @Html.HiddenFor(c => c.ratecard.EndDate)
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="row mb-3">
+                                <div class="col-2 mb-3">
+                                    <label class="label-custom" for="">Package Code</label>
+                                </div>
+                                <div class="col-4 mb-3">
+                                    @Html.TextBoxFor(c => c.ratecard.RateCode, new { @class = "input-field-custom", @maxlength = "7", @required = "required" })
+                                    <span asp-validation-for="ratecard.RateCode" class="text-danger"></span>
+                                </div>
+                                <div class="col-2 mb-3">
+                                    <label class="label-custom" for="">Package Name</label>
+                                </div>
+                                <div class="col-4 mb-3">
+                                    @Html.TextBoxFor(c => c.ratecard.RateName, new { @class = "input-field-custom", @id = "RateCard Name", @maxlength = "210", @required = "required" })
+                                    <span asp-validation-for="ratecard.RateName" class="text-danger"></span>
+                                </div>
+                                <div class="col-2 mb-3">
+                                    <label class="label-custom" for="">Posting A/C</label>
+                                </div>
+                                <div class="col-4">
+                                    @Html.DropDownListFor(c => c.ratecard.PostingAcctID, new SelectList(Model.accountList.Select(x => new { Value = x.AcctID, Text = x.AccountName }), "Value", "Text"), "Select Posting Account", new { @class = "select-menu", @required = "required" })
+                                    <span asp-validation-for="ratecard.PostingAcctID" class="text-danger"></span>
+                                </div>
+                                <div class="col-2 mb-3">
+                                    <label class="label-custom" for="">Posting Frequency</label>
+                                </div>
+                                <div class="col-4 mb-3">
+                                    @Html.DropDownListFor(c => c.ratecard.PostingFrequency_Term, new SelectList(Model.FrequencyTypeList.Select(x => new { Value = x, Text = x }), "Value", "Text"), "Select Posting Frequency", new { @class = "select-menu", @onchange = "fnSetPostingFrequency(this);", @required = "required" })
+                                    <span asp-validation-for="ratecard.PostingFrequency_Term" class="text-danger"></span>
+                                </div>
+                                <div class="col-2 mb-3">
+                                    <label class="label-custom" for="">Date</label>
+                                </div>
+                                <div class="col-2 mb-3">
+                                    @Html.TextBoxFor(c => c.ratecard.StartDate, "{0:yyyy-MM-dd}", new { @type = "date", @class = "input-field-custom", @maxlength = "67", @required = "required" })
+                                    <span asp-validation-for="ratecard.StartDate" class="text-danger"></span>
+                                </div>
+                                <div class="col-2 mb-3">
+                                    @Html.TextBoxFor(c => c.ratecard.EndDate, "{0:yyyy-MM-dd}", new { @type = "date", @class = "input-field-custom", @maxlength = "67", @required = "required" })
+                                    <span asp-validation-for="ratecard.EndDate" class="text-danger"></span>
+                                </div>
+                                <div class="col-2 mb-3">
+                                    <label class="label-custom" for="">Map Rate Name</label>
+                                </div>
+                                <div class="col-4 mb-3">
+                                    @Html.DropDownListFor(c => c.ratecard.MapRateName_Term, new SelectList(Model.MapRatenameList.Select(x => new { Value = x.TermName, Text = x.TermName }), "Value", "Text"), "Select Map Rate Name", new { @class = "select-menu", @required = "required" })
+                                    <span asp-validation-for="ratecard.MapRateName_Term" class="text-danger"></span>
+                                </div>
+                                <div class="col-2 mb-3">
+                                    <label class="label-custom" for="">Stay Type</label>
+                                </div>
+                                <div class="col-4 mb-3">
+                                    @Html.DropDownListFor(c => c.ratecard.StayType_Term, new SelectList(Model.StayTypeList.Select(x => new { Value = x.TermName, Text = x.TermName }), "Value", "Text"), "Select Stay Type", new { @class = "select-menu", @required = "required", @onchange = "setLableText()" })
+                                    <span asp-validation-for="ratecard.StayType_Term" class="text-danger"></span>
+                                </div>
+                                <div class="col-2 mb-3">
+                                    <label id="stayLable" class="label-custom" for=""></label>
+                                </div>
+                                <div class="col-2 mb-3">
+                                    @Html.TextBoxFor(c => c.ratecard.PkgNoOfNight, new { @type = "number", @class = "input-field-custom", @maxlength = "67" })
+                                    <span asp-validation-for="ratecard.PkgNoOfNight" class="text-danger"></span>
+                                </div>
+                                <div class="col-2 mb-3">
+                                    @Html.CheckBoxFor(c => c.ratecard.IsActive, new { id = "IsActive" })
+                                    <label class="label-custom" for="">In Active</label>
+                                </div>
+                                <div class="col-2 mb-3">
+                                    @Html.CheckBoxFor(c => c.ratecard.IsAvailableOnIRS, new { id = "IsAvailableOnIRS" })
+                                    <label class="label-custom" for="">Available On IRS</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row mt-5">
+                            <h2 class="header-with-bg">Package Details</h2>
+                            <div class="table-responsive mt-3">
+                                <table id="tblratecarddetails" class="table table-dashboard">
+                                    <thead>
+                                        <tr>
+                                            <th><input type="checkbox"></th>
+                                            <th>Room Type</th>
+                                            <th>Deposit</th>
+                                            <th>RackRate</th>
+                                            <th>GST</th>
+                                            <th>
+                                                Food Charge
+                                                <a class="btn btn-circle btn-icon-only btn-default" href="javascript:;" onclick="openModal('FOOD','','')">
+                                                    <i class="fas fa-plus-circle"></i>
+                                                </a>
+                                            </th>
+                                            <th>GST</th>
+                                            <th>
+                                                Extra Service
+                                                <a class="btn btn-circle btn-icon-only btn-default" href="javascript:;" onclick="openModal('EXTRA','','')">
+                                                    <i class="fas fa-plus-circle"></i>
+                                                </a>
+                                            </th>
+                                            <th>GST</th>
+                                            <th>Total</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @{int iteration1 = 0; int i = 0;}
+                                        @foreach (var item in Model.roomtypelist)
+                                        {
+                                            i = 0; bool flag = false;
+                                            foreach (var ratedetail in Model.ratedetaillist)
+                                            {
+                                                if (Model.ratedetaillist[i].AssociationID == Model.roomtypelist[iteration1].RoomTypeID)
+                                                {
+                                                    flag = true;
+                                                    Model.ratedetaillist[i].IsRatedetails = true;
+                                                    <tr>
+                                                        <td>
+                                                            @Html.HiddenFor(c => Model.ratedetaillist[i].RateDetailID)
+                                                            @Html.HiddenFor(c => Model.ratedetaillist[i].RateID)
+                                                            @Html.HiddenFor(c => Model.ratedetaillist[i].UpdateLog)
+                                                            @Html.HiddenFor(c => Model.ratedetaillist[i].PropertyID)
+                                                            @Html.HiddenFor(c => Model.ratedetaillist[i].CompanyID)
+                                                            @Html.HiddenFor(c => Model.ratedetaillist[i].AssociationID)
+                                                            @Html.HiddenFor(c => Model.ratedetaillist[i].AssociationType_Term)
+                                                            @Html.CheckBoxFor(c => Model.ratedetaillist[i].IsRatedetails, new { @class = "input-field-custom", @maxlength = "27" })
+                                                        </td>
+                                                        <td>
+                                                            @Html.DisplayFor(c => Model.roomtypelist[iteration1].RoomTypeName, new { @class = "input-field-custom", @maxlength = "27" })
+                                                        </td>
+                                                        <td>
+                                                            @Html.TextBoxFor(c => Model.ratedetaillist[i].DepositAmt, new { @class = "input-field-custom text-right", @maxlength = "27" })
+                                                        </td>
+                                                        <td>
+                                                            @Html.TextBoxFor(c => Model.ratedetaillist[i].RackRate, new { @class = "input-field-custom text-right", @maxlength = "27", @onchange = "fnRecalculateTotal(this);" })
+                                                        </td>
+                                                        <td>
+                                                            @Html.TextBoxFor(c => Model.ratedetaillist[i].RackRateGST, new { @class = "input-field-custom text-right", @maxlength = "27", @readonly = "" })
+                                                        </td>
+                                                        <td>
+                                                            @Html.TextBoxFor(c => Model.ratedetaillist[i].FoodAmt, new { @class = "input-field-custom text-right", @readonly = "" })
+                                                            <a class="btn btn-circle btn-icon-only btn-default" href="javascript:;" onclick="openModal('FOOD','@Model.roomtypelist[iteration1].RoomTypeID','@Model.roomtypelist[iteration1].RoomTypeName')">
+                                                                <i class="fas fa-plus-circle"></i>
+                                                            </a>
+                                                        </td>
+                                                        <td>
+                                                            @Html.TextBoxFor(c => Model.ratedetaillist[i].FoodChargeGST, new { @class = "input-field-custom text-right", @maxlength = "27", @readonly = "" })
+                                                        </td>
+                                                        <td>
+                                                            @Html.TextBoxFor(c => Model.ratedetaillist[i].ExtraServiceAmt, new { @class = "input-field-custom text-right", @maxlength = "27", @readonly = "" })
+                                                            <a class="btn btn-circle btn-icon-only btn-default" href="javascript:;" onclick="openModal('EXTRA', '@Model.roomtypelist[iteration1].RoomTypeID','@Model.roomtypelist[iteration1].RoomTypeName')">
+                                                                <i class="fas fa-plus-circle"></i>
+                                                            </a>
+                                                        </td>
+                                                        <td>
+                                                            @Html.TextBoxFor(c => Model.ratedetaillist[i].ExtraServiceGST, new { @class = "input-field-custom text-right", @maxlength = "27", @readonly = "" })
+                                                        </td>
+                                                        <td>
+                                                            @Html.TextBoxFor(c => Model.ratedetaillist[i].TotalAmt, new { @class = "input-field-custom text-right", @maxlength = "27", @readonly = "" })
+                                                        </td>
+                                                    </tr>
+                                                }
+
+                                                i = i + 1;
+                                            }
+                                            if (!flag)
+                                            {
+                                                <tr>
+                                                    <td>
+                                                        @Html.HiddenFor(c => Model.roomtypelist[iteration1].UpdateLog)
+                                                        @Html.HiddenFor(c => Model.roomtypelist[iteration1].PropertyID)
+                                                        @Html.HiddenFor(c => Model.roomtypelist[iteration1].CompanyID)
+                                                        @Html.HiddenFor(c => Model.roomtypelist[iteration1].RoomTypeID)
+                                                        @Html.HiddenFor(c => Model.roomtypelist[iteration1].RoomTypeName)
+                                                        @Html.HiddenFor(c => Model.roomtypelist[iteration1].MapRoomTypeName_Term)
+                                                        @Html.HiddenFor(c => Model.roomtypelist[iteration1].CreditLimit)
+                                                        @Html.HiddenFor(c => Model.roomtypelist[iteration1].NoOfBeds)
+                                                        @Html.HiddenFor(c => Model.roomtypelist[iteration1].SBArea)
+                                                        @Html.HiddenFor(c => Model.roomtypelist[iteration1].CarpetArea)
+                                                        @Html.HiddenFor(c => Model.roomtypelist[iteration1].BedType_Term)
+                                                        @Html.CheckBoxFor(c => Model.roomtypelist[iteration1].IsRatedetails, new { @class = "input-field-custom", @maxlength = "27" })
+                                                    </td>
+                                                    <td>
+                                                        @Html.DisplayFor(c => Model.roomtypelist[iteration1].RoomTypeName, new { @class = "input-field-custom", @maxlength = "27" })
+                                                    </td>
+                                                    <td>
+                                                        @Html.TextBoxFor(c => Model.roomtypelist[iteration1].TotalDeposit, new { @class = "input-field-custom text-right", @maxlength = "27" })
+                                                    </td>
+                                                    <td>
+                                                        @Html.TextBoxFor(c => Model.roomtypelist[iteration1].RackRate, new { @class = "input-field-custom text-right", @maxlength = "27", @onchange = "fnRecalculateTotal(this);" })
+                                                    </td>
+                                                    <td>
+                                                        @Html.TextBoxFor(c => Model.roomtypelist[iteration1].RackRateGST, new { @class = "input-field-custom text-right", @maxlength = "27", @readonly = "" })
+                                                    </td>
+                                                    <td>
+                                                        @Html.TextBoxFor(c => Model.roomtypelist[iteration1].FoodRate, new { @class = "input-field-custom text-right", @maxlength = "27", @readonly = "" })
+                                                        <a class="btn btn-circle btn-icon-only btn-default" href="javascript:;" onclick="openModal('FOOD','@Model.roomtypelist[iteration1].RoomTypeID','@Model.roomtypelist[iteration1].RoomTypeName')">
+                                                            <i class="fas fa-plus-circle"></i>
+                                                        </a>
+                                                    </td>
+                                                    <td>
+                                                        @Html.TextBoxFor(c => Model.roomtypelist[iteration1].FoodRateGST, new { @class = "input-field-custom text-right", @maxlength = "27", @readonly = "" })
+                                                    </td>
+                                                    <td>
+                                                        @Html.TextBoxFor(c => Model.roomtypelist[iteration1].ExtraService, new { @class = "input-field-custom text-right", @maxlength = "27", @readonly = "" })
+                                                        <a class="btn btn-circle btn-icon-only btn-default" href="javascript:;" onclick="openModal('FOOD','@Model.roomtypelist[iteration1].RoomTypeID','@Model.roomtypelist[iteration1].RoomTypeName')">
+                                                            <i class="fas fa-plus-circle"></i>
+                                                        </a>
+                                                    </td>
+                                                    <td>
+                                                        @Html.TextBoxFor(c => Model.roomtypelist[iteration1].ExtraServiceGST, new { @class = "input-field-custom text-right", @maxlength = "27", @readonly = "" })
+                                                    </td>
+                                                    <td>
+                                                        @Html.TextBoxFor(c => Model.roomtypelist[iteration1].TotalRate, new { @class = "input-field-custom text-right", @maxlength = "27", @readonly = "" })
+                                                    </td>
+                                                </tr>
+                                            }
+
+                                            iteration1 = iteration1 + 1;
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="footer-btn submit-btns mt-5">
+                            <a href="@Url.Action("Index","Package")" class="btn cstm-secondary">Cancel</a>
+                            <button type="button" class="btn cstm-primary" onclick="submitRatecardForm()">Next</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="tab-pane fade" id="detail" role="tabpanel" aria-labelledby="nav-home-tab">
+                <form id="frm_detail" class="row">
+                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                        <div class="row mb-3">
+                            <div class="col-2">
+                                <label class="label-custom" for="">Package Detail</label>
+                            </div>
+                            <div class="col-10">
+                                @Html.TextAreaFor(c => c.ratecard.RateDetail, new { @class = "form-control", @rows = "200" })
+                                <script>
+                                    CKEDITOR.replace("ratecard_RateDetail");
+                                </script>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                        <div class="row mb-3">
+                            <div class="col-2">
+                                <label class="label-custom" for="">Policy Detail</label>
+                            </div>
+                            <div class="col-10">
+                                @Html.TextAreaFor(c => c.ratecard.Policy, new { @class = "form-control", @rows = "200" })
+                                <script>
+                                    CKEDITOR.replace("ratecard_Policy");
+                                </script>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                        <div class="row mb-3">
+                            <div class="col-12">
+                                <button type="button" class="btn btn-primary m-3 float-right" onclick="submitserviceForm(true)">Save</button>
+                                &nbsp;
+                                <button type="button" class="btn btn-primary m-3 float-right" onclick="gotoPreviousTab('nav_general', 'general')">Pervious</button>
+                                &nbsp;
+                                <a href="@Url.Action("Index","Package")" class="btn cstm-secondary m-3 float-right">Cancel</a>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="myModal" role="dialog" data-backdrop="false">
+    <div class="modal-dialog mw-950px modal-dialog-centered">
+        <div class="modal-content" id="myModalContent">
+            <div class="modal-header p-3">
+                <h2 id="Add" class="modal-heading">Add Services to Package</h2>
+                <div class="btn btn-sm btn-icon btn-active-color-primary popup-close-img">
+                    <span class="svg-icon svg-icon-1 " onclick="closeModal()">
+                        <img src="~/media/local-images/icons/cancel_black.png" />
+                    </span>
+                </div>
+            </div>
+            <div class="modal-body m-0 p-3 pl-4">
+                <form id="frRateServices" class="row">
+                    <input type="hidden" id="txtservice" />
+                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                        <div class="row mb-3">
+                            <div class="col-2">
+                                <label class="label-custom" for="selRoomTypeID">Room Type</label>
+                            </div>
+                            <div class="col-2">
+                                <label class="label-custom" for="">Item</label>
+                            </div>
+                            <div class="col-2">
+                                <label class="label-custom" for="">Amount</label>
+                            </div>
+                            <div class="col-2">
+                                <label class="label-custom" for="">Tax</label>
+                            </div>
+                            <div class="col-2">
+                                <label class="label-custom" for="">Qty</label>
+                            </div>
+                            <div class="col-2">
+                                <label class="label-custom" for="">Service Frequncy</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                        <div class="row mb-3">
+                            <div class="col-2">
+                                <select id="selRoomTypeID" class="select-menu">
+                                    <option value="">Select Room Type</option>
+                                    @{int j = 0;}
+                                    @foreach (var item in Model.roomtypelist)
+                                    {
+                                        <option value=@Model.roomtypelist[j].RoomTypeID roomTypeName=@Model.roomtypelist[j].RoomTypeName>@Model.roomtypelist[j].RoomTypeName</option>
+                                        j = j + 1;
+                                    }
+                                </select>
+                            </div>
+                            <div class="col-2">
+                                <select id="itemId" onChange="getTax()" class="select-menu">
+                                    <option value="">Select Item</option>
+                                    @{int iteration2 = 0;}
+                                    @foreach (var item in Model.itemlist)
+                                    {
+                                        <option value=@Model.itemlist[iteration2].ItemID Tax=@Model.itemlist[iteration2].TAX amount=@Model.itemlist[iteration2].SalesPrice itemName=@Model.itemlist[iteration2].ItemName>@Model.itemlist[iteration2].ItemName</option>
+                                        iteration2 = iteration2 + 1;
+                                    }
+                                </select>
+                            </div>
+                            <div class="col-2">
+                                <input type="number" id="amount" name="amount" class="input-field-custom text-right">
+                            </div>
+                            <div class="col-2">
+                                <input type="number" id="tax" name="tax" class="input-field-custom text-right" readonly>
+                            </div>
+                            <div class="col-2">
+                                <input type="number" id="qty" name="qty" class="input-field-custom text-right">
+                            </div>
+                            <div class="col-2">
+                                @Html.DropDownList("ServiceFrequncy", new SelectList(Model.FrequencyTypeList.Select(x => new { Value = x, Text = x }), "Value", "Text"), "Select Service Frequncy", new { @class = "select-menu" })
+                            </div>
+                            <div class="col-2">
+                                <button type="button" class="btn btn-primary" onclick="addNewRecord()">Add</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                            <div class="row">
+                                <h2 class="header-with-bg">Package Services</h2>
+                                <div class="table-responsive mt-3">
+                                    <table id="tblrateservices" class="table table-dashboard">
+                                        <thead>
+                                            <tr>
+                                                <th>Room Type</th>
+                                                <th>Items</th>
+                                                <th>Amt</th>
+                                                <th>GST</th>
+                                                <th>Qty</th>
+                                                <th>Total</th>
+                                                <th>Service Frequncy</th>
+                                                <th>Action</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @{int k = 0; }
+                                            @foreach (var rateservice in Model.rateservicelist)
+                                            {
+                                                Model.rateservicelist[k].israteservices = true;
+                                                <tr>
+                                                    <td class="hide" id="RoomTypeID@(k)">@Model.rateservicelist[k].RoomTypeID</td>
+                                                    <td class="hide" id="itemId@(k)">@Model.rateservicelist[k].ItemID</td>
+                                                    @foreach (var item in Model.roomtypelist)
+                                                    {
+                                                        if (item.RoomTypeID == Model.rateservicelist[k].RoomTypeID)
+                                                        {
+                                                            <td id="roomTypeName@(k)">@item.RoomTypeName</td>
+                                                        }
+                                                    }
+                                                    @foreach (var item in Model.itemlist)
+                                                    {
+                                                        if (item.ItemID == Model.rateservicelist[k].ItemID)
+                                                        {
+                                                            <td id="itemName@(k)">@item.ItemName</td>
+                                                        }
+                                                    }
+                                                    <td id="amount@(k)">@Model.rateservicelist[k].ItemAmt</td>
+                                                    <td id="tax@(k)">@Model.rateservicelist[k].GSTAmt</td>
+                                                    <td id="qty@(k)">@Model.rateservicelist[k].Qty</td>
+                                                    <td id="total@(k)">@Model.rateservicelist[k].TotalAmt</td>
+                                                    <td id="service@(k)">@Model.rateservicelist[k].ServiceFrequencyType_Term</td>
+                                                    <td>
+                                                        @Html.HiddenFor(c => Model.rateservicelist[k].RateServiceID)
+                                                        @Html.HiddenFor(c => Model.rateservicelist[k].PropertyID)
+                                                        @Html.HiddenFor(c => Model.rateservicelist[k].RateID)
+                                                        @Html.HiddenFor(c => Model.rateservicelist[k].CompanyID)
+                                                        @Html.HiddenFor(c => Model.rateservicelist[k].UpdateLog)
+                                                        @Html.HiddenFor(c => Model.rateservicelist[k].israteservices)
+                                                        <a id="delete" class="btn table-btns table-delete-button"></a>
+                                                    </td>
+                                                </tr>
+                                                k = k + 1;
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer m-0 p-3">
+                <a class="btn cstm-secondary" onclick="closeModal()">Cancel</a>
+                <a class="btn cstm-primary" onclick="fnsetExtrarate()">Save</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts  {
+    <script src="~/view_Js/Package.js"></script>
+}

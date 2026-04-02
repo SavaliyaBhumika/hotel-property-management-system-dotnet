@@ -1,0 +1,1541 @@
+@model DBconnection.Model.ViewModel.ReservationViewModel;
+@using Newtonsoft.Json;
+@{
+    bool IsReservationNoticeDate = false;
+
+    if (ViewBag.lstNoticeTypeList != null)
+    {
+        if (ViewBag.lstNoticeTypeList.Count != 0)
+        {
+            IsReservationNoticeDate = true;
+        }
+    }
+}
+<script>
+    var mrdl = [];
+</script>
+@if (ViewBag.lstDiscountTerm != null)
+{
+    foreach (DBconnection.Model.DiscountsModel dl in ViewBag.lstDiscountTerm)
+    {
+        <script>
+            mrdl.push({ "dn": "@dl.DiscountName", "di": "@dl.DiscountID", "da": @dl.DiscountAmount, "idf": "@dl.IsDiscountFlat.ToString().ToLower()"== "true", "ms": @dl.MinStay, "am": "@dl.ApplicableMonths" ,"dtt":"@dl.DiscountTransType_Term" })
+        </script>
+    }
+}
+
+<style>
+    #tblMoveRoomResBlockDateRate tr.old, #tblMoveRoomReservationServiceList tr.old {
+        background-color: #e0e0e0;
+    }
+
+        #tblMoveRoomResBlockDateRate tr.old td, #tblMoveRoomReservationServiceList tr.old td {
+            color: #a3a3a3;
+        }
+
+        #tblMoveRoomResBlockDateRate tr.old:hover, #tblMoveRoomReservationServiceList tr.old:hover {
+            background-color: #e0e0e0 !important;
+        }
+</style>
+
+<div class="modal-dialog modal-dialog-centered modal-xl" id="divMoveRoomContainer">
+    @Html.HiddenFor(c => c.Reservation.ReservationID)
+    @Html.HiddenFor(c => c.Reservation.MemberID)
+    @Html.HiddenFor(c => c.Reservation.MemberFolioID)
+    @Html.HiddenFor(c => c.Reservation.UpdateLog)
+    @Html.HiddenFor(c => c.Reservation.ReservationStatus_Term)
+    @Html.HiddenFor(c => c.Reservation.MemberName)
+    @Html.HiddenFor(c => c.Reservation.RoomTypeName)
+    @Html.HiddenFor(c => c.Reservation.RoomTypeID)
+    @Html.HiddenFor(c => c.Reservation.RoomNo)
+    @Html.HiddenFor(c => c.Reservation.RoomID)
+    @Html.HiddenFor(c => c.Reservation.NoOfAdults)
+    @Html.HiddenFor(c => c.Reservation.RoomTypeID)
+    @Html.HiddenFor(c => c.Reservation.CheckInDate)
+    @Html.HiddenFor(c => c.Reservation.CheckOutDate)
+    @Html.HiddenFor(c => c.Reservation.RateID)
+    @Html.HiddenFor(c => c.Reservation.ReservationNo)
+    @Html.HiddenFor(c => c.Reservation.StayType_Term)
+    @Html.HiddenFor(c => c.Reservation.DiscountID)
+    @Html.HiddenFor(c => c.Reservation.NoOfStay)
+
+
+
+
+    @if (Model != null)
+    {
+        if (Model.Reservation != null)
+        {
+            if (!string.IsNullOrEmpty(Model.Reservation.ReservationID))
+            {
+                @Html.Hidden("jsonOldData", JsonConvert.SerializeObject(Model.Reservation))
+            }
+            else
+            {
+                @Html.Hidden("jsonOldData", "")
+            }
+        }
+        else
+        {
+            @Html.Hidden("jsonOldData", "")
+        }
+    }
+    else
+    {
+        @Html.Hidden("jsonOldData", "")
+    }
+
+    <div class="modal-content">
+        <form action="javascript:;" id="frmMoveRoom" name="frmMoveRoom">
+            <div class="modal-header">
+                <h4 class="modal-title">Move Room <b>#@Model.Reservation.ReservationNo</b></h4>
+                @if (Model.Reservation.CheckOutDate > DateTime.Now)
+                {
+                }
+                else
+                {
+                    <label class="error">After departure date move room operation not possible</label>
+                }
+                @if (!IsReservationNoticeDate)
+                {
+                    <label class="error">Not able to move room before notice period OR move room notice is not given</label>
+                }
+                <div class="btn btn-sm btn-icon btn-active-color-primary popup-close-img">
+                    <span class="svg-icon svg-icon-1 " onclick="$('#divMoveRoomContainer').parent('div.modal').modal('hide'); $('#divMoveRoomContainer').parent('div.modal').html(''); ">
+                        <img src="~/media/local-images/icons/cancel_black.png" />
+                    </span>
+                </div>
+            </div>
+            <div class="modal-body">
+                <div class="heading-popup">
+                    <div class="row mb-3">
+                        <div class="col-12">
+                            <b>Guest Name</b> : @Model.Reservation.MemberName
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-4">
+                            <b>Room Type</b> : @Model.Reservation.RoomTypeName
+                        </div>
+                        <div class="col-4">
+                            <b>Room#</b> : @Model.Reservation.RoomNo
+                        </div>
+                        <div class="col-4">
+                            <b>Stay Type</b> : @Model.Reservation.StayType_Term
+                        </div>
+                    </div>
+
+                </div>
+                <div class="border-div">
+                    <div class="row mb-3">
+                        <div class="col-4">
+                            <h2 class="header-with-bg mb-3">Current Status</h2>
+                            <div class="col-12 mb-3">
+                                <b>Status</b> : @Model.Reservation.ReservationStatus_Term
+                            </div>
+                            <div class="col-12 mb-3">
+                                <b>Arrival</b> : <span id="dspReservationCheckInDate">@Model.Reservation.CheckInDate</span>
+                            </div>
+                            <div class="col-12 mb-3">
+                                <b>Departure</b> : <span id="dspReservationCheckOutDate">@Model.Reservation.CheckOutDate</span>
+                            </div>
+                            <div class="col-12 mb-3">
+                                <b>Room#</b> : @Model.Reservation.RoomNo
+                            </div>
+                            <div class="col-12 mb-3">
+                                <b>Folio Balance</b> : @Model.Reservation.FolioBalance
+                            </div>
+                            @*@if (Model.Reservation.CheckOutDate > DateTime.Now && IsReservationNoticeDate)*@
+                            @if (Model.Reservation.CheckOutDate > DateTime.Now)
+                            {
+                                <h2 class="header-with-bg mb-3">New Configuration</h2>
+                                <div class="col-12 mb-3">
+                                    <b>Room Type</b> : @Html.DropDownList("NewReservation_RoomTypeID", new SelectList(ViewBag.lstRoomType, "RoomTypeID", "RoomTypeName"), "Room Type", new { @onchange = "fnMoveRoomRoomTypeIDChange()", @tabindex = "5" })
+                                    <label for="" id="lblMoveRoomResAvailableRoom" class="available-room"></label>
+                                    <input type="hidden" name="NewReservation_RoomTypeName" id="NewReservation_RoomTypeName" />
+                                </div>
+                                <div class="col-12 mb-3">
+                                    <b>Rate Card</b> : @Html.DropDownList("NewReservation_RateID", new SelectList(ViewBag.lstRateCard, "RateID", "RateName"), "Rate Card(s)", new { @onchange = "fnMoveRoomRateIDChange()", @tabindex = "6" })
+                                    <input type="hidden" name="NewReservation_RoomTypeName" id="NewReservation_RoomTypeName" />
+                                </div>
+                                <div class="col-12 mb-3">
+                                    <a class="btn btn-primary w-100 br-0 my-1" id="btnMoveRoomCalculateRates" onclick="fnMoveRoomCalculate_RatesAndServices()">Calculate Rates</a>
+                                </div>
+                                <h2 class="header-with-bg mb-3 cursor-pointer" data-toggle="modal" data-target="#modalMoveRoomReservationAccommodation">Accommodation <span class="float-lg-right margin-right-10px">₹ <span id="tblMoveRoomResBlockDateRateTotalAndPopupOpen">0.00</span></span></h2>
+                                <h2 class="header-with-bg mb-3 cursor-pointer" data-toggle="modal" data-target="#modalMoveRoomReservationServices">Services <span class="float-lg-right margin-right-10px">₹ <span id="tblMoveRoomReservationServiceListTotalAndPopupOpen">0.00</span></span></h2>
+                            }
+                        </div>
+                        <div class="col-8">
+                            @*@if (Model.Reservation.CheckOutDate > DateTime.Now && IsReservationNoticeDate)*@
+                            @if (Model.Reservation.CheckOutDate > DateTime.Now)
+                            {
+                                <h2 class="header-with-bg mb-3">Room List</h2>
+                                <div class="col-12 mb-3">
+
+                                    @if (ViewBag.lstRoom_IDAndName != null)
+                                    {
+                                        <div class="table-responsive table-with-scroll">
+                                            <table id="tblRoomMoveRoomSelection" class="table table-dashboard dt-responsive nowrap">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Room#</th>
+                                                        <th>Room Type</th>
+                                                        <th>Beds</th>
+                                                        <th>Wing Floor</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    @foreach (DBconnection.Model.RoomsModel RM in ViewBag.lstRoom_IDAndName)
+                                                    {
+                                                        <tr data-room="@RM.RoomNo" data-room-type="@RM.RoomTypeName" onclick="fnSelectNewRoom('@RM.RoomID', '@RM.RoomTypeID', this)">
+                                                            <td>@RM.RoomNo</td>
+                                                            <td>@RM.RoomTypeName</td>
+                                                            <td>@RM.NoOfBeds</td>
+                                                            <td>@RM.WingName @RM.FloorNo</td>
+                                                        </tr>
+                                                    }
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    }
+
+                                </div>
+                                <div class="col-12 mb-3">
+                                    <div class="col-12">
+                                        <label class="label-custom">Reason To Move Room<span class="text-danger font-weight-bold">*</span></label>
+                                    </div>
+                                    <div class="col-12">
+                                        <textarea class="input-field-custom-textarea" name="txtMoveRoomRequestNote" required id="txtMoveRoomRequestNote" rows="2"></textarea>
+                                    </div>
+                                </div>
+                                <div class="col-12 mb-3" id="PaymentPartUI" style="display:none;">
+                                    <div class="row mb-3">
+                                        <div class="col-4">
+                                            @Html.DropDownList("MoveRoom_ddlPaymentMOP", new SelectList(ViewBag.lstMOP, "TermName", "TermName"), "MOP", new { @onchange = "MoveRoom_fnddlPaymentMOPChange();" })
+                                        </div>
+                                        <div class="col-4">
+                                            <select name="MoveRoom_ddlPaymentPaymentAcct" id="MoveRoom_ddlPaymentPaymentAcct">
+                                                <option value="">Payment Acct</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-4">
+                                            <input class="input-type-number text-align-right" disabled type="number" name="MoveRoom_txtPaymentAmount" id="MoveRoom_txtPaymentAmount" value="0">
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-12">
+                                            <textarea class="input-field-custom-textarea" placeholder="Payment Notes" name="MoveRoom_txtPaymentNotes" id="MoveRoom_txtPaymentNotes" rows="2"></textarea>
+                                        </div>
+                                    </div>
+
+
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                @if (Model.Reservation.CheckOutDate > DateTime.Now)
+                {
+                    <button id="btn_move_room" type="button" class="btn btn-primary" onclick="fnRoomAvailabilityMoveRoom()">Move Room</button>
+                }
+                else
+                {
+                    <button id="btn_move_room" type="button" class="btn btn-primary disabled">Move Room</button>
+                }
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="modal" id="modalMoveRoomReservationAccommodation" role="dialog" data-backdrop="false" data-keyboard="false">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Accommodation</h4>
+                <button type="button" class="close" onclick="$('#modalMoveRoomReservationAccommodation').modal('hide');"><img src="/media/local-images/icons/cancel_black.png"></button>
+            </div>
+            <div class="modal-body">
+                <div class="table-responsive table-with-scroll">
+                    <table id="tblMoveRoomResBlockDateRate" class="table table-dashboard dt-responsive nowrap">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th title="Room Rate Discount" class='text-align-right'>RM Disc.</th>
+                                <th title="Room Rate + Tax" class='text-align-right'>RM Rate + Tax</th>
+                                <th title="Food Charge + Tax" class='text-align-right'>Food + Tax</th>
+                                <th title="Food Discount" class='text-align-right'>Food Disc.</th>
+                                <th title="Maintanece + Tax" class='text-align-right'>Main. + Tax</th>
+                                <th title="Maintanece Discount" class='text-align-right'>Main. Disc.</th>
+                                <th title="Extra Charge" class='text-align-right'>Extra(s)</th>
+                                <th title="Discount Total" class='text-align-right'>Disc. Total</th>
+                                <th title="Total" class='text-align-right'>Total</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                        <tfoot></tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal" id="modalMoveRoomReservationServices" role="dialog" data-backdrop="false" data-keyboard="false">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Services</h4>
+                <button type="button" class="close" onclick="$('#modalMoveRoomReservationServices').modal('hide');"><img src="/media/local-images/icons/cancel_black.png"></button>
+            </div>
+            <div class="modal-body">
+                <div class="table-responsive table-with-scroll">
+                    <table id="tblMoveRoomReservationServiceList" class="table table-dashboard dt-responsive nowrap">
+                        <thead>
+                            <tr>
+                                <th>Services</th>
+                                <th>Date</th>
+                                <th class='text-align-center'>Qty</th>
+                                <th class='text-align-right'>Amount</th>
+                                <th class='text-align-right'>Tax</th>
+                                <th class='text-align-right'>Discount</th>
+                                <th class='text-align-right'>Total</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <p class="amount-for-deposit m-0 mx-3 ">₹ <span id="tblMoveRoomReservationServiceListTableTotal">0.00</span></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    var MoveRoomReservationCurrentResBlockDateRate = [];
+    var MoveRoomReservationCurrentReservationServiceList = [];
+    var PaymentORFolioBalance = 0;
+
+    var MoveRoomNewRoomID = "";
+    var MoveRoomNewRoomNo = "";
+    var MoveRoomNewRoomTypeID = "";
+    var MoveRoomNewRoomTypeName = "";
+
+    var tblRoomMoveRoomSelection = $('#tblRoomMoveRoomSelection').DataTable({});
+</script>
+
+<script>
+    function MoveRoom_fnddlPaymentMOPChange() {
+        $("#MoveRoom_ddlPaymentPaymentAcct").empty();
+        $("#MoveRoom_ddlPaymentPaymentAcct").append("<option value=''>Payment Acct</option>");
+        if ($("#MoveRoom_ddlPaymentMOP").val() !== "") {
+            let input = {
+                MOP_Term: $("#MoveRoom_ddlPaymentMOP").val(),
+                CompanyID: ""
+            }
+            $.ajax({
+                type: "POST",
+                data: JSON.stringify(input),
+                url: `${getBaseURL()}/Account/GetListByMOP`,
+                contentType: "application/json;charset=utf-8",
+                dataType: "json",
+                headers: {
+                    'Authorization': 'Bearer ' + getToken()
+                },
+                success: function (data) {
+                    if (data.statusCode === 401) {
+                        UnAuthorized();
+                    }
+                    else if (data.success) {
+                        if (data.data.length > 0) {
+                            for (key in data.data) {
+                                $("#MoveRoom_ddlPaymentPaymentAcct").append("<option value='" + data.data[key].acctID + "'>" + data.data[key].accountName + "</option>");
+                            }
+                        }
+                    }
+                },
+                error: function (response) {
+                    notify("error", "Error", response.message);
+                }
+            });
+        }
+    }
+
+    if ($("#dspReservationCheckInDate").text() != "") {
+        $("#dspReservationCheckInDate").text($.fn.datepicker.DPGlobal.formatDate(new Date($("#dspReservationCheckInDate").text()), getDateFormat(), "en"))
+    }
+
+    if ($("#dspReservationCheckOutDate").text() != "") {
+        $("#dspReservationCheckOutDate").text($.fn.datepicker.DPGlobal.formatDate(new Date($("#dspReservationCheckOutDate").text()), getDateFormat(), "en"))
+    }
+
+    function fnRoomIDChange() {
+        if ($("#Reservation_RoomID").val() !== "") {
+            $("#Reservation_RoomNo").val($("#Reservation_RoomID option:selected").text());
+        }
+    }
+
+    function fnSelectNewRoom(id, rtid, obj) {
+        $("#tblRoomMoveRoomSelection tr").removeClass("selected");
+        MoveRoomNewRoomID = id;
+        MoveRoomNewRoomNo = $(obj).attr("data-room");
+        MoveRoomNewRoomTypeID = rtid;
+        MoveRoomNewRoomTypeName = $(obj).attr("data-room-type");
+        $(obj).addClass("selected");
+    }
+
+    function fnRoomAvailabilityMoveRoom() {
+
+        if (getCounterID() == '' || getCounterID() == null) {
+            notify("error", "Error", "Please Login With Counter");
+            return false;
+        }
+        if (PaymentORFolioBalance > 0) {
+            $("#MoveRoom_txtPaymentAmount").val(PaymentORFolioBalance);
+            $("#MoveRoom_ddlPaymentMOP, #MoveRoom_ddlPaymentPaymentAcct, #MoveRoom_txtPaymentAmount, #MoveRoom_txtPaymentNotes").attr("required", "required");
+            $("#MoveRoom_ddlPaymentMOP, #MoveRoom_ddlPaymentPaymentAcct, #MoveRoom_txtPaymentAmount, #MoveRoom_txtPaymentNotes").addClass("required");
+        }
+
+        if (MoveRoomNewRoomID != "" && MoveRoomNewRoomNo != "") {
+            if (!$("#btnMoveRoomCalculateRates").hasClass("btn-danger")) {
+                $("#frmMoveRoom").valid();
+                if ($("#frmMoveRoom").valid() && $("#Reservation_ReservationID").val() != "" && $("#Reservation_RoomID").val() != "" && $("#Reservation_RoomTypeID").val() != "" && $("#Reservation_RateID").val() != "" && $("#txtMoveRoomRequestNote").val() != "") {
+                    if (MoveRoomNewRoomID != $("#Reservation_RoomID").val()) {
+
+                        BindSkeleton('line', $("#frmMoveRoom"));
+
+                        var ResBlockDateRate = [];
+                        var ResService = [];
+
+                        $("#tblMoveRoomResBlockDateRate tbody tr").each(function (i) {
+                            if ($(this).hasClass("new")) {
+                                if ($(this).find("input[name='ResBlockDateRate[" + i + "].ResBlockDateRateID']").val() === "") {
+                                    ResBlockDateRate.push({
+                                        ResBlockDateRateID: $(this).find("input[name='ResBlockDateRate[" + i + "].ResBlockDateRateID']").val(),
+                                        date: $(this).find("input[name='ResBlockDateRate[" + i + "].date']").val(),
+                                        RackRate: $(this).find("input[name='ResBlockDateRate[" + i + "].RackRate']").val(),
+                                        ExtraServiceAmt: $(this).find("input[name='ResBlockDateRate[" + i + "].ExtraServiceAmt']").val(),
+                                        FoodAmt: $(this).find("input[name='ResBlockDateRate[" + i + "].FoodAmt']").val(),
+                                        RackRateGST: $(this).find("input[name='ResBlockDateRate[" + i + "].RackRateGST']").val(),
+                                        ExtraServiceGST: $(this).find("input[name='ResBlockDateRate[" + i + "].ExtraServiceGST']").val(),
+                                        FoodChargeGST: $(this).find("input[name='ResBlockDateRate[" + i + "].FoodChargeGST']").val(),
+                                        TotalAmt: $(this).find("input[name='ResBlockDateRate[" + i + "].TotalAmt']").val(),
+                                        Extra: $(this).find("input[name='ResBlockDateRate[" + i + "].Extra']").val(),
+                                        DiscountAmt: $(this).find("input[name='ResBlockDateRate[" + i + "].DiscountAmt']").val(),
+                                        PostingAcctID: $(this).find("input[name='ResBlockDateRate[" + i + "].PostingAcctID']").val(),
+                                        RateCardDetailID: $(this).find("input[name='ResBlockDateRate[" + i + "].RateCardDetailID']").val(),
+                                        isDiscount: $(this).find("input[name='ResBlockDateRate[" + i + "].isDiscount']").val(),
+                                        ServiceDiscountAmt: $(this).find("input[name='ResBlockDateRate[" + i + "].ServiceDiscountAmt']").val(),
+                                        FoodDiscountAmt: $(this).find("input[name='ResBlockDateRate[" + i + "].FoodDiscountAmt']").val()
+                                    });
+                                }
+                            }
+                        });
+
+                        $("#tblMoveRoomReservationServiceList tbody tr").each(function (i) {
+                            if ($(this).hasClass("new")) {
+                                if ($(this).find("input[name='ResService[" + i + "].ResServiceID']").val() === "") {
+                                    ResService.push({
+                                        ResServiceID: $(this).find("input[name='ResService[" + i + "].ResServiceID']").val(),
+                                        date: $(this).find("input[name='ResService[" + i + "].date']").val(),
+                                        CompanyID: $(this).find("input[name='ResService[" + i + "].CompanyID']").val(),
+                                        PropertyID: $(this).find("input[name='ResService[" + i + "].PropertyID']").val(),
+                                        RateServiceID: $(this).find("input[name='ResService[" + i + "].RateServiceID']").val(),
+                                        ItemID: $(this).find("input[name='ResService[" + i + "].ItemID']").val(),
+                                        Amt: $(this).find("input[name='ResService[" + i + "].Amt']").val(),
+                                        TAX: $(this).find("input[name='ResService[" + i + "].TAX']").val(),
+                                        Total: $(this).find("input[name='ResService[" + i + "].Total']").val(),
+                                        Qty: $(this).find("input[name='ResService[" + i + "].Qty']").val(),
+                                        PostingAcctID: $(this).find("input[name='ResService[" + i + "].PostingAcctID']").val(),
+                                        ItemName: $(this).find("input[name='ResService[" + i + "].ItemName']").val(),
+                                        RateID: $(this).find("input[name='ResService[" + i + "].RateID']").val(),
+                                        ItemType_Term: $(this).find("input[name='ResService[" + i + "].ItemType_Term']").val(),
+                                        DiscountID: $(this).find("input[name='ResService[" + i + "].DiscountID']").val(),
+                                        DiscountAmt: $(this).find("input[name='ResService[" + i + "].DiscountAmt']").val(),
+                                    });
+                                }
+                            }
+                        })
+
+                        var NewRoomTypeID = $("#Reservation_RoomTypeID").val();
+                        var NewRoomTypeName = $("#Reservation_RoomTypeName").val();
+                        var NewRateID = $("#Reservation_RateID").val();
+
+                        if ($("#NewReservation_RoomTypeID").val() !== "") {
+                            NewRoomTypeID = $("#NewReservation_RoomTypeID").val();
+                            NewRoomTypeName = $("#NewReservation_RoomTypeID option:selected").text();
+                        }
+
+                        if ($("#NewReservation_RateID").val() !== "") {
+                            NewRateID = $("#NewReservation_RateID").val();
+                        }
+
+                        var input = {
+                            ReservationID: $("#Reservation_ReservationID").val(),
+                            OldRoomID: $("#Reservation_RoomID").val(),
+                            NewRoomID: MoveRoomNewRoomID,
+                            NewRoomNo: MoveRoomNewRoomNo,
+                            OldRoomTypeID: $("#Reservation_RoomTypeID").val(),
+                            NewRoomTypeID: NewRoomTypeID,
+                            NewRoomTypeName: NewRoomTypeName,
+                            NewRateID: NewRateID,
+                            RequestNote: $("#txtMoveRoomRequestNote").val(),
+                            UpdateLog: $("#Reservation_UpdateLog").val(),
+                            ResBlockDateRate: ResBlockDateRate,
+                            ResService: ResService,
+                            PaymentMOP: $("#MoveRoom_ddlPaymentMOP").val(),
+                            PaymentAcct: $("#MoveRoom_ddlPaymentPaymentAcct").val(),
+                            PaymentAmount: PaymentORFolioBalance,
+                            PaymentNotes: $("#MoveRoom_txtPaymentNotes").val(),
+                            CounterID: getCounterID()
+                        }
+
+                        var newjsonobj = [];
+
+                        newjsonobj.push({ "MoveRoom": input });
+                        var json = JSON.stringify(newjsonobj, 0, 4);
+
+                        $.ajax({
+                            type: "POST",
+                            data: JSON.stringify(input),
+                            url: `${getBaseURL()}/Reservation/ReservationMoveRoom`,
+                            contentType: "application/json;charset=utf-8",
+                            dataType: "json",
+                            headers: {
+                                'Authorization': 'Bearer ' + getToken()
+                            },
+                            beforeSend: function () {
+                                showSwitchDashboardSpinner('#btn_move_room');
+                            },
+                            success: function (data) {
+                                if (data.statusCode === 401) {
+                                    UnAuthorized();
+                                }
+                                else if (data.success) {
+                                    hideSpinner('#btn_move_room');
+                                    notify("success", "Success", data.message);
+
+                                    let actionData = {
+                                        CompanyID: getEncryptedCompanyID(),
+                                        PropertyID: gePropertyID(),
+                                        AssociationID: $("#Reservation_ReservationID").val(),
+                                        UserID: getUserID(),
+                                        PageURL: window.location.href,
+                                        AssociationType_Term: 'RESERVATION',
+                                        OperationType_Term: "MOVE ROOM",
+                                        EntityName: 'res_reservation',
+                                        APIName: `${getBaseURL()}/Reservation/ReservationMoveRoom`,
+                                        MethodName: 'res_moveroom_MoveRoomOperation',
+                                        NewJSON: json,
+                                        OldJSON: $("#jsonOldData").val(),
+                                        Narration: 'Reservation ' + $("#Reservation_ReservationNo").val() + 'is Move Room'
+                                    }
+                                    actionLog(actionData);
+
+                                    $('#divMoveRoomContainer').parent('div.modal').modal('hide');
+                                    $('#divMoveRoomContainer').parent('div.modal').html('');
+                                    if (window.location.pathname.toUpperCase() === "/FRONTDESK/RESERVATION/ROOMAVAILABILITY") {
+                                        fnSearch()
+                                    }
+                                    else if (window.location.pathname.toUpperCase() === "/FRONTDESK/FOLIO/VIEWFOLIO") {
+                                        GetFolioDetail();
+                                    }
+                                    else if (window.location.pathname.toUpperCase() === "/FRONTDESK/FOLIO/LIST") {
+                                        fnSearch();
+                                    }
+                                    else if (window.location.pathname.toUpperCase() === "/FRONTDESK/CHECKOUT/LIST") {
+                                        var todayDate = $.fn.datepicker.DPGlobal.formatDate(new Date(), getDateFormat(), "en")
+                                        checkOutDepartureList(todayDate);
+                                    }
+                                    else if (window.location.pathname.toUpperCase() === "/FRONTDESK/DASHBOARD/INDEX") {
+                                        var todayDate = $.fn.datepicker.DPGlobal.formatDate(new Date(), getDateFormat(), "en")
+                                        DepartureList(todayDate, "");
+                                        DepartureList($("#datesValue").val(), "#arrival-departure-popup");
+                                        NoticeManagementList(todayDate);
+                                    }
+
+                                    if ($("#divReservationSearchReservation").length > 0) {
+                                        fnReservationSearchSearch()
+                                    }
+
+                                }
+                                else {
+                                    notify("error", "Error", data.message);
+                                    hideSpinner('#btn_move_room');
+                                }
+                                RemoveSkeleton($("#frmMoveRoom"));
+                            },
+                            error: function (response) {
+                                notify("error", "Error", response.message);
+                                RemoveSkeleton($("#frmMoveRoom"));
+                                hideSpinner('#btn_move_room');
+                            }
+                        });
+                    }
+                    else {
+                        notify("error", "Error", "Current room# and new room# are same, not able to move in same room");
+                    }
+                }
+            }
+            else {
+                notify("error", "Error", "You can not submit reservation before calculate rates");
+            }
+        }
+        else {
+            notify("error", "Error", "Select new room from above list");
+        }
+    }
+</script>
+
+<script>
+    function fnMoveRoomRoomTypeIDChange() {
+        fnMoveRoomIndicateRecalculateRateCard(true);
+        fnMoveRoomGetCalculateAllVacantRoom();
+        fnMoveRoomGetRateCard();
+        MoveRoomBindGetAllVacantRoom();
+        if ($("#NewReservation_RoomTypeID").val() !== "") {
+            $("#NewReservation_RoomTypeName").val($("#NewReservation_RoomTypeID option:selected").text());
+        }
+    }
+
+    function fnMoveRoomRateIDChange() {
+        fnMoveRoomIndicateRecalculateRateCard(true);
+    }
+
+    function fnMoveRoomGetCalculateAllVacantRoom() {
+        if ($("#NewReservation_RoomTypeID").val() !== "" && $("#Reservation_CheckInDate").val() !== "" && $("#Reservation_CheckOutDate").val() !== "") {
+            let input = {
+                RoomTypeID: $("#NewReservation_RoomTypeID").val(),
+                CheckInDate: $("#Reservation_CheckInDate").val(),
+                CheckOutDate: $("#Reservation_CheckOutDate").val()
+            };
+
+            $.ajax({
+                type: "POST",
+                data: JSON.stringify(input),
+                url: `${getBaseURL()}/Room/GetCalculateAllVacantRoom`,
+                contentType: "application/json;charset=utf-8",
+                dataType: "json",
+                headers: {
+                    'Authorization': 'Bearer ' + getToken()
+                },
+                success: function (data) {
+                    if (data.statusCode === 401) {
+                        UnAuthorized();
+                    }
+                    else if (data.success) {
+                        if (data.data.length > 0) {
+                            $("#lblMoveRoomResAvailableRoom").text(data.data[0].VacantRooms + " AVL");
+                        }
+                    }
+                },
+                error: function (response) {
+                    notify("error", "Error", response.message);
+                }
+            });
+        }
+        else {
+            $("#lblMoveRoomResAvailableRoom").text("");
+        }
+    }
+
+    function fnMoveRoomIndicateRecalculateRateCard(ChangeInReservation) {
+        if (ChangeInReservation) {
+            $("#btnMoveRoomCalculateRates").addClass("btn-danger height-for-dangerbtn");
+            $("#btnMoveRoomCalculateRates").removeClass("btn-primary");
+        }
+        else {
+            $("#btnMoveRoomCalculateRates").addClass("btn-primary");
+            $("#btnMoveRoomCalculateRates").removeClass("btn-danger height-for-dangerbtn");
+        }
+    }
+
+    function fnMoveRoomGetRateCard() {
+        $("#NewReservation_RateID").empty();
+        $("#NewReservation_RateID").append("<option value=''>Rate Card(s)</option>");
+        if ($("#Reservation_StayType_Term").val() !== "" && $("#NewReservation_RoomTypeID").val() !== "") {
+            let input = {
+                RateType_Term: "Room Rate",
+                StayType_Term: $("#Reservation_StayType_Term").val(),
+                RoomTypeID: $("#NewReservation_RoomTypeID").val(),
+                PageNum: 1,
+                PageSize: 1500
+            };
+
+            $.ajax({
+                type: "POST",
+                data: JSON.stringify(input),
+                url: `${getBaseURL()}/RateCard/GetRateCardListDDL`,
+                contentType: "application/json;charset=utf-8",
+                dataType: "json",
+                headers: {
+                    'Authorization': 'Bearer ' + getToken()
+                },
+                success: function (data) {
+                    if (data.statusCode === 401) {
+                        UnAuthorized();
+                    }
+                    else if (data.success) {
+                        if (data.data.length > 0) {
+                            for (key in data.data) {
+                                $("#NewReservation_RateID").append("<option value='" + data.data[key].rateID + "'>" + data.data[key].rateName + "</option>");
+                            }
+
+                            if (ResConfig_DefaultRateID() !== "") {
+                                $("#NewReservation_RateID").val(ResConfig_DefaultRateID());
+                            }
+                        }
+                    }
+                },
+                error: function (response) {
+                    notify("error", "Error", response.message);
+                }
+            });
+        }
+    }
+
+    function MoveRoomBindGetAllVacantRoom() {
+        tblRoomMoveRoomSelection.destroy();
+        $("#tblRoomMoveRoomSelection tbody").empty();
+        MoveRoomNewRoomID = "";
+        MoveRoomNewRoomNo = "";
+        MoveRoomNewRoomTypeID = "";
+        MoveRoomNewRoomTypeName = "";
+
+        if ($("#NewReservation_RoomTypeID").val() !== "" && $("#Reservation_CheckInDate").val() !== "" && $("#Reservation_CheckOutDate").val() !== "") {
+            let inputRm = {
+                RoomTypeID: $("#NewReservation_RoomTypeID").val(),
+                CheckInDate: $("#Reservation_CheckInDate").val(),
+                CheckOutDate: $("#Reservation_CheckOutDate").val(),
+                IsForTotal: false,
+                ReservationIDs: $("#Reservation_ReservationID").val()
+            };
+            $.ajax({
+                type: "POST",
+                data: JSON.stringify(inputRm),
+                url: `${getBaseURL()}/Room/GetAllVacantRoom`,
+                contentType: "application/json;charset=utf-8",
+                dataType: "json",
+                headers: {
+                    'Authorization': 'Bearer ' + getToken()
+                },
+                success: function (data) {
+                    if (data.statusCode === 401) {
+                        UnAuthorized();
+                    }
+                    else if (data.success) {
+                        if (data.data.length > 0) {
+                            for (key in data.data) {
+                                $("#tblRoomMoveRoomSelection tbody").append("<tr data-room='" + data.data[key].RoomNo + "' data-room-type='" + data.data[key].RoomTypeName + "' onclick=fnSelectNewRoom('" + data.data[key].RoomID + "','" + data.data[key].RoomTypeID + "',this)><td>" + data.data[key].RoomNo + "</td><td>" + data.data[key].RoomTypeName + "</td><td>" + data.data[key].NoBeds + "</td><td>" + data.data[key].WingFloor + "</td></tr>")
+                            }
+
+                        }
+                    }
+                    tblRoomMoveRoomSelection = $('#tblRoomMoveRoomSelection').DataTable({});
+                },
+                error: function (response) {
+                    tblRoomMoveRoomSelection = $('#tblRoomMoveRoomSelection').DataTable({});
+                    notify("error", "Error", response.message);
+                }
+            });
+        }
+        else {
+            tblRoomMoveRoomSelection = $('#tblRoomMoveRoomSelection').DataTable({});
+        }
+    }
+</script>
+
+<script>
+    function MoveRoomfnCalculate_Rates(input) {
+        PaymentORFolioBalance = 0;
+        $("#tblMoveRoomResBlockDateRate tbody").empty();
+        BindSkeleton('line', $("#tblMoveRoomResBlockDateRate").parent());
+        $.ajax({
+            type: "POST",
+            data: JSON.stringify(input),
+            url: `${getBaseURL()}/ResBlockDateRate/GetResBlockDateRateCalculateRates`,
+            contentType: "application/json;charset=utf-8",
+            dataType: "json",
+            headers: {
+                'Authorization': 'Bearer ' + getToken()
+            },
+            success: function (data) {
+                if (data.success) {
+                    if (data.data.length > 0) {
+
+                        var FinalOBJ = [];
+                        var OldOBJ = MoveRoomReservationCurrentResBlockDateRate;
+
+                        for (key in OldOBJ) {
+                            if (new Date(OldOBJ[key].date.split("T")[0]) < new Date(("@DateTime.Now.Year") + "-" + ("@DateTime.Now.Month") + "-" + ("@(DateTime.Now.Day)"))) {
+                                FinalOBJ.push(OldOBJ[key]);
+                            }
+                        }
+                        var IsFlat = true;
+                        if ($("#Reservation_DiscountID").val() != "") {
+                            if (mrdl != undefined && mrdl != typeof (undefined) && mrdl != null && mrdl.length != 0) {
+                                var Discount = 0;
+                                /*var IsFlat = true;*/
+                                var MinStay = 0;
+                                var ApplicableMonths = "";
+                                var DiscountTransType = "";
+
+                                var Reservation_NoOfStay = data.data.length;
+                                if ($("#Reservation_NoOfStay").length != 0) {
+                                    if ($("#Reservation_NoOfStay").val() != "") {
+                                        Reservation_NoOfStay = parseFloat($("#Reservation_NoOfStay").val());
+                                    }
+                                }
+                                for (key in mrdl) {
+                                    if (mrdl[key].di == $("#Reservation_DiscountID").val()) {
+                                        Discount = mrdl[key].da;
+                                        IsFlat = mrdl[key].idf;
+
+                                        if (mrdl[key].ms != null && mrdl[key].ms != "") {
+                                            MinStay = parseFloat(mrdl[key].ms);
+                                        }
+
+                                        if (mrdl[key].am != null && mrdl[key].am != "") {
+                                            ApplicableMonths = "," + mrdl[key].am + ",";
+                                        }
+                                        if (mrdl[key].dtt != null && mrdl[key].dtt != "") {
+                                            DiscountTransType = mrdl[key].dtt;
+                                        }
+                                    }
+
+                                }
+                                if (MinStay <= Reservation_NoOfStay) {
+                                    for (key in data.data) {
+                                        if (ApplicableMonths != "") {
+                                            if (ApplicableMonths.indexOf("," + (parseInt(key) + 1) + ",") >= 0) {
+                                                data.data[key].isDiscount = true;
+                                                if (IsFlat) {
+                                                    //data.data[key].discountAmt = Discount;
+                                                    if (DiscountTransType == 'Food Charges') {
+                                                        data.data[key].foodDiscountAmt = Discount;
+                                                    }
+                                                    else if (DiscountTransType == 'All') {
+                                                        data.data[key].foodDiscountAmt = Discount;
+                                                        data.data[key].serviceDiscountAmt = Discount;
+                                                        data.data[key].discountAmt = Discount;
+                                                    }
+                                                    else if (DiscountTransType == 'Service Charges') {
+                                                        data.data[key].serviceDiscountAmt = Discount;
+                                                    }
+                                                    else if (DiscountTransType == 'Accommodation') {
+                                                        data.data[key].discountAmt = Discount;
+                                                    }
+
+                                                }
+                                                else {
+                                                    if (DiscountTransType == 'Food Charges') {
+                                                        data.data[key].foodDiscountAmt = ((data.data[key].foodAmt + data.data[key].foodChargeGST) * Discount) / 100;
+                                                    }
+                                                    else if (DiscountTransType == 'All') {
+                                                        data.data[key].foodDiscountAmt = ((data.data[key].foodAmt + data.data[key].foodChargeGST) * Discount) / 100;
+                                                        data.data[key].serviceDiscountAmt = ((data.data[key].extraServiceAmt + data.data[key].extraServiceGST) * Discount) / 100;
+                                                        data.data[key].discountAmt = ((data.data[key].rackRate + data.data[key].rackRateGST) * Discount) / 100;
+                                                    }
+                                                    else if (DiscountTransType == 'Service Charges') {
+                                                        data.data[key].serviceDiscountAmt = ((data.data[key].extraServiceAmt + data.data[key].extraServiceGST) * Discount) / 100;
+                                                    }
+                                                    else if (DiscountTransType == 'Accommodation') {
+                                                        data.data[key].discountAmt = ((data.data[key].rackRate + data.data[key].rackRateGST) * Discount) / 100;
+                                                    }
+                                                    //if (DiscountTransType == 'Accommodation' || DiscountTransType == 'All') {
+                                                    //    data.data[key].discountAmt = ((data.data[key].rackRate + data.data[key].rackRateGST) * Discount) / 100;
+                                                    //}
+                                                }
+                                            }
+                                        }
+                                        else {
+                                            data.data[key].isDiscount = true;
+                                            if (IsFlat) {
+                                                //data.data[key].discountAmt = Discount;
+                                                if (DiscountTransType == 'Food Charges') {
+                                                    data.data[key].foodDiscountAmt = Discount;
+                                                }
+                                                else if (DiscountTransType == 'All') {
+                                                    data.data[key].foodDiscountAmt = Discount;
+                                                    data.data[key].serviceDiscountAmt = Discount;
+                                                    data.data[key].discountAmt = Discount;
+                                                }
+                                                else if (DiscountTransType == 'Service Charges') {
+                                                    data.data[key].serviceDiscountAmt = Discount;
+                                                }
+                                                else if (DiscountTransType == 'Accommodation') {
+                                                    data.data[key].discountAmt = Discount;
+                                                }
+
+                                            }
+                                            else {
+                                                if (DiscountTransType == 'Food Charges') {
+                                                    data.data[key].foodDiscountAmt = ((data.data[key].foodAmt + data.data[key].foodChargeGST) * Discount) / 100;
+                                                }
+                                                else if (DiscountTransType == 'All') {
+                                                    data.data[key].foodDiscountAmt = ((data.data[key].foodAmt + data.data[key].foodChargeGST) * Discount) / 100;
+                                                    data.data[key].serviceDiscountAmt = ((data.data[key].extraServiceAmt + data.data[key].extraServiceGST) * Discount) / 100;
+                                                    data.data[key].discountAmt = ((data.data[key].rackRate + data.data[key].rackRateGST) * Discount) / 100;
+                                                }
+                                                else if (DiscountTransType == 'Service Charges') {
+                                                    data.data[key].serviceDiscountAmt = ((data.data[key].extraServiceAmt + data.data[key].extraServiceGST) * Discount) / 100;
+                                                }
+                                                else if (DiscountTransType == 'Accommodation') {
+                                                    data.data[key].discountAmt = ((data.data[key].rackRate + data.data[key].rackRateGST) * Discount) / 100;
+                                                }
+                                                //if (DiscountTransType == 'Accommodation' || DiscountTransType == 'All') {
+                                                //    data.data[key].discountAmt = ((data.data[key].rackRate + data.data[key].rackRateGST) * Discount) / 100;
+                                                //}
+                                                //data.data[key].discountAmt = ((data.data[key].rackRate + data.data[key].rackRateGST) * Discount) / 100;
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        var NewRowCount = 0;
+                        for (key in data.data) {
+
+                            var NewDataDate = new Date(data.data[key].date.split("T")[0]);
+                            var CurrentDate = new Date(("@DateTime.Now.Year") + "-" + ("@DateTime.Now.Month") + "-" + ("@(DateTime.Now.Day)"));
+                            if (NewRowCount == 0 && NewDataDate.getFullYear() == CurrentDate.getFullYear() && NewDataDate.getMonth() == CurrentDate.getMonth()) {
+
+                                var old_date = new Date(FinalOBJ[FinalOBJ.length - 1].date.split("T")[0]);
+
+                                var old_RackRate = FinalOBJ[FinalOBJ.length - 1].rackRate;
+                                var old_ExtraServiceAmt = FinalOBJ[FinalOBJ.length - 1].extraServiceAmt;
+                                var old_FoodAmt = FinalOBJ[FinalOBJ.length - 1].foodAmt;
+
+                                var old_RackRateGST = FinalOBJ[FinalOBJ.length - 1].rackRateGST;
+                                var old_ExtraServiceGST = FinalOBJ[FinalOBJ.length - 1].extraServiceGST;
+                                var old_FoodChargeGST = FinalOBJ[FinalOBJ.length - 1].foodChargeGST;
+
+                                var old_DiscountAmt = FinalOBJ[FinalOBJ.length - 1].discountAmt;
+                                var old_FoodDiscountAmt = FinalOBJ[FinalOBJ.length - 1].foodDiscountAmt;
+                                var old_ServiceDiscountAmt = FinalOBJ[FinalOBJ.length - 1].serviceDiscountAmt;
+
+                                var new_RackRate = data.data[key].rackRate;
+                                var new_ExtraServiceAmt = data.data[key].extraServiceAmt;
+                                var new_FoodAmt = data.data[key].foodAmt;
+
+                                var new_RackRateGST = data.data[key].rackRateGST;
+                                var new_ExtraServiceGST = data.data[key].extraServiceGST;
+                                var new_FoodChargeGST = data.data[key].foodChargeGST;
+
+                                var new_DiscountAmt = data.data[key].discountAmt;
+                                var new_FoodDiscountAmt = data.data[key].foodDiscountAmt;
+                                var new_ServiceDiscountAmt = data.data[key].serviceDiscountAmt;
+
+                                var BookingStartFrom = new Date(old_date.getFullYear(), old_date.getMonth(), old_date.getDate());
+                                /*var ThisMonthFirstDate = new Date(old_date.getFullYear(), old_date.getMonth(), 1);*/
+                                var ThisMonthLastDate = new Date(old_date.getFullYear(), old_date.getMonth(), 1);
+                                ThisMonthLastDate = new Date(ThisMonthLastDate.setMonth(ThisMonthLastDate.getMonth() + 1));
+                                ThisMonthLastDate = new Date(ThisMonthLastDate.setDate(ThisMonthLastDate.getDate() - 1));
+
+                                //var NoOfDaysInThisMonth = Math.round(Math.abs((ThisMonthFirstDate - ThisMonthLastDate) / (24 * 60 * 60 * 1000)));
+                                var NoOfDayPastInThisMonth = Math.round(Math.abs((BookingStartFrom - new Date(("@DateTime.Now.Year") + "-" + ("@DateTime.Now.Month") + "-" + ("@(DateTime.Now.Day)"))) / (24 * 60 * 60 * 1000)));
+
+                                var NoOfDayRemainingInThisMonth = 0;
+                                var NoOfDaysBookingInThisMonth = Math.round(Math.abs((BookingStartFrom - ThisMonthLastDate) / (24 * 60 * 60 * 1000))) + 1;
+
+                                //if (NoOfDaysInThisMonth == 28 && NoOfDaysInThisMonth == 29 && NoOfDaysInThisMonth == 31) {
+                                //    NoOfDaysInThisMonth = 30;
+                                //    if (NoOfDayPastInThisMonth == 28 && NoOfDayPastInThisMonth == 29 && NoOfDayPastInThisMonth == 31) {
+                                //        NoOfDayPastInThisMonth = 30;
+                                //    }
+                                //    if (NoOfDayPastInThisMonth == 28 && NoOfDayPastInThisMonth == 29 && NoOfDayPastInThisMonth == 31) {
+                                //        NoOfDayPastInThisMonth = 30;
+                                //    }
+                                //}
+
+                                NoOfDayRemainingInThisMonth = NoOfDaysBookingInThisMonth - NoOfDayPastInThisMonth;
+
+                                var PastDays_RackRate = (old_RackRate / NoOfDaysBookingInThisMonth) * NoOfDayPastInThisMonth;
+                                var PastDays_ExtraServiceAmt = (old_ExtraServiceAmt / NoOfDaysBookingInThisMonth) * NoOfDayPastInThisMonth;
+                                var PastDays_FoodAmt = (old_FoodAmt / NoOfDaysBookingInThisMonth) * NoOfDayPastInThisMonth;
+
+                                var PastDays_RackRateGST = (old_RackRateGST / NoOfDaysBookingInThisMonth) * NoOfDayPastInThisMonth;
+                                var PastDays_ExtraServiceGST = (old_ExtraServiceGST / NoOfDaysBookingInThisMonth) * NoOfDayPastInThisMonth;
+                                var PastDays_FoodChargeGST = (old_FoodChargeGST / NoOfDaysBookingInThisMonth) * NoOfDayPastInThisMonth;
+
+                                var PastDays_DiscountAmt = (old_DiscountAmt / NoOfDaysBookingInThisMonth) * NoOfDayPastInThisMonth;
+                                var PastDays_FoodDiscountAmt = (old_FoodDiscountAmt / NoOfDaysBookingInThisMonth) * NoOfDayPastInThisMonth;
+                                var PastDays_ServiceDiscountAmt = (old_ServiceDiscountAmt / NoOfDaysBookingInThisMonth) * NoOfDayPastInThisMonth;
+
+                                var RemainingAfterPastDays_RackRate = old_RackRate - PastDays_RackRate;
+                                var RemainingAfterPastDays_ExtraServiceAmt = old_ExtraServiceAmt - PastDays_ExtraServiceAmt;
+                                var RemainingAfterPastDays_FoodAmt = old_FoodAmt - PastDays_FoodAmt;
+
+                                var RemainingAfterPastDays_RackRateGST = old_RackRateGST - PastDays_RackRateGST;
+                                var RemainingAfterPastDays_ExtraServiceGST = old_ExtraServiceGST - PastDays_ExtraServiceGST;
+                                var RemainingAfterPastDays_FoodChargeGST = old_FoodChargeGST - PastDays_FoodChargeGST;
+
+                                var RemainingAfterPastDays_DiscountAmt = old_DiscountAmt - PastDays_DiscountAmt;
+                                var RemainingAfterPastDays_FoodDiscountAmt = old_FoodDiscountAmt - PastDays_FoodDiscountAmt;
+                                var RemainingAfterPastDays_ServiceDiscountAmt = old_ServiceDiscountAmt - PastDays_ServiceDiscountAmt;
+
+                                var NextDays_RackRate = (new_RackRate / NoOfDaysBookingInThisMonth) * NoOfDayRemainingInThisMonth;
+                                var NextDays_ExtraServiceAmt = (new_ExtraServiceAmt / NoOfDaysBookingInThisMonth) * NoOfDayRemainingInThisMonth;
+                                var NextDays_FoodAmt = (new_FoodAmt / NoOfDaysBookingInThisMonth) * NoOfDayRemainingInThisMonth;
+
+                                var NextDays_RackRateGST = (new_RackRateGST / NoOfDaysBookingInThisMonth) * NoOfDayRemainingInThisMonth;
+                                var NextDays_ExtraServiceGST = (new_ExtraServiceGST / NoOfDaysBookingInThisMonth) * NoOfDayRemainingInThisMonth;
+                                var NextDays_FoodChargeGST = (new_FoodChargeGST / NoOfDaysBookingInThisMonth) * NoOfDayRemainingInThisMonth;
+
+                                var NextDays_DiscountAmt = (new_DiscountAmt / NoOfDaysBookingInThisMonth) * NoOfDayRemainingInThisMonth;
+                                var NextDays_FoodDiscountAmt = (new_FoodDiscountAmt / NoOfDaysBookingInThisMonth) * NoOfDayRemainingInThisMonth;
+                                var NextDays_ServiceDiscountAmt = (new_ServiceDiscountAmt / NoOfDaysBookingInThisMonth) * NoOfDayRemainingInThisMonth;
+
+                                if (IsFlat) {
+                                    RemainingAfterPastDays_DiscountAmt = 0;
+                                    RemainingAfterPastDays_FoodDiscountAmt = 0;
+                                    RemainingAfterPastDays_ServiceDiscountAmt = 0;
+
+                                    NextDays_DiscountAmt = 0;
+                                    NextDays_FoodDiscountAmt = 0;
+                                    NextDays_ServiceDiscountAmt = 0;
+                                }
+
+                                var var_Year = "@DateTime.Now.Year.ToString()";
+                                var var_Month = "@DateTime.Now.Month.ToString()";
+                                var var_Date = "@DateTime.Now.Day.ToString()";
+
+                                data.data[key].date = "" + var_Year + "-" + var_Month + "-" + var_Date + "T00:00:00";
+                                data.data[key].rackRate = NextDays_RackRate;
+                                data.data[key].extraServiceAmt = NextDays_ExtraServiceAmt;
+                                data.data[key].foodAmt = NextDays_FoodAmt;
+
+                                data.data[key].rackRateGST = NextDays_RackRateGST;
+                                data.data[key].extraServiceGST = NextDays_ExtraServiceGST;
+                                data.data[key].foodChargeGST = NextDays_FoodChargeGST;
+
+                                data.data[key].discountAmt = NextDays_DiscountAmt + ((RemainingAfterPastDays_RackRate + RemainingAfterPastDays_RackRateGST) - RemainingAfterPastDays_DiscountAmt);
+                                data.data[key].foodDiscountAmt = NextDays_FoodDiscountAmt + ((RemainingAfterPastDays_FoodAmt + RemainingAfterPastDays_FoodChargeGST) - RemainingAfterPastDays_FoodDiscountAmt);
+                                data.data[key].serviceDiscountAmt = NextDays_ServiceDiscountAmt + ((RemainingAfterPastDays_ExtraServiceAmt + RemainingAfterPastDays_ExtraServiceGST) - RemainingAfterPastDays_ServiceDiscountAmt);
+
+                                var RackRate = data.data[key].rackRate + data.data[key].rackRateGST;
+                                var FoodAmt = data.data[key].foodAmt + data.data[key].foodChargeGST;
+                                var FoodDisount = data.data[key].foodDiscountAmt;
+                                var ExtraServiceAmt = data.data[key].extraServiceAmt + data.data[key].extraServiceGST;
+                                var ServiceDisount = data.data[key].serviceDiscountAmt;
+                                var DiscountAmt = data.data[key].discountAmt;
+                                var TotalDiscountAmt = data.data[key].discountAmt + FoodDisount + ServiceDisount;
+
+                                var TotalCharge = parseFloat(RackRate) + parseFloat(FoodAmt) + parseFloat(ExtraServiceAmt) + data.data[key].extra;
+                                var TotalDiscount = parseFloat(DiscountAmt) + parseFloat(FoodDisount) + parseFloat(ServiceDisount)
+                                var Total = parseFloat(TotalCharge) - parseFloat(TotalDiscount);
+
+
+                                PaymentORFolioBalance = Total.toFixed(2);//Satish Thummar
+                                NewRowCount = NewRowCount + 1;
+                            }
+
+                            if (new Date(data.data[key].date.split("T")[0]) >= new Date(("@DateTime.Now.Year") + "-" + ("@DateTime.Now.Month") + "-" + ("@(DateTime.Now.Day)"))) {
+                                FinalOBJ.push(data.data[key]);
+                            }
+                            else {
+                                let index = FinalOBJ.findIndex(c => new Date(c.date).getFullYear() == new Date(data.data[key].date).getFullYear() && new Date(c.date).getMonth() == new Date(data.data[key].date).getMonth() && new Date(c.date).getDate() == new Date(data.data[key].date).getDate());
+                                if (index != null && index != typeof (undefined) && index >= 0) {
+                                    FinalOBJ[index].isDiscount = data.data[key].isDiscount;
+                                }
+                            }
+                        }
+                        data.data = FinalOBJ;
+                        MoveRoomfnBindtblResBlockDateRate(data);
+
+                        $("#MoveRoom_txtPaymentAmount").val(0);
+                        $("#MoveRoom_ddlPaymentMOP, #MoveRoom_ddlPaymentPaymentAcct, #MoveRoom_txtPaymentAmount, #MoveRoom_txtPaymentNotes").removeAttr("required");
+                        $("#MoveRoom_ddlPaymentMOP, #MoveRoom_ddlPaymentPaymentAcct, #MoveRoom_txtPaymentAmount, #MoveRoom_txtPaymentNotes").removeClass("required");
+                        $("#PaymentPartUI").hide();
+
+                        if (PaymentORFolioBalance > 0) {
+                            $("#MoveRoom_txtPaymentAmount").val(PaymentORFolioBalance);
+                            $("#MoveRoom_ddlPaymentMOP, #MoveRoom_ddlPaymentPaymentAcct, #MoveRoom_txtPaymentAmount, #MoveRoom_txtPaymentNotes").attr("required", "required");
+                            $("#MoveRoom_ddlPaymentMOP, #MoveRoom_ddlPaymentPaymentAcct, #MoveRoom_txtPaymentAmount, #MoveRoom_txtPaymentNotes").addClass("required");
+                            $("#PaymentPartUI").show();
+                        }
+                    }
+                }
+                RemoveSkeleton($("#tblMoveRoomResBlockDateRate").parent());
+            },
+            error: function (response) {
+                notify("error", "Error", response.message);
+                RemoveSkeleton($("#tblMoveRoomResBlockDateRate").parent());
+            }
+        });
+    }
+
+    function MoveRoomfnGetResBlockDateRateList(input) {;
+        if ($("#Reservation_ReservationID").val() !== "") {
+            BindSkeleton('line', $("#tblMoveRoomResBlockDateRate").parent());
+            $.ajax({
+                type: "POST",
+                data: JSON.stringify(input),
+                url: `${getBaseURL()}/ResBlockDateRate/GetResBlockDateRateListByReservationID`,
+                contentType: "application/json;charset=utf-8",
+                dataType: "json",
+                headers: {
+                    'Authorization': 'Bearer ' + getToken()
+                },
+                success: function (data) {
+                    if (data.success) {
+                        if (data.data.length > 0) {
+                            MoveRoomReservationCurrentResBlockDateRate = data.data;
+                            MoveRoomfnBindtblResBlockDateRate(data);
+                        }
+                    }
+                    RemoveSkeleton($("#tblMoveRoomResBlockDateRate").parent());
+                },
+                error: function (response) {
+                    notify("error", "Error", response.message);
+                    RemoveSkeleton($("#tblMoveRoomResBlockDateRate").parent());
+                }
+            });
+        }
+    }
+
+    function MoveRoomfnBindtblResBlockDateRate(data) {
+        var TableTotal = 0;
+        var TableRackRateTotal = 0;
+        var TableFoodAmtTotal = 0;
+        var TableExtraServiceAmtTotal = 0;
+        var TableExtraTotal = 0;
+        var TableDiscountAmtTotal = 0;
+        var TableFoodDiscountAmtTotal = 0;
+        var TableServiceDiscountAmtTotal = 0;
+        var TableTotalDiscountAmtTotal = 0;
+        //var ResBlockDates = "";
+
+        for (key in data.data) {
+            var RackRate = data.data[key].rackRate + data.data[key].rackRateGST;
+            var FoodAmt = data.data[key].foodAmt + data.data[key].foodChargeGST;
+            var FoodDisount = data.data[key].foodDiscountAmt;
+            var ExtraServiceAmt = data.data[key].extraServiceAmt + data.data[key].extraServiceGST;
+            var ServiceDisount = data.data[key].serviceDiscountAmt;
+            var DiscountAmt = data.data[key].discountAmt;
+            var TotalDiscountAmt = data.data[key].discountAmt + FoodDisount + ServiceDisount;
+
+            var TotalCharge = parseFloat(RackRate) + parseFloat(FoodAmt) + parseFloat(ExtraServiceAmt) + data.data[key].extra;
+            var TotalDiscount = parseFloat(DiscountAmt) + parseFloat(FoodDisount) + parseFloat(ServiceDisount)
+            var Total = parseFloat(TotalCharge) - parseFloat(TotalDiscount);
+
+
+            TableRackRateTotal = TableRackRateTotal + RackRate;
+            TableFoodAmtTotal = TableFoodAmtTotal + FoodAmt;
+            TableExtraServiceAmtTotal = TableExtraServiceAmtTotal + ExtraServiceAmt;
+            TableExtraTotal = TableExtraTotal + data.data[key].extra;
+            TableDiscountAmtTotal = TableDiscountAmtTotal + DiscountAmt;
+            TableFoodDiscountAmtTotal = TableFoodDiscountAmtTotal + FoodDisount;
+            TableServiceDiscountAmtTotal = TableServiceDiscountAmtTotal + ServiceDisount;
+            TableTotalDiscountAmtTotal = TableTotalDiscountAmtTotal + TotalDiscountAmt;
+            TableTotal = TableTotal + Total;
+
+            var Class = "";
+            if (data.data[key].resBlockDateRateID != "") {
+                Class = "old";
+            }
+            else {
+                Class = "new";
+            }
+
+            var tr = "<tr class='" + Class + "'>";
+            tr += "<td>" + $.fn.datepicker.DPGlobal.formatDate(new Date(data.data[key].date.split("T")[0]), getDateFormat(), "en") + "</td>";
+            tr += "<td class='text-align-right'>" + parseFloat(DiscountAmt).toFixed(2) + "</td>";
+            tr += "<td class='text-align-right'>" + parseFloat(RackRate).toFixed(2) + "</td>";
+            tr += "<td class='text-align-right'>" + parseFloat(FoodAmt).toFixed(2) + "</td>";
+            tr += "<td class='text-align-right'>" + parseFloat(FoodDisount).toFixed(2) + "</td>";
+            tr += "<td class='text-align-right'>" + parseFloat(ExtraServiceAmt).toFixed(2) + "</td>";
+            tr += "<td class='text-align-right'>" + parseFloat(ServiceDisount).toFixed(2) + "</td>";
+            tr += "<td class='text-align-right'>" + data.data[key].extra.toFixed(2) + "</td>";
+            tr += "<td class='text-align-right'>" + parseFloat(TotalDiscountAmt).toFixed(2) + "</td>";
+            tr += "<td class='text-align-right'>" + parseFloat(Total).toFixed(2) + "</td>";
+            tr += "<input name='ResBlockDateRate[" + key + "].date' type='hidden' value='" + data.data[key].date + "'>";
+            tr += "<input name='ResBlockDateRate[" + key + "].RackRate' type='hidden' value='" + data.data[key].rackRate.toFixed(2) + "'>";
+            tr += "<input name='ResBlockDateRate[" + key + "].ExtraServiceAmt' type='hidden' value='" + data.data[key].extraServiceAmt.toFixed(2) + "'>";
+            tr += "<input name='ResBlockDateRate[" + key + "].FoodAmt' type='hidden' value='" + data.data[key].foodAmt.toFixed(2) + "'>";
+            tr += "<input name='ResBlockDateRate[" + key + "].RackRateGST' type='hidden' value='" + data.data[key].rackRateGST.toFixed(2) + "'>";
+            tr += "<input name='ResBlockDateRate[" + key + "].ExtraServiceGST' type='hidden' value='" + data.data[key].extraServiceGST.toFixed(2) + "'>";
+            tr += "<input name='ResBlockDateRate[" + key + "].FoodChargeGST' type='hidden' value='" + data.data[key].foodChargeGST.toFixed(2) + "'>";
+            tr += "<input name='ResBlockDateRate[" + key + "].TotalAmt' type='hidden' value='" + data.data[key].totalAmt.toFixed(2) + "'>";
+            tr += "<input name='ResBlockDateRate[" + key + "].Extra' type='hidden' value='" + data.data[key].extra.toFixed(2) + "'>";
+            tr += "<input name='ResBlockDateRate[" + key + "].DiscountAmt' type='hidden' value='" + data.data[key].discountAmt.toFixed(2) + "'>";
+            tr += "<input name='ResBlockDateRate[" + key + "].PostingAcctID' type='hidden' value='" + data.data[key].postingAcctID + "'>";
+            tr += "<input name='ResBlockDateRate[" + key + "].RateCardDetailID' type='hidden' value='" + data.data[key].rateCardDetailID + "'>";
+            tr += "<input name='ResBlockDateRate[" + key + "].ResBlockDateRateID' type='hidden' value='" + data.data[key].resBlockDateRateID + "'>";
+            tr += "<input name='ResBlockDateRate[" + key + "].isDiscount' type='hidden' value='" + data.data[key].isDiscount + "'>";
+            tr += "</tr>";
+            $("#tblMoveRoomResBlockDateRate tbody").append(tr);
+        }
+
+        $("#tblMoveRoomResBlockDateRate tfoot").empty();
+        var trfoot = "<tr>";
+        trfoot += "<th>Total</th>";
+        trfoot += "<th class='text-align-right'>" + TableDiscountAmtTotal.toFixed(2) + "</th>";
+        trfoot += "<th class='text-align-right'>" + TableRackRateTotal.toFixed(2) + "</th>";
+        trfoot += "<th class='text-align-right'>" + TableFoodAmtTotal.toFixed(2) + "</th>";
+        trfoot += "<th class='text-align-right'>" + TableFoodDiscountAmtTotal.toFixed(2) + "</th>";
+        trfoot += "<th class='text-align-right'>" + TableExtraServiceAmtTotal.toFixed(2) + "</th>";
+        trfoot += "<th class='text-align-right'>" + TableServiceDiscountAmtTotal.toFixed(2) + "</th>";
+        trfoot += "<th class='text-align-right'>" + TableExtraTotal.toFixed(2) + "</th>";
+        trfoot += "<th class='text-align-right'>" + TableTotalDiscountAmtTotal.toFixed(2) + "</th>";
+        trfoot += "<th class='text-align-right'>" + TableTotal.toFixed(2) + "</th>";
+        trfoot += "</tr>";
+        $("#tblMoveRoomResBlockDateRate tfoot").append(trfoot);
+        $("#tblMoveRoomResBlockDateRateTotalAndPopupOpen").text(TableTotal.toFixed(2));
+
+    }
+</script>
+
+<script>
+    function MoveRoomfnResserviceListCalculateServiceRates(input) {
+        $("#tblMoveRoomReservationServiceList tbody").empty();
+        BindSkeleton('line', $("#tblMoveRoomReservationServiceList").parent());
+        $.ajax({
+            type: "POST",
+            data: JSON.stringify(input),
+            url: `${getBaseURL()}/ResserviceList/ResserviceListCalculateServiceRates`,
+            contentType: "application/json;charset=utf-8",
+            dataType: "json",
+            headers: {
+                'Authorization': 'Bearer ' + getToken()
+            },
+            success: function (data) {
+                if (data.statusCode === 401) {
+                    UnAuthorized();
+                }
+                else if (data.success) {
+                    if (data.data.length > 0) {
+                        let ResBlockDateRate = [];
+                        $("#tblMoveRoomResBlockDateRate tbody tr").each(function (i) {
+                            ResBlockDateRate.push({
+                                date: $(this).find("input[name='ResBlockDateRate[" + i + "].date']").val(),
+                                discountAmt: parseFloat($(this).find("input[name='ResBlockDateRate[" + i + "].DiscountAmt']").val()),
+                                isDiscount: $(this).find("input[name='ResBlockDateRate[" + i + "].isDiscount']").val()
+                            });
+                        });
+                        var Reservation_NoOfStay = ResBlockDateRate.length;
+                        if ($("#Reservation_NoOfStay").length != 0) {
+                            if ($("#Reservation_NoOfStay").val() != "") {
+                                Reservation_NoOfStay = parseFloat($("#Reservation_NoOfStay").val());
+                            }
+                        }
+
+                        var FinalOBJ = [];
+                        var OldOBJ = MoveRoomReservationCurrentReservationServiceList;
+
+
+                        for (key in OldOBJ) {
+                            if (new Date(OldOBJ[key].date.split("T")[0]) < new Date(("@DateTime.Now.Year") + "-" + ("@DateTime.Now.Month") + "-" + ("@(DateTime.Now.Day)"))) {
+                                FinalOBJ.push(OldOBJ[key]);
+                            }
+                        }
+
+
+                        var Discount = 0;
+                        var IsFlat = true;
+                        var MinStay = 0;
+                        var DiscountTransType = "";
+                        for (key in mrdl) {
+                            if (mrdl[key].di == $("#Reservation_DiscountID").val()) {
+                                Discount = mrdl[key].da;
+                                IsFlat = mrdl[key].idf;
+
+                                if (mrdl[key].ms != null && mrdl[key].ms != "") {
+                                    MinStay = parseFloat(mrdl[key].ms);
+                                }
+
+                                if (mrdl[key].am != null && mrdl[key].am != "") {
+                                    ApplicableMonths = "," + mrdl[key].am + ",";
+                                }
+                                if (mrdl[key].dtt != null && mrdl[key].dtt != "") {
+                                    DiscountTransType = mrdl[key].dtt;
+                                }
+                            }
+
+                        }
+
+                        for (key in data.data) {
+                            let amount = 0;
+                            let amtTax = 0;
+                            let discountId = '';
+                            let discAmount = 0;
+                            if (MinStay <= Reservation_NoOfStay) {
+
+                                let index = ResBlockDateRate.findIndex(c => new Date(c.date).getFullYear() == new Date(data.data[key].date).getFullYear() && new Date(c.date).getMonth() == new Date(data.data[key].date).getMonth() && new Date(c.date).getDate() == new Date(data.data[key].date).getDate());
+                                if (index >= 0 && index != null) {
+                                    let rawData = ResBlockDateRate[index];
+                                    if (rawData.isDiscount == 'true') {
+                                        if (IsFlat) {
+                                            amount = data.data[key].amt - Discount;
+                                            if (DiscountTransType == 'Food Charges' && data.data[key].itemType_Term == 'Food' && data.data[key].rateID != null) {
+                                                discAmount = Discount;
+                                                discountId = $("#Reservation_DiscountID").val();
+                                                data.data[key].total = data.data[key].total - discAmount;
+                                            }
+                                            else if (DiscountTransType == 'Service Charges' && data.data[key].itemType_Term == 'Service' && data.data[key].rateID != null) {
+                                                discAmount = Discount;
+                                                discountId = $("#Reservation_DiscountID").val();
+                                                data.data[key].total = data.data[key].total - discAmount;
+                                            }
+                                            else if (DiscountTransType == 'All' && data.data[key].rateID != null) {
+                                                discAmount = Discount;
+                                                discountId = $("#Reservation_DiscountID").val();
+                                                data.data[key].total = data.data[key].total - discAmount;
+                                            }
+                                        }
+                                        else {
+                                            amount = ((data.data[key].amt) * Discount) / 100;
+                                            amtTax = ((data.data[key].tax) * Discount) / 100;
+                                            if (DiscountTransType == 'Food Charges' && data.data[key].itemType_Term == 'Food' && data.data[key].rateID != null) {
+                                                discAmount = amount + amtTax;
+                                                discountId = $("#Reservation_DiscountID").val();
+                                                data.data[key].total = data.data[key].total - discAmount;
+                                            }
+                                            else if (DiscountTransType == 'Service Charges' && (data.data[key].itemType_Term == 'Service' || data.data[key].itemType_Term == 'Laundry') && data.data[key].rateID != null) {
+                                                discAmount = amount + amtTax;
+                                                discountId = $("#Reservation_DiscountID").val();
+                                                data.data[key].total = data.data[key].total - discAmount;
+                                            }
+                                            else if (DiscountTransType == 'All' && data.data[key].rateID != null) {
+                                                discAmount = amount + amtTax;
+                                                discountId = $("#Reservation_DiscountID").val();
+                                                data.data[key].total = data.data[key].total - discAmount;
+                                            }
+                                        }
+                                        //if (data.data[key].discountAmt == 0 && data.data[key].discountID == null) {
+
+                                        //}
+                                        //else {
+                                        //    discAmount = data.data[key].discountAmt;
+                                        //    discountId = data.data[key].discountID;
+                                        //}
+                                    }
+                                }
+                            }
+
+                            data.data[key].discountAmt = discAmount;
+                            data.data[key].discountID = discountId;
+                        }
+
+                        var LastMonthDate = new Date();
+                        if (FinalOBJ.length != 0) {
+                            LastMonthDate = new Date(FinalOBJ[FinalOBJ.length - 1].date);
+                        }
+                        var BookingStartFrom = new Date(LastMonthDate.getFullYear(), LastMonthDate.getMonth(), LastMonthDate.getDate());
+                        /*var ThisMonthFirstDate = new Date(BookingStartFrom.getFullYear(), BookingStartFrom.getMonth(), 1);*/
+                        var ThisMonthLastDate = new Date(BookingStartFrom.getFullYear(), BookingStartFrom.getMonth(), 1);
+                        ThisMonthLastDate = new Date(ThisMonthLastDate.setMonth(ThisMonthLastDate.getMonth() + 1));
+                        ThisMonthLastDate = new Date(ThisMonthLastDate.setDate(ThisMonthLastDate.getDate() - 1));
+
+                        //var NoOfDaysInThisMonth = Math.round(Math.abs((ThisMonthFirstDate - ThisMonthLastDate) / (24 * 60 * 60 * 1000)));
+                        var NoOfDayPastInThisMonth = Math.round(Math.abs((BookingStartFrom - new Date(("@DateTime.Now.Year") + "-" + ("@DateTime.Now.Month") + "-" + ("@(DateTime.Now.Day)"))) / (24 * 60 * 60 * 1000)));
+
+                        var NoOfDayRemainingInThisMonth = 0;
+
+                        var NoOfDaysBookingInThisMonth = Math.round(Math.abs((BookingStartFrom - ThisMonthLastDate) / (24 * 60 * 60 * 1000))) + 1;
+
+                        //if (NoOfDaysInThisMonth == 28 && NoOfDaysInThisMonth == 29 && NoOfDaysInThisMonth == 31) {
+                        //    NoOfDaysInThisMonth = 30;
+                        //    if (NoOfDayPastInThisMonth == 28 && NoOfDayPastInThisMonth == 29 && NoOfDayPastInThisMonth == 31) {
+                        //        NoOfDayPastInThisMonth = 30;
+                        //    }
+                        //    if (NoOfDayPastInThisMonth == 28 && NoOfDayPastInThisMonth == 29 && NoOfDayPastInThisMonth == 31) {
+                        //        NoOfDayPastInThisMonth = 30;
+                        //    }
+                        //}
+
+                        NoOfDayRemainingInThisMonth = NoOfDaysBookingInThisMonth - NoOfDayPastInThisMonth;
+
+                        for (key in data.data) {
+                            if (new Date(data.data[key].date.split("T")[0]) >= new Date(("@DateTime.Now.Year") + "-" + ("@DateTime.Now.Month") + "-" + ("@(DateTime.Now.Day)"))) {
+                                FinalOBJ.push(data.data[key]);
+                            }
+                            else {
+
+                                var DataDate = new Date(data.data[key].date.split("T")[0]);
+                                if (LastMonthDate.getFullYear() == DataDate.getFullYear() && LastMonthDate.getMonth() == DataDate.getMonth() && LastMonthDate.getDate() == DataDate.getDate()) {
+                                    var PastDays_Amt = (data.data[key].amt / NoOfDaysBookingInThisMonth) * NoOfDayPastInThisMonth;
+                                    var PastDays_TAX = (data.data[key].tax / NoOfDaysBookingInThisMonth) * NoOfDayPastInThisMonth;
+                                    var PastDays_DiscountAmt = (data.data[key].discountAmt / NoOfDaysBookingInThisMonth) * NoOfDayPastInThisMonth;
+
+                                    var RemainingAfterPastDays_Amt = data.data[key].amt - PastDays_Amt;
+                                    var RemainingAfterPastDays_TAX = data.data[key].tax - PastDays_TAX;
+                                    var RemainingAfterPastDays_DiscountAmt = data.data[key].discountAmt - PastDays_DiscountAmt;
+
+                                    var NextDays_Amt = (data.data[key].amt / NoOfDaysBookingInThisMonth) * NoOfDayRemainingInThisMonth;
+                                    var NextDays_TAX = (data.data[key].tax  / NoOfDaysBookingInThisMonth) * NoOfDayRemainingInThisMonth;
+                                    var NextDays_DiscountAmt = (data.data[key].discountAmt / NoOfDaysBookingInThisMonth) * NoOfDayRemainingInThisMonth;
+
+                                    if (IsFlat) {
+                                        NextDays_DiscountAmt = 0;
+                                    }
+
+                                    var var_Year = "@DateTime.Now.Year.ToString()";
+                                    var var_Month = "@DateTime.Now.Month.ToString()";
+                                    var var_Date = "@DateTime.Now.Day.ToString()";
+
+                                    data.data[key].date = "" + var_Year + "-" + var_Month + "-" + var_Date + "T00:00:00";
+                                    data.data[key].amt = NextDays_Amt;
+                                    data.data[key].tax = NextDays_TAX;
+                                    data.data[key].discountAmt = NextDays_DiscountAmt + ((RemainingAfterPastDays_Amt + RemainingAfterPastDays_TAX) - RemainingAfterPastDays_DiscountAmt);
+                                    data.data[key].total = (data.data[key].amt + data.data[key].tax) - data.data[key].discountAmt;
+                                    FinalOBJ.push(data.data[key]);
+                                }
+                            }
+                        }
+                        data.data = FinalOBJ;
+                    }
+                    MoveRoomfnBindtblReservationServiceList(data);
+                }
+                RemoveSkeleton($("#tblMoveRoomReservationServiceList").parent());
+            },
+            error: function (response) {
+                notify("error", "Error", response.message);
+                RemoveSkeleton($("#tblMoveRoomReservationServiceList").parent());
+            }
+        });
+    }
+
+    function MoveRoomfnGetResServiceList(input) {
+        $("#tblMoveRoomReservationServiceList tbody").empty();
+        if (input.ReservationID !== "") {
+            BindSkeleton('line', $("#tblMoveRoomReservationServiceList").parent());
+            $.ajax({
+                type: "POST",
+                data: JSON.stringify(input),
+                url: `${getBaseURL()}/ResserviceList/GetResserviceListByReservationID`,
+                contentType: "application/json;charset=utf-8",
+                dataType: "json",
+                headers: {
+                    'Authorization': 'Bearer ' + getToken()
+                },
+                success: function (data) {
+                    if (data.statusCode === 401) {
+                        UnAuthorized();
+                    }
+                    else if (data.success) {
+                        if (data.data.length > 0) {
+                            MoveRoomReservationCurrentReservationServiceList = data.data;
+                            MoveRoomfnBindtblReservationServiceList(data);
+                        }
+                    }
+                    RemoveSkeleton($("#tblMoveRoomReservationServiceList").parent());
+                },
+                error: function (response) {
+                    notify("error", "Error", response.message);
+                    RemoveSkeleton($("#tblMoveRoomReservationServiceList").parent());
+                }
+            });
+        }
+    }
+
+    function MoveRoomfnBindtblReservationServiceList(data) {
+        var tblReservationServiceListTableTotal = 0;
+
+
+        for (key in data.data) {
+            var Class = "";
+            if (data.data[key].resServiceID != "") {
+                Class = "old";
+            }
+            else {
+                Class = "new";
+            }
+
+            var tr = "<tr class='" + Class+"'>";
+            tr += "<td>" + data.data[key].itemName + "</td>";
+            tr += "<td>" + $.fn.datepicker.DPGlobal.formatDate(new Date(data.data[key].date.split("T")[0]), getDateFormat(), "en") + "</td>";
+            tr += "<td class='text-align-center'>" + data.data[key].qty + "</td>";
+            tr += "<td class='text-align-right'>" + data.data[key].amt.toFixed(2) + "</td>";
+            tr += "<td class='text-align-right'>" + data.data[key].tax.toFixed(2) + "</td>";
+            tr += "<td class='text-align-right'>" + data.data[key].discountAmt.toFixed(2) + "</td>";
+            tr += "<td class='text-align-right'>" + data.data[key].total.toFixed(2) + "</td>";
+            tr += "<input name='ResService[" + key + "].ResServiceID' type='hidden' value='" + data.data[key].resServiceID + "'>";
+            tr += "<input name='ResService[" + key + "].date' type='hidden' value='" + data.data[key].date + "'>";
+            tr += "<input name='ResService[" + key + "].CompanyID' type='hidden' value='" + data.data[key].companyID + "'>";
+            tr += "<input name='ResService[" + key + "].PropertyID' type='hidden' value='" + data.data[key].propertyID + "'>";
+            tr += "<input name='ResService[" + key + "].RateServiceID' type='hidden' value='" + data.data[key].rateServiceID + "'>";
+            tr += "<input name='ResService[" + key + "].ItemID' type='hidden' value='" + data.data[key].itemID + "'>";
+            tr += "<input name='ResService[" + key + "].Amt' type='hidden' value='" + data.data[key].amt.toFixed(2) + "'>";
+            tr += "<input name='ResService[" + key + "].TAX' type='hidden' value='" + data.data[key].tax.toFixed(2) + "'>";
+            tr += "<input name='ResService[" + key + "].Total' class='rowtotal' type='hidden' value='" + data.data[key].total.toFixed(2) + "'>";
+            tr += "<input name='ResService[" + key + "].Qty' type='hidden' value='" + data.data[key].qty + "'>";
+            tr += "<input name='ResService[" + key + "].PostingAcctID' type='hidden' value='" + data.data[key].postingAcctID + "'>";
+            tr += "<input name='ResService[" + key + "].ItemName' type='hidden' value='" + data.data[key].itemName + "'>";
+            tr += "<input name='ResService[" + key + "].RateID' type='hidden' value='" + data.data[key].rateID + "'>";
+            tr += "<input name='ResService[" + key + "].ItemType_Term' type='hidden' value='" + data.data[key].itemType_Term + "'>";
+            tr += "<input name='ResService[" + key + "].DiscountID' type='hidden' value='" + data.data[key].discountID + "'>";
+            tr += "<input name='ResService[" + key + "].DiscountAmt' type='hidden' value='" + data.data[key].discountAmt.toFixed(2) + "'>";
+            tr += "</tr>";
+
+
+            $("#tblMoveRoomReservationServiceList tbody").append(tr);
+        }
+        $("#tblMoveRoomReservationServiceList .rowtotal").each(function () {
+            tblReservationServiceListTableTotal = tblReservationServiceListTableTotal + parseFloat($(this).val());
+        });
+        $("#tblMoveRoomReservationServiceListTableTotal").text(parseFloat(tblReservationServiceListTableTotal).toFixed(2));
+        $("#tblMoveRoomReservationServiceListTotalAndPopupOpen").text(parseFloat(tblReservationServiceListTableTotal).toFixed(2));
+        MoveRoomUpdateResServiceNameKeyValues();
+    }
+
+    function MoveRoomUpdateResServiceNameKeyValues() {
+        $("#tblMoveRoomReservationServiceList tbody tr").each(function (i) {
+            $(this).find("input").each(function () {
+                $(this).attr("name", $(this).attr("name").replace(/\[\d+\]/g, '[' + i + ']'));
+            })
+        });
+    }
+</script>
+
+<script>
+    if ($("#Reservation_ReservationID").val() !== "") {
+        MoveRoomfnGetResBlockDateRateList({
+            ReservationID: $("#Reservation_ReservationID").val(),
+            CompanyID: "",
+            PropertyID: ""
+        });
+
+        MoveRoomfnGetResServiceList({
+            ReservationID: $("#Reservation_ReservationID").val(),
+            CompanyID: "",
+            PropertyID: ""
+        });
+    }
+
+    function fnMoveRoomCalculate_RatesAndServices() {
+        if (!$("#btnMoveRoomCalculateRates").hasClass("btn-danger")) {
+            notify("error", "Error", "Please change roomtype and ratecard for calculate rate");
+        }
+        else if ($("#NewReservation_RoomTypeID").val() !== "" && $("#Reservation_CheckInDate").val() !== "" && $("#Reservation_CheckOutDate").val() !== "" && $("#NewReservation_RateID").val() !== "" && MoveRoomReservationCurrentResBlockDateRate.length != 0) {
+
+            if ($("#NewReservation_RoomTypeID").val() !== "" && $("#Reservation_CheckInDate").val() !== "" && $("#Reservation_CheckOutDate").val() !== "" && $("#NewReservation_RateID").val() !== "" && MoveRoomReservationCurrentResBlockDateRate.length != 0) {
+                MoveRoomfnCalculate_Rates({
+                    RateID: $("#NewReservation_RateID").val(),
+                    RoomTypeID: $("#NewReservation_RoomTypeID").val(),
+                    CheckInDate: $("#Reservation_CheckInDate").val(),
+                    CheckOutDate: $("#Reservation_CheckOutDate").val()
+                });
+            }
+
+            if ($("#Reservation_CheckInDate").val() !== "" && $("#Reservation_CheckOutDate").val() !== "" && $("#NewReservation_RateID").val() !== "") {
+                MoveRoomfnResserviceListCalculateServiceRates({
+                    RateID: $("#NewReservation_RateID").val(),
+                    @*CheckInDate:new Date(("@DateTime.Now.Year") + "-" + ("@DateTime.Now.Month") + "-" + ("@(DateTime.Now.Day)")),*@
+                    CheckInDate: $("#Reservation_CheckInDate").val(),
+                    CheckOutDate: $("#Reservation_CheckOutDate").val(),
+                    RoomTypeID: $("#NewReservation_RoomTypeID").val()
+                });
+            }
+
+            fnMoveRoomIndicateRecalculateRateCard(false);
+        }
+        else {
+            notify("error", "Error", "All values are not filled for calculate rates");
+        }
+    }
+</script>

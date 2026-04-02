@@ -1,0 +1,81 @@
+﻿@model DBconnection.Model.MemberBankDetailModel;
+
+<div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+        <form id="frmMemberBankDetail" name="frmMemberBankDetail" action="javascript:;" method="post">
+
+            <!-- Modal Header -->
+            <div class="modal-header">
+                <h4 class="modal-title">Bank Info.</h4>
+                <div class="btn btn-sm btn-icon btn-active-color-primary popup-close-img">
+                    <span class="svg-icon svg-icon-1 " onclick="closeBankDetailModal()">
+                        <img src="~/media/local-images/icons/cancel_black.png" />
+
+                    </span>
+                </div>
+            </div>
+
+            <!-- Modal body -->
+            <div class="modal-body">
+                @Html.HiddenFor(c => c.MemberID)
+                @Html.HiddenFor(c => c.MemBankDetailID)
+                @Html.HiddenFor(c => c.UpdateLog)
+                <div class="row">
+                    <div class="col-12">
+                        <div class="row mt-3 align-items-center">
+                            <div class="col-4 mb-2">
+                                <label class="label-custom">Bank</label>
+                            </div>
+                            <div class="col-8 mb-2">
+                                @Html.TextBoxFor(c => c.ACBankName, new { @class = "input-field-custom" })
+                                @Html.ValidationMessageFor(c => c.ACBankName, "", new { @class = "text-danger" })
+                            </div>
+                            <div class="col-4 mb-2">
+                                <label class="label-custom">Bank Account No.</label>
+                            </div>
+                            <div class="col-8 mb-2">
+                                @Html.TextBoxFor(c => c.ACNo, new { @class = "input-field-custom" })
+                                @Html.ValidationMessageFor(c => c.ACNo, "", new { @class = "text-danger" })
+
+                            </div>
+
+                            <div class="col-4 mb-2">
+                                <label class="label-custom">Account Owner’s Name</label>
+                            </div>
+                            <div class="col-8 mb-2">
+                                @Html.TextBoxFor(c => c.ACHolderName, new { @class = "input-field-custom" })
+                                @Html.ValidationMessageFor(c => c.ACHolderName, "", new { @class = "text-danger" })
+
+                            </div>
+
+                            <div class="col-4 mb-2">
+                                <label class="label-custom">IFSC Code</label>
+                            </div>
+                            <div class="col-8 mb-2">
+                                @Html.TextBoxFor(c => c.ACIFSCCode, new { @class = "input-field-custom" })
+                                @Html.ValidationMessageFor(c => c.ACIFSCCode, "", new { @class = "text-danger" })
+
+                            </div>
+
+                            <div class="col-4 mb-2">
+                                <label class="label-custom">Branch Name</label>
+                            </div>
+                            <div class="col-8 mb-2">
+                                @Html.TextBoxFor(c => c.ACBranchName, new { @class = "input-field-custom" })
+                                @Html.ValidationMessageFor(c => c.ACBranchName, "", new { @class = "text-danger" })
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+            <div class="modal-footer">
+                <button type="button" class="btn cstm-secondary" onclick="closeBankDetailModal()">Cancel</button>
+                <button type="button" id="btn_member_bank_save" class="btn cstm-primary" onclick="fnCallSaveMemberBankDetails()">Save</button>
+            </div>
+        </form>
+
+    </div>
+</div>

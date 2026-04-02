@@ -1,0 +1,254 @@
+﻿@model DBconnection.Model.ViewModel.ReservationEnquiryViewModel;
+@{
+    ViewData["Title"] = "Enquiry";
+    Layout = "~/Views/Shared/_ReservationHeaderMenu.cshtml";
+}
+<form action="javascript:;" method="post" name="frmRoomEnquiry" id="frmRoomEnquiry">
+    @Html.HiddenFor(c => c.ReservationEnquiry.EnquiryID)
+    @Html.HiddenFor(c => c.ReservationEnquiry.InquiryNo)
+    @Html.HiddenFor(c => c.ReservationEnquiry.UpdateLog)
+    @Html.HiddenFor(c => c.ReservationEnquiry.TotalAccommodation)
+    @Html.HiddenFor(c => c.ReservationEnquiry.TotalFood)
+    @Html.HiddenFor(c => c.ReservationEnquiry.TotalMaintenace)
+    @Html.HiddenFor(c => c.ReservationEnquiry.TotalCharge)
+    @Html.HiddenFor(c => c.ReservationEnquiry.RoomTypeName)
+    @Html.HiddenFor(c => c.ReservationEnquiry.RefMemberID)
+    @Html.HiddenFor(c => c.MemBankDetail.MemberID)
+
+    <div class="content content-less-height d-flex flex-column flex-column-fluid">
+        <div class="container-fluid">
+            <div class="caption font-dark pull-left d-flex header-with-selections">
+                <div class="d-flex">
+                    <h1 class="main-header-name">Room Enquiry</h1>
+                </div>
+                @*<div class="d-flex align-items-center my-3">
+                        <label class="label-custom mr-3">Release<span class="text-danger font-weight-bold">*</span></label>
+                        @Html.TextBoxFor(c => c.ReservationEnquiry.DateOfEnquiry, new { @class = "input-field-custom datetimepicker", @tabindex = "1" })
+                        @Html.ValidationMessageFor(c => c.ReservationEnquiry.DateOfEnquiry, "", new { @class = "text-danger" })
+                    </div>*@
+
+            </div>
+
+            <div class="row">
+                <div class="col-xl-6 col-lg-12 col-md-12 col-sm-12 col-12">
+                    <div class="border-div">
+                        <h2 class="header-with-bg">Stay</h2>
+                        <div class="row mb-3">
+                            <div class="col-2">
+                                <label class="label-custom remove-whiteSpace">Arrival<span class="text-danger font-weight-bold">*</span></label>
+                            </div>
+                            <div class="col-4">
+                                @Html.TextBoxFor(c => c.ReservationEnquiry.CheckInDate, new { @class = "input-field-custom datetimepicker", @onchange = "fnCheckInDateChange()", @tabindex = "1" })
+                                @Html.ValidationMessageFor(c => c.ReservationEnquiry.CheckInDate, "", new { @class = "text-danger" })
+                            </div>
+                            <div class="col-2">
+                                <label class="label-custom remove-whiteSpace">Rate Card(s)<span class="text-danger font-weight-bold">*</span></label>
+                            </div>
+                            <div class="col-4">
+                                @Html.DropDownListFor(c => c.ReservationEnquiry.RateID, new SelectList(ViewBag.lstRateCard, "RateID", "RateName"), "Rate Card(s)", new { @onchange = "fnRateIDChange()", @tabindex = "6" })
+                                @Html.ValidationMessageFor(c => c.ReservationEnquiry.RateID, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-2">
+                                <label class="label-custom remove-whiteSpace">Stay Type<span class="text-danger font-weight-bold">*</span></label>
+                            </div>
+                            <div class="col-4">
+                                <div class="row">
+                                    <div class="col-6 pr-1">
+                                        @Html.DropDownListFor(c => c.ReservationEnquiry.StayType_Term, new SelectList(ViewBag.lstStayType, "TermName", "TermName"), "Stay Type", new { @onchange = "fnStayType_TermChange()", @tabindex = "2" })
+                                        @Html.ValidationMessageFor(c => c.ReservationEnquiry.StayType_Term, "", new { @class = "text-danger" })
+                                    </div>
+                                    <div class="col-6 pl-1">
+                                        @Html.TextBoxFor(c => c.ReservationEnquiry.NoOfStay, new { @class = "input-field-custom", @type = "number", @min = "1", @onchange = "fnNoOfStayChange()", @tabindex = "3" })
+                                        @Html.ValidationMessageFor(c => c.ReservationEnquiry.NoOfStay, "", new { @class = "text-danger" })
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-2">
+                                <label class="label-custom remove-whiteSpace">Room Type<span class="text-danger font-weight-bold">*</span></label>
+                            </div>
+                            <div class="col-4">
+                                <div class="row">
+                                    <div class="col-8">
+                                        @Html.DropDownListFor(c => c.ReservationEnquiry.RoomTypeID, new SelectList(ViewBag.lstRoomType, "RoomTypeID", "RoomTypeName"), "Room Type", new { @onchange = "fnRoomTypeIDChange()", @tabindex = "7" })
+                                        @Html.ValidationMessageFor(c => c.ReservationEnquiry.RoomTypeID, "", new { @class = "text-danger" })
+                                    </div>
+                                    <div class="col-4 p-0">
+                                        <label for="" id="lblEnquiryAvailableRoom" class="available-room"></label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-2">
+                                <label class="label-custom remove-whiteSpace">Departure<span class="text-danger font-weight-bold">*</span></label>
+                            </div>
+                            <div class="col-4">
+                                @Html.TextBoxFor(c => c.ReservationEnquiry.CheckOutDate, new { @class = "input-field-custom datetimepicker", @onchange = "fnCheckOutDateChange()", @tabindex = "4" })
+                                @Html.ValidationMessageFor(c => c.ReservationEnquiry.CheckOutDate, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-2">
+                                <label class="label-custom remove-whiteSpace">Sales Type</label>
+                            </div>
+                            <div class="col-4">
+                                @Html.DropDownListFor(c => c.ReservationEnquiry.SalesType_Term, new SelectList(ViewBag.lstSalesType, "Text", "Value"), "Select Sales Type", new { @tabindex = "5" })
+                            </div>
+                            <div class="col-2">
+                                <label class="label-custom remove-whiteSpace">Business Source</label>
+                            </div>
+                            <div class="col-4">
+                                @Html.DropDownListFor(c => c.ReservationEnquiry.SourceOfBusinesss_Term, new SelectList(ViewBag.lstSourceOfBusinesss, "Text", "Value"), "Select Business Source", new { @tabindex = "8" })
+                            </div>
+                        </div>
+
+
+                    </div>
+                </div>
+                <div class="col-xl-6 col-lg-12 col-md-12 col-sm-12 col-12">
+                    <div class="border-div" id="memberprofiledivcontainer">
+                        <div class="header-with-bg d-flex justify-content-between">
+                            <h2>Personal details</h2><div class="text-danger" id="divMemberDublicateMsgContainer" style="padding-right: 10px;"></div>
+                        </div>
+                        <div class="row">
+                            <div class="col-2 mb-3">
+                                <div class="d-flex align-items-center">
+                                    <label class="label-custom remove-whiteSpace mr-2">Title<span class="text-danger font-weight-bold">*</span></label>
+                                    @Html.DropDownListFor(c => c.ReservationEnquiry.Title, new SelectList(ViewBag.lstNameTitle, "Text", "Value"), "Title", new { @tabindex = "9" })
+                                </div>
+                                <div>
+                                    @Html.ValidationMessageFor(c => c.ReservationEnquiry.Title, "", new { @class = "text-danger" })
+                                </div>
+                            </div>
+                            <div class="col-9 mb-3">
+                                <div class="row">
+                                    <div class="col-6">
+                                        <div class="d-flex align-items-center">
+                                            <label class="label-custom remove-whiteSpace mr-3 width-100px">First name<span class="text-danger font-weight-bold">*</span></label>
+                                            @Html.TextBoxFor(c => c.ReservationEnquiry.FirstName, new { @class = "input-field-custom", @tabindex = "10" })
+                                        </div>
+                                        <div>
+                                            @Html.ValidationMessageFor(c => c.ReservationEnquiry.FirstName, "", new { @class = "text-danger" })
+                                        </div>
+                                    </div>
+                                    <div class="col-6">
+                                        <div class="d-flex align-items-center">
+                                            <label class="label-custom remove-whiteSpace mr-3 width-100px">Last name<span class="text-danger font-weight-bold">*</span></label>
+                                            @Html.TextBoxFor(c => c.ReservationEnquiry.LastName, new { @class = "input-field-custom", @tabindex = "11" })
+                                        </div>
+                                        <div>
+                                            @Html.ValidationMessageFor(c => c.ReservationEnquiry.LastName, "", new { @class = "text-danger" })
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-1 mb-3">
+                                <div class="button-group d-flex align-items-center">
+                                    @if (!string.IsNullOrEmpty(Model.ReservationEnquiry.RefMemberID))
+                                    {
+                                        <a style="padding: 3px 5px; line-height: 0px; margin: 0px 5px;" class="border-right-for-img position-relative" href="javascript:;" onclick="fnMemberSearchOpenModal('@Model.ReservationEnquiry.RefMemberID','#memberprofiledivcontainer')">
+                                            <img src="~/media/local-images/icons/add-user-icon.svg" />
+                                        </a>
+                                    }
+                                    else
+                                    {
+                                        <a style="padding: 3px 5px; line-height: 0px; margin: 0px 5px;" class="border-right-for-img position-relative" href="javascript:;" onclick="fnopenModalMemberSearch()">
+                                            <img src="~/media/local-images/icons/search-icon.svg" />
+                                        </a>
+                                        <a style="padding: 3px 5px; line-height: 0px; margin: 0px 5px;" class="border-right-for-img position-relative" href="javascript:;" onclick="fnClearMemberSelectionAllData();"><img src="~/media/local-images/icons/clear-iocn.svg" /></a>
+                                    }
+                                </div>
+                            </div>
+
+                            <div class="col-6 mb-3">
+                                <div class="d-flex align-items-center">
+                                    <label class="label-custom remove-whiteSpace width-100px" for="">Contact#<span class="text-danger font-weight-bold">*</span></label>
+                                    @Html.TextBoxFor(c => c.ReservationEnquiry.MobileNo, new { @class = "input-field-custom", @type = "text", @tabindex = "12" })
+                                </div>
+                                <div>
+                                    @Html.ValidationMessageFor(c => c.ReservationEnquiry.MobileNo, "", new { @class = "text-danger" })
+                                </div>
+                            </div>
+                            <div class="col-6 mb-3">
+                                <div class="d-flex align-items-center">
+                                    <label class="label-custom remove-whiteSpace width-100px" for="">Email<span class="text-danger font-weight-bold">*</span></label>
+                                    @Html.TextBoxFor(c => c.ReservationEnquiry.EMail, new { @class = "input-field-custom", @type = "email", @tabindex = "13" })
+                                </div>
+                                <div>
+                                    @Html.ValidationMessageFor(c => c.ReservationEnquiry.EMail, "", new { @class = "text-danger" })
+                                </div>
+                            </div>
+                            <div class="col-12 mb-3 d-flex align-items-center">
+                                <label class="label-custom remove-whiteSpace width-100px" for="">Address 1</label>
+                                @Html.TextAreaFor(c => c.ReservationEnquiry.Add1, new { @class = "input-field-custom-textarea", @rows = "2", @tabindex = "14" })
+                                @Html.ValidationMessageFor(c => c.ReservationEnquiry.Add1, "", new { @class = "text-danger" })
+                            </div>
+
+                            <div class="col-4 mb-3 d-flex align-items-center">
+                                <label class="label-custom remove-whiteSpace mr-3 width-100px" for="">City</label>
+                                @Html.TextBoxFor(c => c.ReservationEnquiry.City, new { @class = "input-field-custom", @tabindex = "15" })
+                                @Html.ValidationMessageFor(c => c.ReservationEnquiry.City, "", new { @class = "text-danger" })
+
+                            </div>
+                            <div class="col-4 mb-3 d-flex align-items-center">
+                                <label class="label-custom remove-whiteSpace mr-3 width-100px" for="">State</label>
+                                @Html.TextBoxFor(c => c.ReservationEnquiry.State, new { @class = "input-field-custom", @tabindex = "16" })
+                                @Html.ValidationMessageFor(c => c.ReservationEnquiry.State, "", new { @class = "text-danger" })
+
+                            </div>
+                            <div class="col-4 mb-3 d-flex align-items-center">
+                                <label class="label-custom remove-whiteSpace mr-3 width-100px" for="">Country</label>
+                                @Html.TextBoxFor(c => c.ReservationEnquiry.Country, new { @class = "input-field-custom", @tabindex = "17" })
+                                @Html.ValidationMessageFor(c => c.ReservationEnquiry.Country, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mt-4">
+                <div class="col-10">
+                    <div class="table-responsive">
+                        @Html.Partial("_EnquiryBlockDateRate")
+                    </div>
+                </div>
+                <div class="col-2">
+                    <a class="btn btn-primary w-100 br-0 my-1" id="btnCalculateRates" onclick="fnCalculate_RatesAndServices()">Calculate Rates</a>
+                    <a class="btn btn-primary w-100 br-0 my-1 disabled">Clear</a>
+                    @*<div class="d-flex align-items-center justify-content-end p-4">*@
+                        <button type="button" onclick="fnEnquiryAction('','CLOSE')" class="btn cstm-secondary w-100 br-0 my-1">Cancel</button>
+                        <button id="btn_save" class="btn cstm-primary w-100 br-0 my-1" onclick="fnSubmitEnquiry();">Save</button>
+                    @*</div>*@
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="modalMemberSearch" role="dialog" data-backdrop="false" data-keyboard="false">
+        <div class="modal-dialog modal-xl modal-dialog-centered">
+            <div class="modal-content">
+
+                <!-- Modal Header -->
+                <div class="modal-header">
+                    <h4 class="modal-title">Search Guest</h4>
+                    <button type="button" class="close" data-dismiss="modal"><img src="~/media/local-images/icons/cancel_black.png" /></button>
+                </div>
+                <!-- Modal body -->
+                <div class="modal-body">
+                    @Html.Partial("_MemberSearch")
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+
+<div class="modal" id="memberModal" role="dialog" data-backdrop="false" data-keyboard="false">
+
+</div>
+<div class="modal" id="memberHistoryModal" role="dialog" data-backdrop="false" data-keyboard="false"></div>
+
+<script src="~/view_Js/EnquiryDetails.js"></script>

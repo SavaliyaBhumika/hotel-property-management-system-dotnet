@@ -1,0 +1,146 @@
+﻿@model List<DBconnection.Model.MemberDocumentModel>
+
+<form id="frmDocumentModel" name="frmDocumentModel" action="javascript:;" method="post">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <!-- Modal Header -->
+            <div class="modal-header">
+                <h4 class="modal-title">Document Upload</h4>
+                <div class="btn btn-sm btn-icon btn-active-color-primary popup-close-img">
+                    <span class="svg-icon svg-icon-1 " onclick="closeDocumentModal()">
+                        <img src="~/media/local-images/icons/cancel_black.png" />
+
+                    </span>
+                </div>
+            </div>
+
+            <!-- Modal body -->
+            <div class="modal-body">
+                <div class="row m-0">
+
+                    @if (Model.Count > 0)
+                    {
+                        @for (int i = 0; i < Model.Count; i++)
+                        {
+                            @*@foreach (var docItem in Model)
+                                {*@
+                            @Html.HiddenFor(c => Model[i].UpdateLog)
+                            @Html.HiddenFor(c => Model[i].DocumentType_Term)
+                            @Html.HiddenFor(c => Model[i].AssociationType_Term)
+                            @Html.HiddenFor(c => Model[i].AssociattionID)
+                            @Html.HiddenFor(c => Model[i].MemberID)
+                            @Html.HiddenFor(c => Model[i].PropertyID)
+                            @Html.HiddenFor(c => Model[i].CompanyID)
+                            @Html.HiddenFor(c => Model[i].DocumentPath)
+                            @Html.HiddenFor(c => Model[i].RefDocumentID)
+                            @Html.HiddenFor(c => Model[i].Status_Term)
+                            @Html.HiddenFor(c => Model[i].DocumentID)
+                            @Html.HiddenFor(c => Model[i].DocumentTitle)
+                            @Html.HiddenFor(c => Model[i].FileName)
+                            @Html.HiddenFor(c => Model[i].IsActive)
+                            @Html.HiddenFor(c => Model[i].Status_Term)
+                            @Html.HiddenFor(c => Model[i].isDelete, new { id = "isDelete" + i })
+
+                            <div class="col-4">
+                                <h2 class="header-with-bg mb-3 d-flex align-items-center justify-content-between pr-2">
+                                    @Html.DisplayFor(c => Model[i].DocumentTitle, new { @class = "input-field-custom", @maxlength = "1", id = "DocumentTitle_" + i })
+                                    @if (!string.IsNullOrEmpty(Model[i].FileName)
+                                &&
+                               !string.IsNullOrEmpty(Model[i].OriginalDocumentPath))
+                                    {
+                                        <div class="dropdown dropleft show" id="@("action-menu")@i">
+                                            <a class="btn action-dropdown-btn p-0" href="#" role="button" id="dropdownMenuLink" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                <img src="../../media/local-images/icons/option-menu-icon.svg" />
+                                            </a>
+                                            <div class="dropdown-menu action-dropdown" aria-labelledby="dropdownMenuLink">
+
+                                                <ul>
+                                                    <li class="cursor_pointer" onclick="deleteMemberDocument('@Model[i].DocumentID','@Model[i].FileName','@Model[i].AssociattionID','@Model[i].DocumentTitle')"><a>Remove</a></li>
+
+                                                </ul>
+                                                <ul>
+                                                    @if ((@ViewBag.FileExtension as IEnumerable<string>).Any(c => c == Model[i].DocumentType_Term.ToLower()))
+                                                    {
+                                                        <li class="cursor_pointer">
+                                                            <a>
+                                                                <div onclick="documentViewer('@(Model[i].OriginalDocumentPath.Replace(@"\", @"\\"))', '@Model[i].DocumentTitle', '@Model[i].FileName', '@Model[i].DocumentNo','@Model[i].DocumentType_Term')">View</div>
+                                                            </a>
+                                                        </li>
+                                                    }
+                                                    else
+                                                    {
+                                                        <li class="cursor_pointer">
+                                                            <a>
+                                                                <div onclick="downloadDoc('@(Model[i].OriginalDocumentPath.Replace(@"\", @"\\"))', '@Model[i].DocumentType_Term') "> View</div>
+                                                            </a>
+                                                        </li>
+                                                    }
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    }
+                                </h2>
+                                <div class="row">
+                                    <div class="col-4">
+                                        @if (Model[i].DocumentTitle == "Aadhar Card")
+                                        {
+                                            <label class="label-custom">Aadhar#</label>
+                                        }
+                                        else if (Model[i].DocumentTitle == "Driving License")
+                                        {
+                                            <label class="label-custom">License#</label>
+                                        }
+                                        else if (Model[i].DocumentTitle == "Employment Card")
+                                        {
+                                            <label class="label-custom">Employee#</label>
+                                        }
+                                    </div>
+                                    <div class="col-8">
+                                        @Html.TextBoxFor(c => Model[i].DocumentNo, new { @class = "input-field-custom", id = "DocumentNo_" + i })
+                                    </div>
+
+                                </div>
+                                <div class="plus-box-for-doc mt-3" onclick="uploadDocument(@i)">
+
+                                    @if (!string.IsNullOrEmpty(Model[i].FileName)
+                       &&
+                      !string.IsNullOrEmpty(Model[i].OriginalDocumentPath))
+                                    {
+                                        @if (Model[i].DocumentTitle == "Aadhar Card")
+                                        {
+                                            <img class="adhar-card-img" src="~/media/local-images/adhar-card-sample-img.png" id="hideadhar_0" />
+                                        }
+                                        else if (Model[i].DocumentTitle == "Driving License")
+                                        {
+                                            <img class="adhar-card-img" src="~/media/local-images/driving-license.png" id="hideadhar_1" />
+                                        }
+                                        else if (Model[i].DocumentTitle == "Employment Card")
+                                        {
+                                            <img class="adhar-card-img" src="~/media/local-images/employment-card.png" id="hideadhar_2" />
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <img src="~/media/local-images/icons/plus-grey-icon.svg" id="@("hideadhar_")@i" />
+                                    }
+
+                                </div>
+                                @Html.TextBoxFor(c => Model[i].DocumentFileObj.DocumentFile, new { @type = "file", @accept = "image/png, image/jpeg, image/jpg", @class = "input-field-custom hide", id = "FileName_" + i, @onChange = "documentUpload(" + i + ",event)" })
+
+                            </div>
+                        }
+                    }
+
+                </div>
+            </div>
+
+
+            <div class="modal-footer">
+                <button type="button" class="btn cstm-secondary" onclick="closeDocumentModal()">Cancel</button>
+                <button id="btn_member_doc_save" type="button" class="btn cstm-primary" onclick="saveDocumentModal()">Save</button>
+            </div>
+        </div>
+    </div>
+</form>
+
+

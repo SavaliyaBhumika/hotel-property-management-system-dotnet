@@ -1,0 +1,81 @@
+﻿
+@model List<DBconnection.Model.FolioBookDetailViewModel>
+
+<div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content" id="myModalContent">
+        <div class="modal-header p-3">
+            <h2 id="Add" class="modal-heading">Folio Book Detail</h2>
+            <div class="btn btn-sm btn-icon btn-active-color-primary"
+                 style="height:25px; width:25px;">
+                <span class="svg-icon svg-icon-1 " onclick="closeDetailModal();">
+                    <img src="~/media/local-images/icons/cancel_black.png" />
+
+                </span>
+            </div>
+        </div>
+        <div class="modal-body m-0 p-3 pl-4">
+            <div class="table-responsive">
+                <table id="FolioBookDetail" class="table table-dashboard dt-responsive nowrap" width="100%" cellspacing="0">
+                    <thead>
+                        <tr>
+                            <th>Book#</th>
+                            <th>Entry Date</th>
+                            <th class="width-60px">Narration</th>
+                            <th>Account Name</th>
+                            <th>Debit</th>
+                            <th>Credit</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @{int iteration1 = 0;}
+                        @foreach (var item in Model)
+                        {
+                            if (iteration1 == 0)
+                            {
+                                <tr>
+                                    <td>@Model[iteration1].BookNo</td>
+                                    <td data-convert-date="@Model[iteration1].EntryDate">
+                                        @*@Html.Label(@item.Date.Value.ToString("dd - M - yy"))*@
+                                        @Model[iteration1].EntryDate
+                                    </td>
+                                    <td>
+                                        @Model[iteration1].Narration
+                                    </td>
+                                    <td>
+                                        @Model[iteration1].AccountName
+                                    </td>
+                                    <td>
+                                        @((Model[iteration1].DB == 0) ? null : Model[iteration1].DB)
+                                    </td>
+                                    <td>
+                                        @((Model[iteration1].CR == 0) ? null : Model[iteration1].CR)
+                                    </td>
+                                </tr>
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td>
+                                        @Model[iteration1].AccountName
+                                    </td>
+                                    <td>
+                                        @((Model[iteration1].DB == 0) ? null : Model[iteration1].DB)
+                                    </td>
+                                    <td>
+                                        @((Model[iteration1].CR == 0) ? null : Model[iteration1].CR)
+                                    </td>
+                                </tr>
+                            }
+
+                            iteration1 = iteration1 + 1;
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+</div>

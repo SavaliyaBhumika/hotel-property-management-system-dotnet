@@ -1,0 +1,46 @@
+﻿<div class="content d-flex flex-column flex-column-fluid">
+    <div class="container-fluid">
+        <div class="caption font-dark pull-left d-flex">
+            <h1 class="main-header-name">Ticket List</h1>
+            <a class="btn btn-circle btn-icon-only btn-default" onclick="openTicketModel('',true)"><i class="fas fa-plus-circle"></i></a>
+        </div>
+        <div class="container-fluid pt-4">
+            <div class="position-relative">
+                <div class="row mx-0">
+                    <div class="col-2 px-2">
+                        @Html.DropDownList("ddlTicketStatus", new SelectList(ViewBag.lstStatus, "Text", "Value"), "Ticket Status")
+                    </div>
+                    @*<div class="col-2 px-2">
+                            @Html.DropDownList("ddlVendorStatus", new SelectList(ViewBag.lstVendorStatus, "Text", "Value"), "Status")
+                        </div>*@
+                    <div class="col-3 px-2">
+                        <button onclick="GetStatusTicketList();" class="btn btn-primary searching-btns">
+                            <img src="~/media/local-images/icons/search-white-icon.svg" />
+                        </button>
+                        <button onclick="fnClearTicketSearch();" class="btn btn-primary searching-btns">
+                            <img src="~/media/local-images/icons/rotate-icon.svg" />
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="container-fluid pt-3">
+            <div class="table-responsive">
+                <table id="ticketListTable" class="table table-dashboard dt-responsive nowrap">
+                    <thead>
+                        <tr>
+                            <th>Title</th>
+                            <th>Generate By</th>
+                            <th>Related To</th>
+                            <th>Priority</th>
+                            <th>Status</th>
+                            <th>Room #</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+

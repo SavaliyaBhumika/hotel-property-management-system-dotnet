@@ -1,0 +1,50 @@
+﻿@model DBconnection.Model.SearchUserVM
+
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item">
+            <a href="#">User Setup</a>
+        </li>
+        <li class="breadcrumb-item">
+            <a class="cursor-pointer" href="@Url.Action("Index", "User")">User</a>
+        </li>
+        <li class="breadcrumb-item">@Html.DisplayFor(c => c.UserName)</li>
+    </ol>
+</nav>
+
+@Html.HiddenFor(c => c.CompanyID, new { @id = "companyID" })
+@Html.HiddenFor(c => c.PropertyID, new { @id = "propertyID" })
+@Html.HiddenFor(c => c.UserID, new { @id = "userID" })
+@Html.HiddenFor(c => c.PageNum, new { @id = "pageNum" })
+@Html.HiddenFor(c => c.PageSize, new { @id = "pageSize" })
+
+
+<div id="userEditMain"></div>
+
+@section scripts { 
+    <script src="~/view_Js/LocalStorage.js"></script>
+    <script src="~/view_Js/User.js"></script>
+    <script type="text/javascript">
+
+        $(document).ready(function () {
+            $('.selectpicker').selectpicker();
+            let companyID = $("#companyID").val();
+            let userID = $("#userID").val();
+
+            let input = new Object();
+            input.CompanyID = companyID;
+            input.UserID = userID;
+            input.Token = getToken();
+            input.PageNum = $("#pageNum").val();
+            input.PageSize = $("#pageSize").val();
+
+            editUserByID(input);
+
+
+        });
+         
+
+
+    </script>
+}

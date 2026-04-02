@@ -1,0 +1,74 @@
+﻿@model List<DBconnection.Model.RoleModel>
+
+
+
+@if (Model != null && Model.Count > 0)
+{
+    <table id="roletable" class="table table-dashboard dt-responsive nowrap" width="100%" cellspacing="0">
+        <thead>
+            <tr>
+                <th>Role Code</th>
+                <th>Role Name</th>
+                <th>Role Detail</th>
+                <th>User Type</th>
+                <th>Role Type </th>
+                <th class="action-width">Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            @{int iteration = 0;}
+            @foreach (var roleItem in Model)
+            {
+            <tr>
+                <td>@roleItem.RoleCode</td>
+                <td>@roleItem.RoleName</td>
+                <td>@roleItem.RoleDetail</td>
+                <td>@roleItem.UserType_Term</td>
+                <td>@roleItem.RoleType_Term</td>
+
+                <td class="text-align-right">
+                    @if (@roleItem.IsDafault != true)
+                    {
+
+                        <a class='btn table-btns table-update-button' href="@Url.Action("Edit", "Role", new { roleItem.CompanyID, roleItem.RoleID }) "></a>
+                        <a class='btn table-btns table-delete-button' id="itemObject_@(iteration)" data-itemObject='@Html.Raw(Json.Serialize(roleItem))' onclick="swtAlertDeleteRole(event, '@roleItem.RoleID','@roleItem.RoleName', '@roleItem.Updatelog',@iteration)" href="javascript:;"></a>
+
+                    }
+                </td>
+                </tr>
+                iteration = iteration + 1;
+            }
+        </tbody>
+    </table>
+}
+else
+{
+    <table id="dataNotFound" width="100%" cellspacing="0">
+        <tr>
+            <td>
+                <div class="no-reocrd-img " id="norecoadpage">
+                    <img src="~/media/Error-images/no-record-found.svg" />
+                </div>
+            </td>
+        </tr>
+    </table>
+}
+       
+
+   
+@section scripts
+    {
+    <script src="~/view_Js/Role.js"></script>
+    <script type="text/Javascript">
+        $(document).ready(function () {
+            $("#roletable").DataTable({
+                columnDefs: [
+                    { orderable: false, targets: -1 }
+                ]
+            });
+        });
+
+    </script>
+}
+
+

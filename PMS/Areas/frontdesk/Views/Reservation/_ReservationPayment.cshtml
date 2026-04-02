@@ -1,0 +1,248 @@
+﻿
+<div class="">
+    <div class="row">
+        <div class="col-4 mb-3">
+            <label class="label-custom">MOP</label>
+        </div>
+        <div class="col-8 mb-3">
+            @Html.DropDownList("ddlPaymentMOP", new SelectList(ViewBag.lstMOP, "TermName", "TermName"), "MOP", new { @onchange = "fnddlPaymentMOPChange();", @required = "required", @class = "required" })
+        </div>
+        <div class="col-4 mb-3">
+            <label class="label-custom">Payment Acct</label>
+        </div>
+        <div class="col-8 mb-3">
+            <select name="ddlPaymentPaymentAcct" id="ddlPaymentPaymentAcct" class="required" required>
+                <option value="">Payment Acct</option>
+            </select>
+        </div>
+        <div class="col-4 mb-3">
+            <label class="label-custom">Amount</label>
+        </div>
+        <div class="col-8 mb-3">
+            <input class="input-type-number text-align-right required" required type="number" name="txtPaymentAmount" id="txtPaymentAmount" value="0" min="0">
+        </div>
+        <div class="col-4 mb-3">
+            <label class="label-custom">Notes</label>
+        </div>
+        <div class="col-8 mb-3">
+            <textarea class="input-field-custom-textarea" name="txtPaymentNotes" id="txtPaymentNotes" rows="2"></textarea>
+        </div>
+    </div>
+</div>
+
+
+<script>
+    var ReservationPaymentAmt = 0;
+    function fnGetReservationCalculateCheckInPayment(input) {
+        BindSkeleton('line', $("#frmPayment").parent());
+        $.ajax({
+            type: "POST",
+            data: JSON.stringify(input),
+            url: `${getBaseURL()}/ReservationTransaction/CalculateCheckInPayment`,
+            contentType: "application/json;charset=utf-8",
+            dataType: "json",
+            headers: {
+                'Authorization': 'Bearer ' + getToken()
+            },
+            success: function (data) {
+                if (data.statusCode === 401) {
+                    UnAuthorized();
+                }
+                else if (data.success) {
+                    if (data.data.amt < 0) {
+                        if (input.IsForCheckIn) {
+                            var TotalFolioBalance = 0;
+                            if ($("#Reservation_FolioBalance").length > 0) {
+                                if ($("#Reservation_FolioBalance").val() !== "") {
+                                    TotalFolioBalance = parseFloat($("#Reservation_FolioBalance").val());
+                                }
+                            }
+                            $("#txtPaymentAmount").val(((data.data.amt * -1) - TotalFolioBalance).toFixed(2));
+                        }
+                        else {
+                            $("#txtPaymentAmount").val(data.data.amt * -1);
+                        }
+                        ReservationPaymentAmt = data.data.amt * -1;
+                    }
+                    else {
+                        if (input.IsForCheckIn) {
+                            var TotalFolioBalance = 0;
+                            if ($("#Reservation_FolioBalance").length > 0) {
+                                if ($("#Reservation_FolioBalance").val() !== "") {
+                                    TotalFolioBalance = parseFloat($("#Reservation_FolioBalance").val());
+                                }
+                            }
+                            $("#txtPaymentAmount").val((data.data.amt - TotalFolioBalance).toFixed(2));
+                        }
+                        else if (!input.IsForCheckIn && $('#isFolio').val()) {
+                            $("#txtPaymentAmount").val(0);
+                        }
+
+                        else {
+                            $("#txtPaymentAmount").val(data.data.amt);
+                        }
+
+                        ReservationPaymentAmt = data.data.amt;
+                    }
+                }
+                RemoveSkeleton($("#frmPayment").parent());
+            },
+            error: function (response) {
+                notify("error", "Error", response.message);
+                RemoveSkeleton($("#frmPayment").parent());
+            }
+        });
+    }
+
+    function fnSavePayment(ReservationID, FolioID, MemberID, ReservationNo) {
+        if (getCounterID() == '' || getCounterID() == null) {
+            notify("error", "Error", "Please Login With Counter");
+            return false;
+        }
+
+        $("#frmPayment").valid();
+        if ($("#frmPayment").valid() && $("#txtPaymentAmount").val() !== "" && $("#txtPaymentAmount").val() !== "0" && $("#ddlPaymentPaymentAcct").val() !== "" && $("#ddlPaymentMOP").val() !== "" && parseFloat($("#txtPaymentAmount").val()) > 0) {
+            BindSkeleton('line', $("#frmPayment").parent());
+            let input = {
+                ReservationID: ReservationID,
+                PaymentAcctID: $("#ddlPaymentPaymentAcct").val(),
+                MOP_Term: $("#ddlPaymentMOP").val(),
+                FolioID: FolioID,
+                MemberID: MemberID,
+                CounterID: getCounterID(),
+                Amt: parseFloat($("#txtPaymentAmount").val()),
+                Payment_Note: $("#txtPaymentNotes").val(),
+                UserName: getUserDisplayName()
+            };
+            var json = JSON.stringify(input, 0, 4);
+
+            $.ajax({
+                type: "POST",
+                data: JSON.stringify(input),
+                url: `${getBaseURL()}/ReservationTransaction/PaymentReceived`,
+                contentType: "application/json;charset=utf-8",
+                dataType: "json",
+                headers: {
+                    'Authorization': 'Bearer ' + getToken()
+                },
+                beforeSend: function () {
+                    showSwitchDashboardSpinner("#btn_res_payment_save");
+                },
+                success: function (data) {
+                    if (data.statusCode === 401) {
+                        UnAuthorized();
+                    }
+                    else if (data.success) {
+                        hideSpinner("#btn_res_payment_save");
+                        notify("success", "Success", data.message);
+
+                        var byteCharacters = atob(data.data.pdfArray);
+                        var byteNumbers = new Array(byteCharacters.length);
+                        for (var i = 0; i < byteCharacters.length; i++) {
+                            byteNumbers[i] = byteCharacters.charCodeAt(i);
+                        }
+                        var byteArray = new Uint8Array(byteNumbers);
+                        var blob = new Blob([byteArray], {
+                            type: 'application/pdf'
+                        });
+                        var url = window.URL.createObjectURL(blob);
+                        const downloadLink = document.createElement("a");
+                        downloadLink.href = url;
+                        downloadLink.target = "_blank";
+                        downloadLink.click();
+
+                        let actionData = {
+                            CompanyID: getEncryptedCompanyID(),
+                            PropertyID: gePropertyID(),
+                            AssociationID: ReservationID,
+                            UserID: getUserID(),
+                            PageURL: window.location.href,
+                            AssociationType_Term: 'RESERVATION',
+                            OperationType_Term: "PAYMENT RECEIVED",
+                            EntityName: 'res_reservation',
+                            APIName: `${getBaseURL()}/ReservationTransaction/PaymentReceived`,
+                            MethodName: 'acct_PaymentReceived',
+                            NewJSON: json,
+                            OldJSON: "",
+                            Narration: 'Reservation ' + ReservationNo + ' payment received'
+                        }
+                        actionLog(actionData);
+                        var TotalTakenPayment = parseFloat($("#txtPaymentAmount").val());
+                        ResetfrmPayment();
+                        if (window.location.pathname.toUpperCase() === "/FRONTDESK/RESERVATION/LIST" || window.location.pathname.toUpperCase() === "/FRONTDESK/DASHBOARD/INDEX" || window.location.pathname.toUpperCase() === "/FRONTDESK/CHECKOUT/LIST" || window.location.pathname.toUpperCase() === "/FRONTDESK/CHECKIN/LIST" || window.location.pathname.toUpperCase() === "/FRONTDESK/DAYEND/DAYEND") {
+                            if ($("#CheckInReservationPayment").length > 0) {
+
+                                if ($("#Reservation_FolioBalance").length > 0) {
+                                    if ($("#Reservation_FolioBalance").val() !== "") {
+                                        TotalTakenPayment = TotalTakenPayment + parseFloat($("#Reservation_FolioBalance").val());
+                                        $("#Reservation_FolioBalance").val(TotalTakenPayment);
+                                    }
+                                }
+                                if (TotalTakenPayment >= ReservationPaymentAmt) {
+                                    $("#CheckInReservationPaymentValidation").html('<div><img data-valid="true" src="../../media/local-images/icons/status-confirm.svg"> Payment have been taken</div>');
+                                }
+                                $("#CheckInReservationPayment").html(TotalTakenPayment);
+                            }
+                        }
+                        else if (window.location.pathname.toUpperCase() === "/FRONTDESK/FOLIO/VIEWFOLIO") {
+                            GetFolioDetail();
+                        }
+                        $("#ddlPaymentPaymentAcct").parents("div.modal:first").modal('hide');
+                    }
+
+                    RemoveSkeleton($("#frmPayment").parent());
+                },
+                error: function (response) {
+                    notify("error", "Error", response.message);
+                    RemoveSkeleton($("#frmPayment").parent());
+                    hideSpinner("#btn_res_payment_save");
+                }
+            });
+        }
+    }
+
+    function fnddlPaymentMOPChange() {
+        $("#ddlPaymentPaymentAcct").empty();
+        $("#ddlPaymentPaymentAcct").append("<option value=''>Payment Acct</option>");
+        if ($("#ddlPaymentMOP").val() !== "") {
+            let input = {
+                MOP_Term: $("#ddlPaymentMOP").val(),
+                CompanyID: ""
+            }
+            $.ajax({
+                type: "POST",
+                data: JSON.stringify(input),
+                url: `${getBaseURL()}/Account/GetListByMOP`,
+                contentType: "application/json;charset=utf-8",
+                dataType: "json",
+                headers: {
+                    'Authorization': 'Bearer ' + getToken()
+                },
+                success: function (data) {
+                    if (data.statusCode === 401) {
+                        UnAuthorized();
+                    }
+                    else if (data.success) {
+                        if (data.data.length > 0) {
+                            for (key in data.data) {
+                                $("#ddlPaymentPaymentAcct").append("<option value='" + data.data[key].acctID + "'>" + data.data[key].accountName + "</option>");
+                            }
+                        }
+                    }
+                },
+                error: function (response) {
+                    notify("error", "Error", response.message);
+                }
+            });
+        }
+    }
+
+    function ResetfrmPayment() {
+        $('#frmPayment')[0].reset();
+    }
+
+    if (ResConfig_DefaultMOP_Term() !== "") {
+        $("#ddlPaymentMOP").val(ResConfig_DefaultMOP_Term());
+        fnddlPaymentMOPChange();
+    }
+</script>

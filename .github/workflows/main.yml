@@ -1,0 +1,70 @@
+
+name: CI/CD FOR LOCLPMS PROJECT 
+
+on:
+  push:
+    branches:
+    - main
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        dotnet-version: [2.2.x]
+
+    steps:
+      - uses: actions/checkout@v2
+      - name: Install dependencies
+        run: dotnet restore
+      - name: Build
+        run: dotnet build --configuration Release --no-restore
+        
+      - name: Publish API Project
+        run: dotnet publish /home/runner/work/localpms/localpms/APIs/APIs.csproj -c Release -r linux-x64 -o Deploy_API
+
+      - name: Publish WEB Project
+        run: dotnet publish /home/runner/work/localpms/localpms/PMS/PMS.csproj -c Release -r linux-x64 -o Deploy_WEB
+        
+      - name: Generate deployment packagen (API)
+        run: cd Deploy_API && zip -r ../deployAPI.zip * .[^.]*
+      
+      - name: Generate deployment packagen (WEB)
+        run: cd Deploy_WEB && zip -r ../deployWEB.zip * .[^.]*
+
+      - name: Get timestamp for Environment Version
+        uses: gerred/actions/current-time@master
+        id: current-time
+
+      - name: Run string replace
+        uses: frabert/replace-string-action@master
+        id: format-time
+        with:
+          pattern: '[:\.]+'
+          string: "${{ steps.current-time.outputs.time }}"
+          replace-with: '-'
+          flags: 'g'
+        
+      - name: Beanstalk Deploy for API
+        uses: einaregilsson/beanstalk-deploy@v16
+        with:
+          aws_access_key: ${{ secrets.AWS_ACCESS_KEY }}
+          aws_secret_key: ${{ secrets.AWS_SECRETS_KEY }}
+          application_name: loclpms
+          environment_name: loclpms-api-env
+          region: ap-south-1
+          version_label: "loclpms-api-V-${{ steps.format-time.outputs.replaced }}"
+          deployment_package: deployAPI.zip
+
+      - name: Beanstalk Deploy for WEB
+        uses: einaregilsson/beanstalk-deploy@v16
+        with:
+          aws_access_key: ${{ secrets.AWS_ACCESS_KEY }}
+          aws_secret_key: ${{ secrets.AWS_SECRETS_KEY }}
+          application_name: loclpms
+          environment_name: loclpms-web-env
+          region: ap-south-1
+          version_label: "loclpms-web-V-${{ steps.format-time.outputs.replaced }}"
+          deployment_package: deployWEB.zip
+
+      - name: Deployed!
+        run: echo API and WEB deployed to Elastic Beanstalk

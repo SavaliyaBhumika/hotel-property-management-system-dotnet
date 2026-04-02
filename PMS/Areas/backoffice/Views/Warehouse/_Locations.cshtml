@@ -1,0 +1,77 @@
+﻿@model DBconnection.Model.ViewModel.LocationsViewModel
+<div class="modal-dialog mw-650px modal-dialog-centered">
+    <div class="modal-content" id="myModalContent">
+        <div class="modal-header p-3">
+            <h2 id="Add" class="modal-heading"><span>Add</span> | Locations</h2>
+            <h2 id="Edit" class="modal-heading"><span>Edit</span> | Locations </h2>
+            <div class="btn btn-sm btn-icon btn-active-color-primary popup-close-img">
+                <span class="svg-icon svg-icon-1 " onclick="closeModal()">
+                    <img src="~/media/local-images/icons/cancel_black.png" />
+                </span>
+            </div>
+        </div>
+
+        <div class="modal-body m-0 p-3 pl-4">
+
+            <form id="frmLocations">
+                <div class="row">
+                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                        <div class="row mb-3">
+                            <div class="col-3">
+                                @Html.HiddenFor(c => c.locations.LocationID)
+                                @Html.HiddenFor(c => c.locations.CompanyID)
+                                <label class="label-custom" for="">Location Code</label>
+                            </div>
+                            <div class="col-9">
+                                @Html.TextBoxFor(c => c.locations.LocationCode, new { @class = "input-field-custom", @required = "required" })
+                                <span asp-validation-for="TermCode" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                        <div class="row mb-3">
+                            <div class="col-3">
+                                <label class="label-custom" for="">Location Name</label>
+                            </div>
+                            <div class="col-9">
+                                @Html.TextBoxFor(c => c.locations.LocationName, new { @class = "input-field-custom", @required = "required" })
+                                <span asp-validation-for="TermName" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                        <div class="row mb-3">
+                            <div class="col-3">
+                                <label class="label-custom" for="">Warehouse</label>
+                            </div>
+                            <div class="col-9">
+                                @Html.DropDownListFor(c => c.locations.WarehouseID, new SelectList(Model.wherehoueslist.Select(x => new { Value = x.WarehouseID, Text = x.WarehouseName }), "Value", "Text"), "Select Warehouse Name", new { @class = "select-menu", @required = "required" })
+                                <span asp-validation-for="MenuName" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                        <div class="row mb-3">
+                            <div class="col-3">
+                                <label class="label-custom" for="">Location Detail</label>
+                            </div>
+                            <div class="col-9">
+                                @Html.TextAreaFor(c => c.locations.LocationDetail, new { @class = "expense-textarea w-100", @rows = "4" })
+                            </div>
+                        </div>
+                    </div>
+
+
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer m-0 p-3">
+            <a class="btn cstm-secondary" onclick="closeModal()">Cancel</a>
+            <button id="btn_save" class="btn cstm-primary" onclick="submitLocation()">
+                Save
+            </button>
+        </div>
+
+    </div>
+
+</div>

@@ -1,0 +1,68 @@
+﻿@model DBconnection.Model.LikesDislikesModel
+<form id="frmlikeDislike" name="frmlikeDislike" action="javascript:;" method="post">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <!-- Modal Header -->
+            <div class="modal-header">
+                <h2 class="modal-heading">Like - DisLikes</h2>
+                <div class="btn btn-sm btn-icon btn-active-color-primary popup-close-img">
+                    <span class="svg-icon svg-icon-1 " onclick="closeLikeDislikeModal()">
+                        <img src="~/media/local-images/icons/cancel_black.png" />
+
+                    </span>
+                </div>
+            </div>
+
+            <!-- Modal body -->
+            <div class="modal-body">
+                @Html.HiddenFor(c => c.LikeDislikeID)
+                @Html.HiddenFor(c => c.MemberID)
+                @Html.HiddenFor(c => c.IsLikes)
+                @Html.HiddenFor(c => c.IsDisLikes)
+                @Html.HiddenFor(c => c.UpdateLog)
+                <div class="row">
+                    <div class="col-2 mb-3">
+                        <label class="label-custom">Option</label>
+                    </div>
+                    <div class="col-4 mb-3">
+                        @Html.DropDownList("LikeDislikeOption", new SelectList(ViewBag.likeDislikeList, "Value", "Text"), "Select Option", new { @tabindex = "1" })
+                    </div>
+                    <div class="col-2 mb-3">
+                        <label class="label-custom">Description</label>
+                    </div>
+                    <div class="col-4 mb-3">
+                        @Html.TextBoxFor(c => c.Comment, new { @class = "input-field-custom", @tabindex = "2" })
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal footer -->
+            <div class="text-align-right pr-3">
+                <button type="button" class="btn cstm-secondary" onclick="closeLikeDislikeModal()">Cancel</button>
+                <button id="btn_member_likedislike_save" type="button" class="btn cstm-primary mr-0" onclick="saveLikeDislikeModal()">Save</button>
+            </div>
+
+            <div class="container-fluid pb-4">
+                <div class="table-responsive table-height-250px pt-4">
+                    <table id="likeDislikeListTable" class="table table-dashboard dt-responsive nowrap">
+                        <thead>
+                            <tr>
+                                <th class="width-100px;">Likes</th>
+                                <th class="width-100px;">Action</th>
+                                <th class="width-100px;">DisLikes</th>
+                                <th class="width-100px;">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                    <div class="no-reocrd-img hide" id="norecoadpage">
+                        <img src="~/media/Error-images/no-record-found.svg" />
+                    </div>
+                </div>
+               
+            </div>
+
+        </div>
+    </div>
+</form>
+

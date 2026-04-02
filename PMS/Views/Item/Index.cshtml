@@ -1,0 +1,70 @@
+﻿
+
+@{
+    ViewData["Title"] = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var errorMessage = "";
+    @if (TempData.ContainsKey("ErrorMessage"))
+    {
+        errorMessage = TempData["ErrorMessage"].ToString();
+
+    }
+}
+
+
+<section id="main_section">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item">
+                <a href="javascript:" onclick="clearPropertyCookie()">Properties</a>
+            </li>
+            <li class="breadcrumb-item">
+                <a class="cursor-pointer" onclick="SWitchDashbord()">Switchboard</a>
+            </li>
+            <li class="breadcrumb-item">Item</li>
+        </ol>
+    </nav>
+
+
+    <div class="content d-flex flex-column flex-column-fluid"
+         id="kt_content">
+        <div class="container-fluid">
+            <div class="caption font-dark pull-left d-flex">
+                <h1 class="main-header-name">Item List</h1>
+                <a class="btn btn-circle btn-icon-only btn-default" href="/Item/AddItem"><i class="fas fa-plus-circle"></i></a>
+            </div>
+            <div class="table-responsive">
+                <div id="itemListMain"></div>
+                <table id="skelton_table" class="table table-dashboard dt-responsive nowrap" width="100%" cellspacing="0">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Code</th>
+                            <th>Item Name</th>
+                            <th>Item Detail</th>
+                            <th>Item Type</th>
+                            <th class="action-width">Action</th>
+                        </tr>
+                    </thead>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+</section>
+
+<section id="unAuthorizeSection"></section>
+
+@section scripts
+    {
+    <script src="~/view_Js/Item.js"></script>
+    <script type="text/Javascript">
+        $(document).ready(function () {
+            getItemList();
+        });
+
+    </script>
+
+
+}

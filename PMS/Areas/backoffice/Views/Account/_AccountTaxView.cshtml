@@ -1,0 +1,94 @@
+﻿
+@model DBconnection.Model.AccountTaxViewModel
+
+
+<div class="border-div" id="Taxdiv">
+    <h2 class="header-with-bg">Taxes</h2>
+
+    <form id="frmAccount" class="row">
+
+        <div class="border-div">
+
+            <div class="row">
+                <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                    <div class="row mb-3">
+                        <div class="col-5">
+                            @Html.HiddenFor(c => c.account.AcctID)
+                            @Html.HiddenFor(c => c.account.CompanyID)
+                            @Html.HiddenFor(c => c.account.UpdateLog)
+
+                            @Html.HiddenFor(c => c.account.AcctGroupID)
+
+                            @Html.HiddenFor(c => c.account.ParentAcctGroupID)
+                            @Html.HiddenFor(c => c.account.IsDefaultAccount)
+                            @Html.HiddenFor(c => c.account.HardCodeNo)
+                            @Html.HiddenFor(c => c.account.IsTAXRefundable)
+                            @Html.HiddenFor(c => c.account.OpeningBalance)
+                            @Html.HiddenFor(c => c.account.CurrentBalance)
+
+                            @Html.HiddenFor(c => c.account.DisplayName)
+                            @Html.HiddenFor(c => c.account.CreatedOn)
+                            @Html.HiddenFor(c => c.account.UpdatedOn)
+                            @Html.HiddenFor(c => c.account.OrderNo)
+                            @Html.HiddenFor(c => c.account.IsActive)
+                            @Html.HiddenFor(c => c.account.CreatedBy)
+                            <label class="label-custom" for="">Account Code</label>
+                        </div>
+                        <div class="col-7">
+                            @Html.TextBoxFor(c => c.account.AccountCode, new { @class = "input-field-custom", @required = "required" })
+                            @Html.ValidationMessageFor(c => c.account.AccountCode, "", new { @class = "text-danger" })
+
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                    <div class="row mb-3">
+                        <div class="col-5">
+                            <label class="label-custom" for="">Account Name</label>
+                        </div>
+                        <div class="col-7">
+                            @Html.TextBoxFor(c => c.account.AccountName, new { @class = "input-field-custom", @required = "required" })
+                            @Html.ValidationMessageFor(c => c.account.AccountName, "", new { @class = "text-danger" })
+
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                    <div class="row mb-3">
+                        <div class="col-5">
+                            <label class="label-custom" for="">Group</label>
+                        </div>
+                        <div class="col-7">
+                            @Html.DropDownListFor(c => c.account.AccountPurpose_Term, Model.accountGroupList, "-- Select Sub Account Group--", new { @class = "fselect-menu", @disabled = "disabled" })
+
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                    <div class="row mb-3">
+                        <div class="col-5">
+                            <label class="label-custom" for="">Amount</label>
+                        </div>
+                        <div class="col-3">
+                            @Html.TextBoxFor(c => c.account.TAXRate, new { @class = "input-field-custom", @required = "required" })
+                            @*@Html.ValidationMessageFor(c => c.account.TAXRate)*@
+
+                        </div>
+                        <div class="col-4">
+                            @Html.RadioButtonFor(c => c.account.IsTAXFlat, true, new { @id = "yes" }) <label class="label_radio" for="yes">%</label>
+                            @Html.RadioButtonFor(c => c.account.IsTAXFlat, false, new { @id = "no" }) <label class="label_radio" for="no">Flat</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer m-0 p-3">
+                <button type="button" class="btn btn-secondary " onclick="location.href = '/backoffice/Account/AccountTaxList'">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="submitAccountTax(false)" id="btn_save">Save</button>
+                @*<button type="button" class="btn btn-primary mr-0" onclick="SaveItem(true, '/media/svg/avatars/user.svg')">Save &amp; New </button>*@
+            </div>
+        </div>
+
+    </form>
+
+</div>

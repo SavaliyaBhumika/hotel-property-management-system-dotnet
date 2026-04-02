@@ -1,0 +1,265 @@
+﻿@model DBconnection.Model.ReservationConfigViewModel
+
+@{
+    ViewData["Title"] = "reservationconfig";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item">
+            <a href="javascript:" onclick="clearPropertyCookie()">Properties</a>
+        </li>
+        <li class="breadcrumb-item">
+            <a class="cursor-pointer" onclick="SWitchDashbord()">Switchboard</a>
+        </li>
+        <li class="breadcrumb-item">Reservation Configuration</li>
+    </ol>
+</nav>
+
+<div class="content d-flex flex-column flex-column-fluid"
+     id="kt_content">
+    <div class="container-fluid">
+        <div class="caption font-dark pull-left d-flex">
+            <h1 class="main-header-name">Reservation Configuration</h1>
+            @*<a class="btn btn-circle btn-icon-only btn-default"><i class="fas fa-plus-circle"></i></a>*@
+        </div>
+
+
+        <div class="content d-flex flex-column flex-column-fluid px-0" id="kt_content">
+            <div class="tab-content" id="nav-tabContent">
+                <div class="tab-pane fade show active" id="general" role="tabpanel" aria-labelledby="nav-home-tab">
+                    <form id="frm_reservationconfig">
+                        <div class="">
+                            @Html.HiddenFor(c => c.ResConfigID)
+                            @Html.HiddenFor(c => c.PropertyID)
+                            @Html.HiddenFor(c => c.CompanyID, new { @id = "CompanyID" })
+                            @Html.HiddenFor(c => c.PropertyID, new { @id = "PropertyID" })
+                            @Html.Hidden("UpdateLog", new { @id = "UpdateLog" })
+                            @Html.HiddenFor(c => c.jsonOldData)
+                            <div class="row mb-3">
+                                <div class="col-4 mb-3">Auto Remind Provisional Booking (Days)</div>
+                                <div class="col-xl-3 col-lg-8 col-md-8 col-sm-8 col-8 mb-3 mb-3">
+                                    @Html.TextBoxFor(c => c.AutoRemindProvisionalBooking, new { @class = "input-field-custom text-right" })
+                                    <span asp-validation-for="AutoRemindProvisionalBooking" class="text-danger"></span>
+                                </div>
+                                <div class="col-xl-5"></div>
+                                <div class="col-4 mb-3"> Auto Remind UnConfirmed Reservation (Days)</div>
+                                <div class="col-xl-3 col-lg-8 col-md-8 col-sm-8 col-8 mb-3 mb-3">
+                                    @Html.TextBoxFor(c => c.AutoRemindUnConfirmedReservation, new { @class = "input-field-custom text-right" })
+                                    <span asp-validation-for="AutoRemindUnConfirmedReservation" class="text-danger"></span>
+                                </div>
+                                <div class="col-xl-5"></div>
+                                <div class="col-4 mb-3"> Auto Remind Waiting Reservation On Room Available (Days)</div>
+                                <div class="col-xl-3 col-lg-8 col-md-8 col-sm-8 col-8 mb-3 mb-3">
+                                    @Html.TextBoxFor(c => c.AutoRemindWaitingReservationOnRoomAvailable, new { @class = "input-field-custom text-right" })
+                                    <span asp-validation-for="AutoRemindWaitingReservationOnRoomAvailable" class="text-danger"></span>
+                                </div>
+                                <div class="col-xl-5"></div>
+                                <div class="col-4 mb-3"> Default Ratecard</div>
+                                <div class="col-xl-3 col-lg-8 col-md-8 col-sm-8 col-8 mb-3 mb-3">
+                                    @Html.DropDownListFor(c => c.DefaultRateID, new SelectList(
+                                                    Model.rateCardList.Select(x => new { Value = x.RateID, Text = x.RateName }),
+                                                    "Value",
+                                                    "Text"
+                                                    ), "Select RateCard", new { @class = "select-menu" })
+                                </div>
+                                <div class="col-xl-5"></div>
+                                <div class="col-4 mb-3"> Default RoomType</div>
+                                <div class="col-xl-3 col-lg-8 col-md-8 col-sm-8 col-8 mb-3 mb-3">
+                                    @Html.DropDownListFor(c => c.DefaultRoomTypeID, new SelectList(
+                                                    Model.roomTypeList.Select(x => new { Value = x.RoomTypeID, Text = x.RoomTypeName }),
+                                                    "Value",
+                                                    "Text"
+                                                    ), "Select RoomType", new { @class = "select-menu" })
+                                </div>
+                                <div class="col-xl-5"></div>
+
+                                <div class="col-4 mb-3"> Default MOP</div>
+                                <div class="col-xl-3 col-lg-8 col-md-8 col-sm-8 col-8 mb-3 mb-3">
+                                    @Html.DropDownListFor(c => c.DefaultMOP_Term, new SelectList(
+                Model.DefaultMOPTerm.Select(x => new { Value = x.TermName, Text = x.TermName }),
+                "Value",
+                "Text"
+                ), "Select RoomType", new { @class = "select-menu" })
+                                    <span asp-validation-for="DefaultMOP_Term" class="text-danger"></span>
+
+                                </div>
+                                <div class="col-xl-5"></div>
+
+                                <div class="col-4 mb-3"> Check-In Time</div>
+                                <div class="col-xl-3 col-lg-8 col-md-8 col-sm-8 col-8 mb-3 mb-3">
+                                    @Html.TextBoxFor(c => c.CheckInTime, new { @type = "time", @class = "input-field-custom" })
+                                    <span asp-validation-for="CheckInTime" class="text-danger"></span>
+                                </div>
+                                <div class="col-xl-5"></div>
+                                <div class="col-4 mb-3"> Check-Out Time</div>
+                                <div class="col-xl-3 col-lg-8 col-md-8 col-sm-8 col-8 mb-3 mb-3">
+                                    @Html.TextBoxFor(c => c.CheckOutTime, new { @type = "time", @class = "input-field-custom" })
+                                    <span asp-validation-for="CheckOutTime" class="text-danger"></span>
+                                </div>
+                                <div class="col-xl-5"></div>
+
+                            </div>
+
+
+                            <div class="row mb-3">
+                                <div class="col-4 d-flex align-items-center">
+                                    @Html.CheckBoxFor(c => c.IsAllowedOverBooking, new { @class = "margin-top-3" })
+                                    <label class="label-custom mx-3" for="">Is Allowed Over Booking</label>
+                                </div>
+                                <div class="col-4 d-flex align-items-center ">
+                                    @Html.CheckBoxFor(c => c.IsAllowedMoveRoom, new { @class = "margin-top-3" })
+                                    <label class="label-custom mx-3" for="">Is Allowed Move Room</label>
+                                </div>
+                                <div class="col-4 d-flex align-items-center">
+                                    @Html.CheckBoxFor(c => c.IsAllowToAssignRoomToUnConfirmedReservation, new { @class = "margin-top-3" })
+                                    <label class="label-custom mx-3" for="">Is Allow To Assign Room To UnConfirmed Reservation</label>
+                                </div>
+                                <div class="col-4 d-flex align-items-center">
+                                    @Html.CheckBoxFor(c => c.IsGuestBankInformationRequired, new { @class = "margin-top-3" })
+                                    <label class="label-custom mx-3" for="">Is Guest Bank Information Required</label>
+                                </div>
+                                <div class="col-4 d-flex align-items-center">
+                                    @Html.CheckBoxFor(c => c.IsAssignRoomOnReservation, new { @class = "margin-top-3" })
+                                    <label class="label-custom mx-3" for="">Is Assign Room On Reservation</label>
+                                </div>
+                                <div class="col-4 d-flex align-items-center">
+                                    @Html.CheckBoxFor(c => c.IsShowDepositCompulsoryOnCheckIn, new { @class = "margin-top-3" })
+                                    <label class="label-custom mx-3" for="">Is Show Deposit Compulsory On Check-In</label>
+                                </div>
+                                <div class="col-4 d-flex align-items-center">
+                                    @Html.CheckBoxFor(c => c.IsGuestIdentityCompulsoryOnCheckIn, new { @class = "margin-top-3" })
+                                    <label class="label-custom mx-3" for="">Is Guest Identity Compulsory On Check-In</label>
+                                </div>
+                                <div class="col-4 d-flex align-items-center">
+                                    @Html.CheckBoxFor(c => c.IsWarnOnOverBooking, new { @class = "margin-top-3" })
+                                    <label class="label-custom mx-3" for="">Is Warn On Over Booking</label>
+                                </div>
+                                <div class="col-4 d-flex align-items-center">
+                                    @Html.CheckBoxFor(c => c.IsAutoPostFirstChargeAtCheckIn, new { @class = "margin-top-3" })
+                                    <label class="label-custom mx-3" for="" title="IsLatePaymentChargeApply">Is Auto Post First Charge At Check-In</label>
+                                </div>
+                                <div class="col-4 d-flex align-items-center">
+                                    @Html.CheckBoxFor(c => c.IsLatePaymentChargeApply, new { @class = "margin-top-3" })
+                                    <label class="label-custom mx-3" for="" title="IsLatePaymentChargeApply">Is Late Payment Charge Apply</label>
+                                </div>
+                            </div>
+                            <div class="footer-btn submit-btns mt-5">
+                                <button id="saveConfigReservation" class="btn cstm-primary" onclick="submitReservationConfig();">Save</button>
+                                @*<button id="saveReservationConfig" href="javascript:" class="btn cstm-primary float-right" onclick="submit()">
+                    Save
+                </button>*@
+                            </div>
+                        </div>
+                        <input id="unauthorised" type="hidden" value="@ViewBag.Authorised" />
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts
+        {
+    <script type="text/Javascript">
+        let baseURL = getBaseURL();
+        let tokenvalue = getToken();
+        $(document).ready(function () {
+            if ($('#unauthorised').val() == 'UnAuthorised') {
+                UnAuthorized();
+            }
+
+        })
+        function submitReservationConfig() {
+
+            let data = $("#frm_reservationconfig").serialize();
+            var newjsonobj = [].reduce.call(document.forms['frm_reservationconfig'].elements, (a, b) => (a[b.name] = b.value, a), {});
+            delete newjsonobj.jsonOldData;
+            var json = JSON.stringify(newjsonobj, 0, 4);
+            let companyId = $("#CompanyID").val();
+            //data.push('CompanyID': getEncryptedCompanyID());
+            if ($("#frm_reservationconfig").valid()) {
+                showSpinner("#saveConfigReservation");
+                if (companyId == null || companyId == '') {
+                    //showLoader();
+                    //$.ajax({
+                    //    type: "POST",
+                    //    url: `${baseURL}/ReservationConfig/InsertCompanyconfig`,
+                    //    dataType: 'json',
+                    //    contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+                    //    data: data,
+                    //    headers: {
+                    //        'Authorization': 'Bearer ' + tokenvalue
+                    //    },
+                    //    beforeSend: function () {
+                    //        showLoader();
+                    //    },
+                    //    success: function (data) {
+                           
+                    //        notify("success", "Success", res.message);
+                    //        //alert('Record Inserted Successfully');
+                    //        window.location.reload();
+                    //        hideLoader();
+                    //    },
+                    //    error: function () {
+                    //        notify("error", "Error", err.responseText);
+                    //       // alert("Reocrd Inserted failed.");
+                    //    }
+                    //});
+                }
+                else {
+                    //showLoader();
+                    $.ajax({
+                        type: "POST",
+                        url: `${baseURL}/ReservationConfig/UpdateReservationConfig`,
+                        dataType: 'json',
+                        contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+                        data: data,
+                        headers: {
+                            'Authorization': 'Bearer ' + tokenvalue
+                        },
+                        success: function (res) {
+                            if (res.statusCode == 401) {
+                                UnAuthorized();
+                            }
+                            else if (res.success) {
+                                let actionData = {
+                                    CompanyID: getEncryptedCompanyID(),
+                                    PropertyID: gePropertyID(),
+                                    AssociationID: $("#ResConfigID").val(),
+                                    UserID: getUserID(),
+                                    PageURL: window.location.href,
+                                    AssociationType_Term: 'ResConfig',
+                                    OperationType_Term: 'UPDATE',
+                                    EntityName: 'res_reservationconfig',
+                                    APIName: `${baseURL}/ReservationConfig/UpdateReservationConfig`,
+                                    MethodName: 'res_reservationconfig_Update',
+                                    NewJSON: json,
+                                    OldJSON: $("#jsonOldData").val(),
+                                    Narration: 'ResConfig ' + $("#ResConfigID").val() + ' is Updated'
+                                }
+                                actionLog(actionData);
+
+                                notify("success", "Success", res.message);
+                                //alert('Record Updated Successfully');
+                                window.location.reload();
+                            }
+                            else {
+                                hideSpinner("#saveConfigReservation");
+                                notify("error", "Error", res.message);
+                            }
+                            
+                        },
+                        error: function () {
+                            hideSpinner("#saveConfigReservation");
+                            notify("error", "Error", response.message);
+                        }
+                    });
+                }
+            }
+
+        }
+    </script>
+}

@@ -1,0 +1,132 @@
+﻿
+@model DBconnection.Model.CancellationPolicyModel
+@*<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Poppins:300,400,500,600,700" />
+    <link href="~/css/plugins/global/plugins.bundle.css" rel="stylesheet" type="text/css" />
+    <link href="~/css/style.bundle.css" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/css/bootstrap.min.css">
+    <link href="~/css/plugins/global/mycustom.css" rel="stylesheet" type="text/css" />
+    <link href="~/css/plugins/global/common.css" rel="stylesheet" />*@
+
+<div class="modal-dialog mw-650px modal-dialog-centered">
+    <div class="modal-content" id="myModalContent">
+        <div class="modal-header p-3">
+            <h2 id="Add" class="modal-heading"><span>Add</span> |  Cancellation Policy</h2>
+            <h2 id="Edit" class="modal-heading"><span>Edit</span> |  Cancellation Policy</h2>
+            <div class="btn btn-sm btn-icon btn-active-color-primary popup-close-img">
+                <span class="svg-icon svg-icon-1 " onclick="closeModal()">
+                    <img src="~/media/local-images/icons/cancel_black.png" />
+
+                </span>
+            </div>
+        </div>
+        <div class="modal-body m-0 p-3">
+
+            <form id="frmCpp">
+                <div class="row">
+                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                        <div class="row mb-3">
+                            <div class="col-4">
+                                @Html.HiddenFor(c => c.CancellationPolicyID)
+                                @Html.HiddenFor(c => c.CompanyID)
+                                @Html.HiddenFor(c => c.Updatelog)
+                                @Html.HiddenFor(c => c.PropertyID)
+                                @Html.HiddenFor(c => c.jsonOldData)
+                                <label class="label-custom" for="">MinDays</label>
+                            </div>
+                            <div class="col-8">
+                                @Html.TextBoxFor(c => c.MinDays, new {@id= "MinDays", @class = "input-field-custom text-right", @required = "required" })
+                                <span asp-validation-for="MinDays" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                        <div class="row mb-3">
+                            <div class="col-4">
+                                <label class="label-custom" for="">Max Days</label>
+                            </div>
+                            <div class="col-8">
+                                @Html.TextBoxFor(c => c.MaxDays, new { @id = "MaxDays", @class = "input-field-custom text-right", @required = "required" })
+                                <span asp-validation-for="MaxDays" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                        <div class="row mb-3">
+                            <div class="col-4">
+                                <label class="label-custom" for="">Deposit Cancellation Charges</label>
+                            </div>
+                            <div class="col-8">
+                                @Html.TextBoxFor(c => c.DepositCancellationCharges, new { @id = "DepositCancellationCharges", @class = "input-field-custom text-right" })
+                                <span asp-validation-for="DepositCancellationCharges" class="text-danger"></span>
+
+                            </div>
+
+                        </div>
+                    </div>
+                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                        <div class="row mb-3">
+                            <div class="col-4">
+                                <label class="label-custom" for="">Rent Cancellation Charges</label>
+                            </div>
+                            <div class="col-8">
+                                @Html.TextBoxFor(c => c.RentCancellationCharges, new { @id = "RentCancellationCharges", @class = "input-field-custom text-right", @required = "required" })
+                                <span asp-validation-for="RentCancellationCharges" class="text-danger"></span>
+
+                            </div>
+
+                        </div>
+                    </div>
+
+
+                    @*<div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                                <div class="row mb-3">
+                                    <div class="col-3">
+                                        <label class="label-custom" for="">Discount for</label>
+                                    </div>
+                                    <div class="col-9">
+                                        @Html.DropDownListFor(c => c.DepositType_Term, new SelectList(
+         Model.DepositTypeTerm.Select(x => new { Value = x.TermName, Text = x.TermName }),
+         "Value",
+         "Text"
+        ), "Select Deposit Type", new { @class = "select-menu" })
+                                        <span asp-validation-for="DepositType_Term" class="text-danger"></span>
+
+                                    </div>
+                                </div>
+                            </div>*@
+                    @*<div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                                <div class="row mb-3">
+                                    <div class="col-3">
+                                        <label class="label-custom" for="">Account</label>
+                                    </div>
+                                    <div class="col-9">
+                                        @Html.DropDownListFor(c => c.PostingAcctID, new SelectList(
+         Model.Accountgroup.Select(x => new { Value = x.AcctID, Text = x.AccountPurpose_Term }),
+         "Value",
+         "Text"
+        ), "Select Account", new { @class = "select-menu" })
+                                        <span asp-validation-for="PostingAcctID" class="text-danger"></span>
+                                    </div>
+                                </div>
+                            </div>*@
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer m-0 p-3">
+            <a class="btn cstm-secondary" onclick="closeModal()">Cancel</a>
+
+            @*<a class="btn cstm-primary" onclick="submitCancellationPolicy(false)">Save</a>
+            <a class="btn cstm-primary" onclick="submitCancellationPolicy(true)">Save & New</a>*@
+            <button id="saveCancelationPolicy" href="javascript:" class="btn cstm-primary float-right" onclick="submitCancellationPolicy(false)">
+                Save
+            </button>
+            <button id="saveNewCancelationPolicy" href="javascript:" class="btn cstm-primary float-right" onclick="submitCancellationPolicy(true)">
+                Save & New
+            </button>
+        </div>
+
+
+    </div>
+
+</div>
+

@@ -1,0 +1,20 @@
+
+-- Start Changes for Add two column in res_resservicelist
+-- Alter Table Res_Resservicelist
+
+ALTER TABLE res_resservicelist ADD DiscountID char(38), ADD DiscountAmt decimal(10,2);
+
+-- Alter Table hkp_Ticket
+ALTER TABLE hkp_Tickets ADD TicketTitle varchar(300) AFTER TicketNo, ADD RoomTypeID char(38) AFTER ReservationID;
+
+-- Alter Table hkp_TicketDetail
+ALTER TABLE `locl_company_dev`.`hkp_TicketDetail` 
+RENAME TO  `locl_company_dev`.`hkp_ticketdetail` ;
+
+-- Alter Table hkp_Ticket
+ALTER TABLE `locl_company_dev`.`hkp_Tickets` 
+RENAME TO  `locl_company_dev`.`hkp_tickets` ;
+
+-- Alter Table acc_vendors
+ALTER TABLE `locl_company_dev`.`acc_Vendors` 
+RENAME TO  `locl_company_dev`.`acc_vendors` ;

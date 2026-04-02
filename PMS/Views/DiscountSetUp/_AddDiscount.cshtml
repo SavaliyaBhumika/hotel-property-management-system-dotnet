@@ -1,0 +1,188 @@
+﻿
+@model DBconnection.Model.DiscountsViewModel
+@*<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Poppins:300,400,500,600,700" />
+    <link href="~/css/plugins/global/plugins.bundle.css" rel="stylesheet" type="text/css" />
+    <link href="~/css/style.bundle.css" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/css/bootstrap.min.css">
+    <link href="~/css/plugins/global/mycustom.css" rel="stylesheet" type="text/css" />
+    <link href="~/css/plugins/global/common.css" rel="stylesheet" />*@
+
+<div class="modal-dialog mw-650px modal-dialog-centered">
+    <div class="modal-content" id="myModalContent">
+        <div class="modal-header p-3">
+            <h2 id="Add" class="modal-heading"><span>Add</span> |  Discount</h2>
+            <h2 id="Edit" class="modal-heading"><span>Edit</span> |  Discount</h2>
+            <div class="btn btn-sm btn-icon btn-active-color-primary popup-close-img">
+                <span class="svg-icon svg-icon-1 " onclick="closeModal()">
+                    <img src="~/media/local-images/icons/cancel_black.png" />
+
+                </span>
+            </div>
+        </div>
+        <div class="modal-body m-0 p-3">
+
+            <form id="frmDiscount" class="">
+                <div class="row">
+                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                        <div class="row mb-3">
+                            <div class="col-3">
+                                @Html.HiddenFor(c => c.DiscountID)
+                                @Html.HiddenFor(c => c.CompanyID)
+                                @Html.HiddenFor(c => c.UpdateLog)
+                                @Html.HiddenFor(c => c.PropertyID)
+                                @Html.HiddenFor(c => c.ApplicableMonths)
+
+                                <label class="label-custom" for="">Discount Code</label>
+                            </div>
+                            <div class="col-9">
+                                @Html.TextBoxFor(c => c.DiscountCode, new { @class = "input-field-custom", @required = "required" })
+                                <span asp-validation-for="DiscountCode" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                        <div class="row mb-3">
+                            <div class="col-3">
+                                <label class="label-custom" for="">Discount Name</label>
+                            </div>
+                            <div class="col-9">
+                                @Html.TextBoxFor(c => c.DiscountName, new { @class = "input-field-custom", @required = "required" })
+                                <span asp-validation-for="DiscountName" class="text-danger"></span>
+
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                        <div class="row mb-3">
+                            <div class="col-3">
+                                <label class="label-custom" for="">Mapping</label>
+                            </div>
+                            <div class="col-9">
+                                @Html.DropDownListFor(c => c.MapDiscountName_Term, new SelectList(
+ Model.DiscountMapping.Select(x => new { Value = x.TermName, Text = x.TermName }),
+ "Value",
+ "Text"
+), "Select Map Discount Name", new { @class = "select-menu", @required = "required" })
+                                <span asp-validation-for="MapDiscountName_Term" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                        <div class="row mb-3">
+                            <div class="col-3">
+                                <label class="label-custom" for="">Amount</label>
+                            </div>
+                            <div class="col-2">
+                                @Html.TextBoxFor(c => c.DiscountAmount, new { @class = "input-field-custom text-right", @required = "required" ,@onkeypress="checkAmount()"})
+                                <span asp-validation-for="DiscountAmount" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-7">
+                                @Html.CheckBoxFor(c => c.IsDiscountFlat,new { @onclick= "checkAmount()" })
+                                <label class="label-custom mx-1" for="">Discount Flat</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                        <div class="row mb-3">
+                            <div class="col-3">
+                                <label class="label-custom" for="">Discount for</label>
+                            </div>
+                            <div class="col-9">
+                                @Html.DropDownListFor(c => c.DiscountType_Term, new SelectList(
+ Model.Discount_Type_Term.Select(x => new { Value = x.TermName, Text = x.TermName }),
+ "Value",
+ "Text"
+), "Select Discount Type", new { @class = "select-menu", @required = "required" })
+                                <span asp-validation-for="DiscountType_Term" class="text-danger"></span>
+
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                        <div class="row mb-3">
+                            <div class="col-3">
+                                <label class="label-custom" for="">For</label>
+                            </div>
+                            <div class="col-9">
+                                @Html.DropDownListFor(c => c.DiscountTransType_Term, new SelectList(
+ Model.DiscountTransType.Select(x => new { Value = x.TermName, Text = x.TermName }),
+ "Value",
+ "Text"
+), "Select Discount Trans Type", new { @class = "select-menu", @required = "required" })
+                                <span asp-validation-for="DiscountTransType_Term" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                        <div class="row mb-3">
+                            <div class="col-3">
+                                <label class="label-custom" for="">Min Stay</label>
+                            </div>
+                            <div class="col-9">
+                                @Html.TextBoxFor(c => c.MinStay, new { @class = "input-field-custom" })
+                                <span asp-validation-for="MinStay" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                        <div class="row mb-3">
+                            <div class="col-3">
+                                <label class="label-custom" for="">Applicable Months</label>
+                            </div>
+                            <div class="col-5">
+                                @Html.DropDownList("selectedMonths", new MultiSelectList(ViewBag.ListMonth), new
+                           { @class = "selectpicker", @title = "Select Months", @data_live_search = "true", @multiple = "multiple", @data_live_search_placeholder = "Search"})
+                                <span asp-validation-for="ApplicableMonths" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                        <div class="row mb-3">
+                            <div class="col-3">
+                            </div>
+                            <div class="col-2 pl-1">
+                                @Html.CheckBoxFor(c => c.IsMoveRoom)
+                                <label class="label-custom mx-1" for="">Move Room</label>
+                            </div>
+                            <div class="col-3 pl-1">
+                                @Html.CheckBoxFor(c => c.IsDepositForfeited)
+                                <label class="label-custom mx-1" for="">Deposit Forfeited</label>
+                            </div>
+                            <div class="col-3 pl-1">
+                                @Html.CheckBoxFor(c => c.IsEarlycheCkout)
+                                <label class="label-custom mx-1" for="">Early Checkout</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer m-0 p-3">
+            <a class="btn cstm-secondary" onclick="closeModal()">Cancel</a>
+
+            @*<a class="btn cstm-primary" onclick="submitDiscount(false)">Save</a>
+                <a class="btn cstm-primary" onclick="submitDiscount(true)">Save & New</a>*@
+            <button id="saveDiscunt" href="javascript:" class="btn cstm-primary float-right" onclick="submitDiscount(false)">
+                Save
+            </button>
+            <button id="saveNewDiscount" href="javascript:" class="btn cstm-primary float-right" onclick="submitDiscount(true)">
+                Save & New
+            </button>
+        </div>
+
+
+    </div>
+
+</div>
+
+<script>
+    var id = $("#ApplicableMonths").val();
+    $('#selectedMonths').selectpicker();
+    $('#selectedMonths').val((id).split(','));
+    $('#selectedMonths').append();
+    $('#selectedMonths').selectpicker('refresh');
+</script>

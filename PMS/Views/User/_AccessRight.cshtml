@@ -1,0 +1,63 @@
+﻿@model List<dynamic>
+<div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content" id="myModalContent">
+        <div class="modal-header p-3">
+            <h2 id="Add" class="modal-heading">User Access Right</h2>
+            <div class="btn btn-sm btn-icon btn-active-color-primary"
+                 style="height:25px; width:25px;">
+                <span class="svg-icon svg-icon-1 " onclick="closeAccessRightModel()">
+                    <img src="~/media/local-images/icons/cancel_black.png" />
+
+                </span>
+            </div>
+        </div>
+        <div class="modal-body m-0 p-3 pl-4">
+            <div class="row mb-2">
+                <div class="col-2">Property</div>
+                <div class="col-4">
+                    @Html.DropDownList("PropertyId", ViewBag.ProtertyList, "Select Property", new { @class = "select-menu", @required = "required",@onchange = "propertySelect()" })
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table id="userAccessRightTable" class="table table-dashboard dt-responsive nowrap" width="100%" cellspacing="0">
+                    <thead>
+                        <tr>
+                            <th>Menu Name</th>
+                            <th>
+                                @Html.CheckBox("selectAll", new { @onchange = "selectAllRight()" })
+                                Select All
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @{int iteration1 = 0;}
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <input type="hidden" id="rightId_@iteration1" value="@Model[iteration1].AccessRightID" />
+                                    @Model[iteration1].FunctionName
+                                </td>
+                                <td>
+                                    @*@Html.Label(@item.Date.Value.ToString("dd - M - yy"))*@
+                                    <input type="checkbox" data-rightid="@Model[iteration1].AccessRightID" id="selectRight_@iteration1" />
+                                </td>
+                            </tr>
+                            iteration1 = iteration1 + 1;
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="modal-footer m-0 p-3">
+            <a class="btn cstm-secondary" onclick="closeAccessRightModel()">Cancel</a>
+            <button class="btn cstm-primary" id="btnuser_save" onclick="insertUserAccessRight(false)">
+                Save
+             </button>
+            <button id="btnuser_new_save" class="btn cstm-primary" onclick="insertUserAccessRight(true)">
+                Save & New
+            </button>
+        </div>
+
+    </div>
+</div>

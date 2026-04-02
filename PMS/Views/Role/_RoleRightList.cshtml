@@ -1,0 +1,156 @@
+﻿@model DBconnection.Model.GroupingRightModel
+@if (Model != null)
+{
+    int iteration = 0;
+    foreach (var item in Model.groupRights)
+    {
+
+        <div class="table-responsive">
+            <table class="table table-dashboard role-list-table">
+                <thead>
+                    <tr>
+                        <th>@item.SubModuleName</th>
+                        <th class="width-100px">
+                            @Html.CheckBoxFor(c => Model.groupRights[iteration].IsView, new { id = "view_" + iteration, onchange = "changeRights('view',  this,  " + @item.rightList.Count + "," + @iteration + ")" })
+                            <label class="label-custom"> View</label>
+                        </th>
+                        <th class="width-100px">
+                            @Html.CheckBoxFor(c => Model.groupRights[iteration].IsCreate, new { id = "create_" + iteration, onchange = "changeRights('create',  this,  " + @item.rightList.Count + "," + @iteration + ")" })
+                            <label class="label-custom"> Create</label>
+                        </th>
+                        <th class="width-100px">
+                            @Html.CheckBoxFor(c => Model.groupRights[iteration].IsUpdate, new { id = "update_" + iteration, onchange = "changeRights('update',  this,  " + @item.rightList.Count + "," + @iteration + ")" })
+                            <label class="label-custom"> Update</label>
+                        </th>
+                        <th class="width-100px">
+                            @Html.CheckBoxFor(c => Model.groupRights[iteration].IsDelete, new { id = "delete_" + iteration, onchange = "changeRights('delete',  this,  " + @item.rightList.Count + "," + @iteration + ")" })
+                            <label class="label-custom"> Delete</label>
+                        </th>
+                        <th class="width-100px">
+                            @Html.CheckBoxFor(c => Model.groupRights[iteration].IsExport, new { id = "export_" + iteration, onchange = "changeRights('export',  this,  " + @item.rightList.Count + "," + @iteration + ")" })
+                            <label class="label-custom"> Export</label>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @{
+                        int subIteration = 0;
+                        foreach (var subItem in item.rightList)
+                        {
+                            <tr>
+                                <td>
+
+                                    @Html.HiddenFor(c => Model.groupRights[iteration].rightList[subIteration].RoleID)
+                                    @Html.HiddenFor(c => Model.groupRights[iteration].rightList[subIteration].RoleRightID)
+                                    @Html.HiddenFor(c => Model.groupRights[iteration].rightList[subIteration].RightID)
+                                    @Html.HiddenFor(c => Model.groupRights[iteration].rightList[subIteration].CompanyID)
+                                    @item.rightList[subIteration].MenuName
+                                </td>
+                                <td>@Html.CheckBoxFor(c => Model.groupRights[iteration].rightList[subIteration].IsView, new { id = "view__" + subIteration + "_" + iteration, onchange = "changeSubRights('view',  this,  " + @item.rightList.Count + "," + @iteration + ")" })</td>
+                                <td>
+                                    @Html.CheckBoxFor(c => Model.groupRights[iteration].rightList[subIteration].IsCreate, new { id = "create__" + subIteration + "_" + iteration, onchange = "changeSubRights('create',  this,  " + @item.rightList.Count + "," + @iteration + ")" })
+                                </td>
+                                <td>
+                                    @Html.CheckBoxFor(c => Model.groupRights[iteration].rightList[subIteration].IsUpdate, new { id = "update__" + subIteration + "_" + iteration, onchange = "changeSubRights('update',  this,  " + @item.rightList.Count + "," + @iteration + ")" })
+                                </td>
+                                <td>
+                                    @Html.CheckBoxFor(c => Model.groupRights[iteration].rightList[subIteration].IsDelete, new { id = "delete__" + subIteration + "_" + iteration, onchange = "changeSubRights('delete',  this,  " + @item.rightList.Count + "," + @iteration + ")" })
+                                </td>
+                                <td>
+                                    @Html.CheckBoxFor(c => Model.groupRights[iteration].rightList[subIteration].IsExport, new { id = "export__" + subIteration + "_" + iteration, onchange = "changeSubRights('export',  this,  " + @item.rightList.Count + "," + @iteration + ")" })
+                                </td>
+                            </tr>
+                            subIteration = subIteration + 1;
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+            @*<div id="accordion">
+
+                <div class="card">
+
+                    <div class="card-header custom-accordian-for-role row m-0" id="headingOne">
+                        <div class="row mb-0">
+                            <div class="col-6">
+                                <button class="btn btn-link" data-toggle="collapse" data-target="#item@(iteration)" aria-expanded="true" aria-controls="collapseOne">
+                                    @item.SubModuleName
+                                </button>
+                            </div>
+                            <div class="col-6 row d-flex align-items-center">
+                                @Html.HiddenFor(c => Model.groupRights[iteration].SubModuleName)
+                                <div class="col-2 px-2">
+                                    @Html.CheckBoxFor(c => Model.groupRights[iteration].IsView, new { id = "view_" + iteration, onchange = "changeRights('view',  this,  " + @item.rightList.Count + "," + @iteration + ")" })
+                                    <label class="label-custom"> View</label>
+                                </div>
+                                <div class="col-2 px-2">
+                                    @Html.CheckBoxFor(c => Model.groupRights[iteration].IsCreate, new { id = "create_" + iteration, onchange = "changeRights('create',  this,  " + @item.rightList.Count + "," + @iteration + ")" })
+                                    <label class="label-custom"> Create</label>
+                                </div>
+                                <div class="col-2 px-2">
+                                    @Html.CheckBoxFor(c => Model.groupRights[iteration].IsUpdate, new { id = "update_" + iteration, onchange = "changeRights('update',  this,  " + @item.rightList.Count + "," + @iteration + ")" })
+                                    <label class="label-custom"> Update</label>
+                                </div>
+                                <div class="col-2 px-2">
+                                    @Html.CheckBoxFor(c => Model.groupRights[iteration].IsDelete, new { id = "delete_" + iteration, onchange = "changeRights('delete',  this,  " + @item.rightList.Count + "," + @iteration + ")" })
+                                    <label class="label-custom"> Delete</label>
+                                </div>
+                                <div class="col-2 px-2">
+                                    @Html.CheckBoxFor(c => Model.groupRights[iteration].IsExport, new { id = "export_" + iteration, onchange = "changeRights('export',  this,  " + @item.rightList.Count + "," + @iteration + ")" })
+                                    <label class="label-custom"> Export</label>
+                                </div>
+                            </div>
+                        </div>
+
+
+                    </div>
+
+                    <div id="item@(iteration)" class="collapse show" aria-labelledby="headingOne" data-parent="#accordion">
+                        <div class="card-body">
+                            @{
+                                int subIteration = 0;
+                                foreach (var subItem in item.rightList)
+                                {
+                                    <div class="row mb-3">
+                                        @Html.HiddenFor(c => Model.groupRights[iteration].rightList[subIteration].RoleID)
+                                        @Html.HiddenFor(c => Model.groupRights[iteration].rightList[subIteration].RoleRightID)
+                                        @Html.HiddenFor(c => Model.groupRights[iteration].rightList[subIteration].RightID)
+                                        @Html.HiddenFor(c => Model.groupRights[iteration].rightList[subIteration].CompanyID)
+                                        <div class="col-6">
+                                            @item.rightList[subIteration].MenuName
+                                        </div>
+
+                                        <div class="col-6 row">
+                                            <div class="col-2">    
+                                                @Html.CheckBoxFor(c => Model.groupRights[iteration].rightList[subIteration].IsView, new { id = "view__" + subIteration + "_" + iteration, onchange = "changeSubRights('view',  this,  " + @item.rightList.Count + "," + @iteration + ")" })
+                                            </div>
+                                            <div class="col-2">    
+                                                @Html.CheckBoxFor(c => Model.groupRights[iteration].rightList[subIteration].IsCreate, new { id = "create__" + subIteration + "_" + iteration, onchange = "changeSubRights('create',  this,  " + @item.rightList.Count + "," + @iteration + ")" })
+                                            </div>
+                                            <div class="col-2">    
+                                            @Html.CheckBoxFor(c => Model.groupRights[iteration].rightList[subIteration].IsUpdate, new { id = "update__" + subIteration + "_" + iteration, onchange = "changeSubRights('update',  this,  " + @item.rightList.Count + "," + @iteration + ")" })
+                                            </div>
+                                            <div class="col-2">    
+                                            @Html.CheckBoxFor(c => Model.groupRights[iteration].rightList[subIteration].IsDelete, new { id = "delete__" + subIteration + "_" + iteration, onchange = "changeSubRights('delete',  this,  " + @item.rightList.Count + "," + @iteration + ")" })
+                                            </div>
+                                            <div class="col-2">
+                                            @Html.CheckBoxFor(c => Model.groupRights[iteration].rightList[subIteration].IsExport, new { id = "export__" + subIteration + "_" + iteration, onchange = "changeSubRights('export',  this,  " + @item.rightList.Count + "," + @iteration + ")" })</div>
+                                        </div>
+                                    </div>
+
+
+                                    subIteration = subIteration + 1;
+                                }
+                            }
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>*@
+
+            iteration = iteration + 1;
+            }
+            }
+
+

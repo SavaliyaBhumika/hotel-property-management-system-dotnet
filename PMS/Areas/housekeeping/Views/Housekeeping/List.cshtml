@@ -1,0 +1,84 @@
+﻿
+@{
+    ViewData["Title"] = "List";
+    Layout = "~/Views/Shared/_HousekeepingHeaderMenu.cshtml";
+}
+
+<div class="content d-flex flex-column flex-column-fluid">
+    <div class="container-fluid">
+        <div class="caption font-dark pull-left d-flex">
+            <h1 class="main-header-name">Maintenance Complaint List</h1>
+            <a class="btn btn-circle btn-icon-only btn-default" href="/frontdesk/Reservation/Details" id="aAddNewReservation"><i class="fas fa-plus-circle"></i></a>
+        </div>
+
+        <div class="container-fluid pt-4">
+            <div class="position-relative">
+                <div class="row">
+                    <div class="col-2 px-2">
+                        <input class="input-field-listing" type="text" placeholder="Complaint" name="txtMemberName" id="ComplaintName">
+                    </div>
+                    <div class="col-3 grid-with2-gap px-2">
+                        <input class="input-field-listing" type="text" placeholder="RES No." name="txtReservationNo" id="txtReservationNo">
+                        <input class="input-field-listing" type="text" placeholder="Room No." name="txtRoomNo" id="txtRoomNo">
+                    </div>
+                    <div class="col-2 px-2">
+                        <label class="listing-labels">Today</label>
+                        <input class="input-field-listing-date datepicker" type="text" placeholder="Today" name="txtCheckInDate" id="txtCheckInDate">
+                    </div>
+                    <div class="col-2 px-2">
+                        <label class="listing-labels">Upto</label>
+                        <input class="input-field-listing-date datepicker" type="text" placeholder="Upto" name="txtCheckOutDate" id="txtCheckOutDate">
+                    </div>
+                    <div class="col-3 px-2">
+                        <button onclick="fnAdvSearch();" class="select-listing-date" id="advanceSreach">Adv. Search</button>
+                        <button onclick="fnSearch();" class="btn btn-primary searching-btns">
+                            <img src="~/media/local-images/icons/search-white-icon.svg" />
+                        </button>
+                        <button onclick="fnClearSearch();" class="btn btn-primary searching-btns">
+                            <img src="~/media/local-images/icons/rotate-icon.svg" />
+                        </button>
+                    </div>
+                </div>
+                <div id="divAdvSearch" class="advserach">
+                    <div class="row my-3">
+                        <div class="col-7"></div>
+                        <div class="col-5 pl-0 grid-with-three">
+                            <select name="ddlAgent" id="ddlAgent">
+                                <option value="">Agent</option>
+                            </select>
+                            <select name="ddlRoomType" id="ddlRoomType">
+                                <option value="">Room Type</option>
+                            </select>
+                            <select name="ddlStatus" id="ddlStatus">
+                                <option value="">Status</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="container-fluid p-0 pt-4">
+                <div class="table-responsive min-height-for-table-with-actionmenu mt-3">
+                    <table id="reservationListTable" class="table table-dashboard dt-responsive nowrap">
+                        <thead>
+                            <tr>
+                                <th class="width-35px">Category</th>
+                                <th class="width-100px">Complaint</th>
+                                <th class="width-200px">CMPL Date </th>
+                                <th class="width-35px">BLK Date</th>
+                                <th class="width-35px">RM/CNF</th>
+                                <th class="width-115px">Priority</th>
+                                <th class="width-35px">Sattus</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal" id="modalCheckInReservation" role="dialog" data-backdrop="false">
+
+</div>
+

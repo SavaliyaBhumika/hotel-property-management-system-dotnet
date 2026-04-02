@@ -1,0 +1,351 @@
+﻿@model DBconnection.Model.RoomViewModel
+@{
+    ViewData["Title"] = "RoomEdit";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<link href="~/dropzone/dropzone.css" rel="stylesheet" />
+
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item">
+            <a href="javascript:" onclick="clearPropertyCookie()">Properties</a>
+        </li>
+        <li class="breadcrumb-item">
+            <a class="cursor-pointer" onclick="SWitchDashbord()">Switchboard</a>
+        </li>
+        <li class="breadcrumb-item"> <a href="@Url.Action("RoomList", "Room")">Room</a></li>
+        <li class="breadcrumb-item">@Html.DisplayFor(c => c.RoomModel.RoomNo)</li>
+    </ol>
+</nav>
+
+<div class="content d-flex flex-column flex-column-fluid"
+     id="kt_content">
+    <div class="container-fluid">
+        <div class="caption font-dark pull-left d-flex">
+            <h1 class="main-page-header">Edit Room</h1>
+        </div>
+        <form id="frmRoom">
+            <div class="row">
+                <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                    <div class="row mb-3">
+                        <div class="col-6">
+                            <div class="row mb-3">
+                                <div class="col-4 mb-3">
+                                    @Html.HiddenFor(c => c.RoomModel.RoomID)
+                                    @Html.HiddenFor(c => c.RoomModel.CompanyID)
+                                    @Html.HiddenFor(c => c.RoomModel.PropertyID)
+                                    @Html.HiddenFor(c => c.RoomModel.Status_Term)
+                                    @Html.HiddenFor(c => c.RoomModel.CurrentStatus_Term)
+                                    @Html.HiddenFor(c => c.RoomModel.UpdateLog)
+                                    @Html.HiddenFor(c => c.RoomModel.IsAddNewBed)
+                                    @Html.HiddenFor(c => c.RoomModel.NoOfBeds)
+                                    @Html.HiddenFor(c => c.RoomModel.RefRoomID)
+                                    @Html.HiddenFor(c => c.RoomModel.jsonOldData)
+                                    <input id="isFirst" type="hidden" value="true" />
+                                    <label class="label-custom" for="">Room#</label>
+                                </div>
+                                <div class="col-8 mb-3">
+                                    @Html.TextBoxFor(c => c.RoomModel.RoomNo, new { @class = "input-field-custom", @onchange = "fillKey()", @required = "required" })
+                                    <span asp-validation-for="RoomModel.RoomNo" class="text-danger"></span>
+                                </div>
+                                <div class="col-4 mb-3">
+                                    <label class="label-custom" for="">No. of Beds :</label>
+                                </div>
+                                <div class="col-8 mb-3">
+                                    <a class="cursor-pointer" id="BedsNo" onclick="opendbedPopup()">
+                                        @Html.DisplayFor(c => c.RoomModel.NoOfBeds, new { @class = "label-custom", @required = "required" })
+                                    </a>
+                                </div>
+                                <div class="col-4 mb-3">
+                                    <label class="label-custom" for="">Room Type</label>
+                                </div>
+                                <div class="col-8 mb-3">
+                                    @Html.DropDownListFor(c => c.RoomModel.RoomTypeID, new SelectList(
+                                         Model.Roomtype.Select(x => new { Value = x.RoomTypeID, Text = x.RoomTypeName }),
+                                         "Value",
+                                         "Text"
+                                        ), "Select RoomType Name", new { @class = "select-menu", @required = "required" })
+                                    <span asp-validation-for="RoomModel.RoomTypeID" class="text-danger"></span>
+                                </div>
+                                <div class="col-4 mb-3">
+                                    <label class="label-custom" for="">Wing</label>
+                                </div>
+                                <div class="col-8 mb-3">
+                                    @Html.DropDownListFor(c => c.RoomModel.WingID, new SelectList(
+                                         Model.WingList.Select(x => new { Value = x.WingID, Text = x.WingName }),
+                                         "Value",
+                                         "Text"
+                                        ), "Select Wing", new { @class = "select-menu", @onchange = "fillFloorList()", @required = "required" })
+                                    <span asp-validation-for="RoomModel.WingID" class="text-danger"></span>
+                                </div>
+                                <div class="col-4 mb-3">
+                                    <label class="label-custom" for="">Floor</label>
+                                </div>
+                                <div class="col-8 mb-3">
+                                    @Html.DropDownListFor(c => c.RoomModel.FloorID, new SelectList(
+            Model.WingFloorList.Select(x => new { Value = x.FloorID, Text = x.FloorNo }), "Value", "Text"), "Select Floor", new { @class = "select-menu", @required = "required" })
+                                    <span asp-validation-for="RoomModel.FloorID" class="text-danger"></span>
+                                </div>
+                                <div class="col-4 mb-3">
+                                    <label class="label-custom" for="">Key</label>
+                                </div>
+                                <div class="col-8 mb-3">
+                                    @Html.TextBoxFor(c => c.RoomModel.KeyNo, new { @class = "input-field-custom", @required = "required" })
+                                    <span asp-validation-for="RoomModel.KeyNo" class="text-danger"></span>
+                                </div>
+                                <div class="col-4 mb-3">
+                                    <label class="label-custom" for="">Ext. No</label>
+                                </div>
+                                <div class="col-8 mb-3">
+                                    @Html.TextBoxFor(c => c.RoomModel.ExtensionNo, new { @class = "input-field-custom", @required = "required" })
+                                    <span asp-validation-for="RoomModel.ExtensionNo" class="text-danger"></span>
+                                </div>
+
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="row mb-3">
+                                <div class="col-12">
+                                    <a class="btn cstm-primary float-start" onclick="openImgModal()">Add More Image</a>
+                                </div>
+                            </div>
+                            <div class="row mb-3">
+                                <div id="imageList" class="col-12">
+                                    @{int imgiteration = 0;}
+                                    @foreach (var x in Model.documentList)
+                                    {
+                                        <a class="position-relative mx-2" href="@( Model.documentList[imgiteration].DocumentPath ) " target="_blank">
+                                            <img class="mr-1" width="50" height="50" src="@( Model.documentList[imgiteration].Thumbnail ) " id="@( Model.documentList[imgiteration].FileName )" name="@( Model.documentList[imgiteration].FileName )" />
+                                            <span class="btn table-btns roomTypeDelete-btn" onclick="DeleteImage('@x.DocumentID','@x.FileName')"><i class="fas fa-times"></i></span>
+                                        </a>
+                                        imgiteration = imgiteration + 1;
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                    <div class="row mb-3">
+                        <div class="col-2">
+                            <label class="label-custom" for="">Minimal HKP</label>
+                        </div>
+                        <div class="col-1">
+                            <input type="checkbox" id="miniHKP1" name="miniHKP1" @((@ViewBag.miniHKP as IEnumerable<string>).Any(c => c == "Mon") == true ? Html.Raw(" checked=\"checked\"") : null) />
+                            <label id="minilabel1" class="label-custom mx-1" for="">Mon</label>
+                        </div>
+                        <div class="col-1">
+                            <input type="checkbox" id="miniHKP2" name="miniHKP2" @((@ViewBag.miniHKP as IEnumerable<string>).Any(c => c == "Tue") == true ? Html.Raw(" checked=\"checked\"") : null) />
+                            <label id="minilabel2" class="label-custom mx-1" for="">Tue</label>
+                        </div>
+                        <div class="col-1">
+                            <input type="checkbox" id="miniHKP3" name="miniHKP3" @((@ViewBag.miniHKP as IEnumerable<string>).Any(c => c == "Wed") == true ? Html.Raw(" checked=\"checked\"") : null) />
+                            <label id="minilabel3" class="label-custom mx-1" for="">Wed</label>
+                        </div>
+                        <div class="col-1">
+                            @*@Html.CheckBox("miniHKP4", new { @value = ((@ViewBag.miniHKP as IEnumerable<string>).Any(c => c == "Thu")) ? Html.Raw(" checked=\"checked\"") : "false" }) <label id="minilabel4" class="label-custom mx-1" for="">Thu</label>*@
+                            <input type="checkbox" id="miniHKP4" name="miniHKP4" @((@ViewBag.miniHKP as IEnumerable<string>).Any(c => c == "Thu") == true ? Html.Raw(" checked=\"checked\"") : null) />
+                            <label id="minilabel4" class="label-custom mx-1" for="">Thu</label>
+                        </div>
+                        <div class="col-1">
+                            <input type="checkbox" id="miniHKP5" name="miniHKP5" @((@ViewBag.miniHKP as IEnumerable<string>).Any(c => c == "Fri") == true ? Html.Raw(" checked=\"checked\"") : null) />
+                            <label id="minilabel5" class="label-custom mx-1" for="">Fri</label>
+                        </div>
+                        <div class="col-1">
+                            <input type="checkbox" id="miniHKP6" name="miniHKP6" @((@ViewBag.miniHKP as IEnumerable<string>).Any(c => c == "Sat") == true ? Html.Raw(" checked=\"checked\"") : null) />
+                            <label id="minilabel6" class="label-custom mx-1" for="">Sat</label>
+                        </div>
+                        <div class="col-1">
+                            <input type="checkbox" id="miniHKP7" name="miniHKP7" @((@ViewBag.miniHKP as IEnumerable<string>).Any(c => c == "Sun") == true ? Html.Raw(" checked=\"checked\"") : null) />
+                            <label id="minilabel7" class="label-custom mx-1" for="">Sun</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                    <div class="row mb-3">
+                        <div class="col-2">
+                            <label class="label-custom" for="">Full HKP</label>
+                        </div>
+                        <div class="col-1">
+                            <input type="checkbox" id="fullHKP1" name="fullHKP1" @((@ViewBag.fullHKP as IEnumerable<string>).Any(c => c == "Mon") == true ? Html.Raw(" checked=\"checked\"") : null) />
+                            <label id="fulllabel1" class="label-custom mx-1" for="">Mon</label>
+                        </div>
+                        <div class="col-1">
+                            <input type="checkbox" id="fullHKP2" name="fullHKP2" @((@ViewBag.fullHKP as IEnumerable<string>).Any(c => c == "Tue") == true ? Html.Raw(" checked=\"checked\"") : null) />
+                            <label id="fulllabel2" class="label-custom mx-1" for="">Tue</label>
+                        </div>
+                        <div class="col-1">
+                            <input type="checkbox" id="fullHKP3" name="fullHKP3" @((@ViewBag.fullHKP as IEnumerable<string>).Any(c => c == "Wed") == true ? Html.Raw(" checked=\"checked\"") : null) />
+                            <label id="fulllabel3" class="label-custom mx-1" for="">Wed</label>
+                        </div>
+                        <div class="col-1">
+                            <input type="checkbox" id="fullHKP4" name="fullHKP4" @((@ViewBag.fullHKP as IEnumerable<string>).Any(c => c == "Thu") == true ? Html.Raw(" checked=\"checked\"") : null) />
+                            <label id="fulllabel4" class="label-custom mx-1" for="">Thu</label>
+                        </div>
+                        <div class="col-1">
+                            <input type="checkbox" id="fullHKP5" name="fullHKP5" @((@ViewBag.fullHKP as IEnumerable<string>).Any(c => c == "Fri") == true ? Html.Raw(" checked=\"checked\"") : null) />
+                            <label id="fulllabel5" class="label-custom mx-1" for="">Fri</label>
+                        </div>
+                        <div class="col-1">
+                            <input type="checkbox" id="fullHKP6" name="fullHKP6" @((@ViewBag.fullHKP as IEnumerable<string>).Any(c => c == "Sat") == true ? Html.Raw(" checked=\"checked\"") : null) />
+                            <label id="fulllabel6" class="label-custom mx-1" for="">Sat</label>
+                        </div>
+                        <div class="col-1">
+                            <input type="checkbox" id="fullHKP7" name="fullHKP7" @((@ViewBag.fullHKP as IEnumerable<string>).Any(c => c == "Sun") == true ? Html.Raw(" checked=\"checked\"") : null) />
+                            <label id="fulllabel7" class="label-custom mx-1" for="">Sun</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                    <div class="row mb-3">
+                        <div class="col-2">
+                            <label class="label-custom" for="">Attributes</label>
+                        </div>
+                        <div class="col-4">
+                            <ul class="p-0" style="list-style:none;">
+
+                                @{int iteration = 0;}
+                                @foreach (var x in Model.AttrbuteList)
+                                {
+                                    <li>
+                                        @Html.CheckBoxFor(c => Model.AttrbuteList[iteration].IsAttributeChecked) <label class="label-custom mx-1" for="">@x.AttributeName</label>
+                                        @Html.HiddenFor(c => Model.AttrbuteList[iteration].AttributeID)
+                                        @Html.HiddenFor(c => Model.AttrbuteList[iteration].AttributeDetail)
+                                        @Html.HiddenFor(c => Model.AttrbuteList[iteration].MapAttributeName_Term)
+                                        @Html.HiddenFor(c => Model.AttrbuteList[iteration].AttributeName)
+                                    </li>
+
+                                    iteration = iteration + 1;
+                                }
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-2">
+                            <label class="label-custom" for="">Features</label>
+                        </div>
+                        <div class="col-4">
+                            <ul class="p-0" style="list-style:none;">
+
+                                @{int loopIteration = 0;}
+                                @foreach (var x in Model.FeatureList)
+                                {
+                                    <li>
+                                        @Html.CheckBoxFor(c => Model.FeatureList[loopIteration].IsFeatureChecked) <label class="label-custom mx-1" for="">@x.FeatureName</label>
+                                        @Html.HiddenFor(c => Model.FeatureList[loopIteration].FeatureID)
+                                        @Html.HiddenFor(c => Model.FeatureList[loopIteration].FeatureDetail)
+                                        @Html.HiddenFor(c => Model.FeatureList[loopIteration].MapFeatureName_Term)
+                                        @Html.HiddenFor(c => Model.FeatureList[loopIteration].FeatureName)
+                                    </li>
+
+                                    loopIteration = loopIteration + 1;
+                                }
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="footer-btn submit-btns mt-5">
+                    <a class="btn cstm-secondary" onclick="canclePage()">Cancel</a>
+                    @*<a class="btn cstm-primary" onclick="submitRoom()">Save</a>*@
+                    <button id="editRoom" href="javascript:" class="btn cstm-primary float-right" onclick="submitEditRoom()">
+                        Save
+                    </button>
+                    <a class="btn cstm-primary" onclick="copyroommodel()">Copy Room</a>
+                </div>
+            </div>
+
+        </form>
+    </div>
+
+</div>
+<div class="modal fade" id="imgModal" role="dialog" data-backdrop="false">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content" id="myModalContent">
+            <div class="modal-header p-3">
+                <h2 id="Add" class="modal-heading"><span>Add</span> | Images</h2>
+                <div class="btn btn-sm btn-icon btn-active-color-primary popup-close-img">
+                    <span class="svg-icon svg-icon-1 " onclick="closeImgModal()">
+                        <img src="~/media/local-images/icons/cancel_black.png" />
+                    </span>
+                </div>
+            </div>
+            <div class="modal-body m-0 p-3 pl-4">
+                <form id="frmImage">
+                    <div class="row">
+                        <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                            <div class="row mb-3">
+                                <div class="col-12">
+                                    <div class="dropzone dz-square custom-dropzone" id="Imagename">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer m-0 p-3">
+                <a class="btn cstm-primary" onclick="closeImgModal()">OK</a>
+            </div>
+
+
+        </div>
+
+    </div>
+</div>
+
+<div class="modal fade" id="myModal" role="dialog" data-backdrop="false">
+
+</div>
+<div class="modal fade" id="copyroommodel" role="dialog" data-backdrop="false">
+
+</div>
+
+@section scripts{
+    <script src="~/dropzone/dropzone.min.js"></script>
+    <script src="~/view_Js/Room.js"></script>
+    <script type="text/Javascript">
+        $(window).on('load', function () {
+            hideLoader();
+            $('#AddBedDatatable').DataTable({});
+        });
+        let CompanyID = getEncryptedCompanyID();
+        let PropertyID = gePropertyID();
+        let roomId = $("#RoomModel_RoomID").val();
+        let Association = "ROOM"
+        $('#Imagename').dropzone({
+            url: `${baseURL}/DropZone/ImageUpload?${$.param({ "Id": roomId, "companyId": CompanyID, "propertyId": PropertyID, "Association": Association, })}`,
+            acceptedFiles: ".jpeg,.jpg,.png,.gif",
+            paramName: "Files",
+            uploadMultiple: true,
+            autoProcessQueue: true,
+            parallelUploads: 1,
+            addRemoveLinks: true,
+            init: function () {
+                this.on('success', function (file, response) {
+                    $(file.previewElement).attr("temp-data", response.data);
+                });
+                this.on("removedfile", function (file) {
+                    let fileName = file.name;
+                    var id = $(file.previewElement).attr("temp-data");
+                    $.ajax({
+                        url: `${baseURL}/DropZone/DeleteUploadFile?${$.param({ "Id": roomId, "companyId": CompanyID, "propertyId": PropertyID, "fileName": fileName, "documentId": id, "Association": Association })}`,
+                        type: "GET",
+                        success: function (res) {
+                            notify("success", "Success", res.message);
+                        },
+                        error: function (err) {
+                            notify("error", "Error", err.message);
+                        }
+                    });
+
+
+                });
+            },
+
+        });
+    </script>
+}
+

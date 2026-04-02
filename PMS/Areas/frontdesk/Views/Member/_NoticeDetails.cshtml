@@ -1,0 +1,142 @@
+﻿@model DBconnection.Model.ViewModel.NoticeViewModel;
+
+
+<div class="modal-dialog  modal-lg modal-dialog-centered">
+
+    <div class="modal-content">
+        <!-- Modal Header -->
+        <div class="modal-header">
+            <h2 id="Add" class="modal-heading"><span>Add</span> | Notice</h2>
+            <h2 id="Edit" class="modal-heading"><span>Edit</span> | Notice</h2>
+            <div class="btn btn-sm btn-icon btn-active-color-primary popup-close-img">
+                <span class="svg-icon svg-icon-1 " onclick="closeNoticeModal()">
+                    <img src="~/media/local-images/icons/cancel_black.png" />
+
+                </span>
+            </div>
+        </div>
+
+        <form action="javascript:;" method="post" name="frmNotice" id="frmNotice">
+
+            <div class="modal-body">
+                @Html.HiddenFor(c => c.Notice.ResMemberNoticeID)
+                @Html.HiddenFor(c => c.Notice.CompanyID)
+                @Html.HiddenFor(c => c.Notice.MemberID)
+                @Html.HiddenFor(c => c.Notice.ActionDate)
+                <div class="row">
+                    <div class="col-2 mb-3">
+                        <label class="label-custom">RES#<span class="text-danger font-weight-bold">*</span></label>
+                    </div>
+                    <div class="col-4 mb-3">
+                        @Html.DropDownListFor(c => c.Notice.ReservationID, new SelectList(Model.SearchCheckInMemberVM.Select(x => new { Value = x.ReservationID, Text = x.ReservationNo}),
+      "Value", "Text"), "Select Reservation No.", new { @tabindex = "1", @onchange = "changeReservation(this)" })
+                        @Html.ValidationMessageFor(c => c.Notice.ReservationID, "", new { @class = "text-danger" })
+                    </div>
+
+                    <div class="col-2 mb-3">
+                        <label class="label-custom remove-whiteSpace">Room#</label>
+                    </div>
+                    <div class="col-4 mb-3">
+                        <span id="roomNo" class="fw-boldest">-</span>
+                    </div>
+
+                    <div class="col-2 mb-3">
+                        <label class="label-custom">Notice Type<span class="text-danger font-weight-bold">*</span></label>
+                    </div>
+                    <div class="col-4 mb-3">
+                        @Html.DropDownListFor(c => c.Notice.NoticeType_Term, new SelectList(ViewBag.lstNoticeTypeTerm, "Value", "Text"), "Select Notice Type", new { @tabindex = "2" })
+                        @Html.ValidationMessageFor(c => c.Notice.NoticeType_Term, "", new { @class = "text-danger" })
+                    </div>
+
+                    <div class="col-2 mb-3">
+                        <label class="label-custom">Room Type</label>
+                    </div>
+                    <div class="col-4 mb-3">
+                        <span id="roomTypeName" class="fw-boldest">-</span>
+                        <input type="hidden" id="memberID">
+                    </div>
+
+                    <div class="col-2 mb-3">
+                        <label class="label-custom remove-whiteSpace">Date of Issue<span class="text-danger font-weight-bold">*</span></label>
+                    </div>
+                    <div class="col-4 mb-3">
+                        @Html.TextBoxFor(c => c.Notice.DateOfIssue, new { @class = "input-field-custom datepicker", @tabindex = "3" })
+                        @Html.ValidationMessageFor(c => c.Notice.DateOfIssue, "", new { @class = "text-danger" })
+                    </div>
+
+                    <div class="col-2 mb-3">
+                        <label class="label-custom remove-whiteSpace">Action Date</label>
+                    </div>
+                    <div class="col-4 mb-3">
+                        <span id="ActionDate" class="fw-boldest"></span>
+                    </div>
+
+                    @*<div class="col-2 mb-3">
+                            <label class="label-custom">Notice Status<span class="text-danger font-weight-bold">*</span></label>
+                        </div>
+                        <div class="col-4 mb-3">
+                            @Html.DropDownListFor(c => c.Notice.Status_Term, new SelectList(ViewBag.lstNoticeStatus, "Value", "Text"), "Select Notice Status", new { @tabindex = "5" })
+                            @Html.ValidationMessageFor(c => c.Notice.Status_Term, "", new { @class = "text-danger" })
+                        </div>*@
+
+                    <div class="col-2 mb-3">
+                        <label class="label-custom">Note.</label>
+                    </div>
+                    <div class="col-10 mb-3">
+                        @Html.TextAreaFor(c => c.Notice.Note, new { @class = "input-field-custom-textarea", @rows = "2", @tabindex = "4" })
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn cstm-secondary" onclick="closeNoticeModal()">Cancel</button>
+                <button id="btn_notice_save" class="btn cstm-primary" onclick="submitNoticeModal()">
+                    Save
+                </button>
+            </div>
+        </form>
+
+    </div>
+
+</div>
+
+
+<script>
+
+    $(document).ready(function () {
+        if ($("#Notice_ResMemberNoticeID").val() != "") {
+            var resID = $("#Notice_ReservationID").val();
+
+            let jsonReservation = @Html.Raw(Json.Serialize(Model.SearchCheckInMemberVM)) || [];
+            let selectedReservationID = jsonReservation.find(x => x.ReservationID === resID);
+            $("#roomNo").text(selectedReservationID.RoomNo);
+            $("#roomTypeName").text(selectedReservationID.RoomTypeName);
+            $("#Notice_MemberID").val(selectedReservationID.MemberID);
+
+        }
+        else {
+            $("#roomNo").text("-");
+            $("#roomTypeName").text("-");
+            $("#Notice_MemberID").val("");
+        }
+    });
+
+    function changeReservation(ReservationID) {
+        var resID = ReservationID.value;
+        if (resID != null && resID != undefined && resID != "") {
+
+            let jsonReservation = @Html.Raw(Json.Serialize(Model.SearchCheckInMemberVM)) || [];
+            let selectedReservationID = jsonReservation.find(x => x.ReservationID === resID);
+                $("#roomNo").text(selectedReservationID.RoomNo);
+                $("#roomTypeName").text(selectedReservationID.RoomTypeName);
+                $("#Notice_MemberID").val(selectedReservationID.MemberID);
+        }
+        else {
+            $("#roomNo").text("-");
+            $("#roomTypeName").text("-");
+            $("#Notice_MemberID").val("");
+        }
+    }
+
+</script>
+

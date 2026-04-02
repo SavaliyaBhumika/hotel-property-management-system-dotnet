@@ -1,0 +1,160 @@
+﻿@model List<dynamic>
+@{
+    ViewData["Title"] = "FolioInvoiceHistory";
+    Layout = "~/Views/Shared/_ReservationHeaderMenu.cshtml";
+}
+<style>
+
+    tr {
+        height: 35px !important;
+    }
+
+    td {
+        padding: 0 10px;
+    }
+</style>
+<div class="content content-less-height d-flex flex-column flex-column-fluid">
+    <div class="container-fluid">
+        <div class="caption font-dark pull-left d-flex">
+            <h1 class="main-header-name">Folio Invoice History - <span class="cursor-pointer" id="folioName" onclick="ViewFolioPage('@ViewBag.folioId','@ViewBag.reservationId','@ViewBag.folioName','@ViewBag.memberId','@ViewBag.roomId')">@ViewBag.folioName</span></h1>
+        </div>
+        <div class="container-fluid pt-4">
+            <div class="row mb-4">
+                <div class="col-3">
+                    <div class="heading-popup d-flex align-items-center justify-content-between">
+                        <div class="font-18px">
+                            <input id="FolioId" type="hidden" value="@ViewBag.folioId">
+                            <input id="ReservationId" type="hidden" value="@ViewBag.reservationId">
+                            <input id="MemberId" type="hidden" value="@ViewBag.memberId">
+                            <input id="RoomId" type="hidden" value="@ViewBag.roomId">
+                            <input id="CheckInDate" type="hidden">
+                            <input id="reservationStatus" type="hidden">
+
+                            <label class="label-custom opacity-50">Folio# : </label>
+                            <span class="font-weight-500" id="foliono"></span>
+                        </div>
+                        <div class="font-18px">
+                            <label class="label-custom opacity-50">Room# : </label>
+                            <span class="font-weight-500" id="roomno"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-5">
+                    <div class="heading-popup d-flex align-items-center justify-content-between">
+                        <div class="font-18px">
+                            <label class="label-custom opacity-50">Arrival : </label>
+                            <span class="font-weight-500" id="arrivalDate"></span>
+                        </div>
+                        <div class="font-18px">
+                            <label class="label-custom opacity-50">Departure : </label>
+                            <span class="font-weight-500" id="depatureDate"></span>
+                        </div>
+                        <div class="font-18px">
+                            <label class="label-custom opacity-50">Nights/Months : </label>
+                            <span class="font-weight-500" id="nights">0</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-4">
+                    <div class="heading-popup d-flex align-items-center justify-content-between">
+                        <div class="font-18px">
+                            <label class="label-custom opacity-50">Rate Card : </label>
+                            <span class="font-weight-500" id="rateCard"></span>
+                        </div>
+                        <div class="font-18px">
+                            <label class="label-custom opacity-50">Balance : </label>
+                            <span class="font-weight-500" id="balance">0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-5">
+                    <div class="house-keeping-areas history-area">
+                        <div class="history-header house-keeping-areas-header"> <span>Invoice History</span></div>
+                        <div class="history-body-main house-keeping-areas-main-body">
+                            <div class="house-keeping-areas-body">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th class="pl-2">Invoice#</th>
+                                            <th>Date</th>
+                                            <th class="text-align-right">Bill Amount</th>
+                                            <th class="text-align-right">Received</th>
+                                            <th class="text-align-right">Due</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @{int iteration1 = 0;}
+                                        @foreach (var item in Model)
+                                        {
+                                            if (iteration1 == 0)
+                                            {
+                                                <tr id="detail_@iteration1" class="active cursor-pointer remove-Active" onclick="loadSummary('@Model[iteration1].InvoiceID','@iteration1')">
+                                                    <td class="pl-2">@Model[iteration1].InvoiceNo</td>
+                                                    <td data-convert-date="@Model[iteration1].InvoiceDate">@Model[iteration1].InvoiceDate</td>
+                                                    <td class="text-align-right">@Model[iteration1].BillAmt</td>
+                                                    <td class="text-align-right">@Model[iteration1].ReceivedAmt</td>
+                                                    <td class="text-align-right">@Model[iteration1].DueAmt</td>
+                                                    @if (Model[iteration1].DueAmt <= 0)
+                                                    {
+                                                        <td>Paid</td>
+                                                    }
+                                                    else
+                                                    {
+                                                        <td>@Model[iteration1].Status_Term</td>
+                                                    }
+                                                </tr>
+                                            }
+                                            else
+                                            {
+                                                <tr id="detail_@iteration1" class="cursor-pointer remove-Active" onclick="loadSummary('@Model[iteration1].InvoiceID','@iteration1')">
+                                                    <td class="pl-2">@Model[iteration1].InvoiceNo</td>
+                                                    <td data-convert-date="@Model[iteration1].InvoiceDate">@Model[iteration1].InvoiceDate</td>
+                                                    <td class="text-align-right">@Model[iteration1].BillAmt</td>
+                                                    <td class="text-align-right">@Model[iteration1].ReceivedAmt</td>
+                                                    <td class="text-align-right">@Model[iteration1].DueAmt</td>
+                                                    @if (Model[iteration1].DueAmt <= 0)
+                                                    {
+                                                        <td>Paid</td>
+                                                    }
+                                                    else
+                                                    {
+                                                        <td>@Model[iteration1].Status_Term</td>
+                                                    }
+                                                </tr>
+                                            }
+                                            iteration1 = iteration1 + 1;
+                                        }
+
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-7">
+                    <table id="FolioIInvoiceHistoryTable" class="table table-dashboard dt-responsive nowrap" width="100%" cellspacing="0">
+                        <thead>
+                            <tr>
+                                <th class="width-100px">Book#</th>
+                                <th>Date</th>
+                                <th>Description</th>
+                                <th class="text-align-right"><lable class="mr-2">Amount</lable></th>
+                                <th class="text-align-right"><lable class="mr-2">Tax</lable></th>
+                                <th class="text-align-right"><lable class="mr-2">Qty</lable></th>
+                                <th class="text-align-right"><lable class="mr-2">Total</lable></th>
+                                <th class="text-align-right"><lable class="mr-2">Credit</lable></th>
+                            </tr>
+                        </thead>
+                    </table>
+                </div>
+                <div class="col-12 mt-10">
+                    <a href="javascript:" class="btn cstm-primary float-right history-button" onclick="openInvoiceHistory()">Print Summary</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="~/view_Js/FolioInvoiceHistory.js"></script>

@@ -1,0 +1,36 @@
+﻿
+@{
+    ViewData["Title"] = "HousekeepingList";
+    Layout = "~/Views/Shared/_HousekeepingHeaderMenu.cshtml";
+}
+
+<div class="content d-flex flex-column flex-column-fluid">
+    <div class="container-fluid">
+        <div class="caption font-dark pull-left d-flex">
+            <h1 class="main-header-name">Housekeeping List</h1>
+        </div>
+
+            <div class="container-fluid p-0">
+                <div class="table-responsive">
+                    <table id="HousekeepingListTable" class="table table-dashboard dt-responsive nowrap">
+                        <thead>
+                            <tr>
+                                <th>Employee Name</th>
+                                <th>Department Name</th>
+                                <th>Contact#</th>
+                                <th>Email</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+    </div>
+    <div class="no-reocrd-img hide" id="norecoadpage">
+        <img src="~/media/Error-images/no-record-found.svg" />
+    </div>
+</div>
+<script src="~/view_Js/Housekeeping.js"></script>
+
+
+

@@ -1,0 +1,119 @@
+﻿@model DBconnection.Model.RoleViewModel
+
+@{
+    ViewData["Title"] = "Edit";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item">
+            <a href="#">User Setup</a>
+        </li>
+        <li class="breadcrumb-item">
+            <a class="cursor-pointer" href="@Url.Action("Index", "role")">Role</a>
+        </li>
+        <li class="breadcrumb-item">Edit</li>
+    </ol>
+</nav>
+<div class="content d-flex flex-column flex-column-fluid">
+    <div class="container-fluid">
+        <div class="caption font-dark pull-left d-flex">
+            <h1 class="main-header-name">Role List</h1>
+        </div>
+        <div class="tab-content" id="nav-tabContent">
+            <div class="tab-pane fade show active" id="general" role="tabpanel" aria-labelledby="nav-home-tab">
+                <form id="frm_role">
+                    @Html.HiddenFor(c => c.RoleRightJsonString, new { @id = "RoleRightJsonString" })
+
+                    @Html.HiddenFor(c => c.roleModel.RoleID)
+                    @Html.HiddenFor(c => c.roleModel.CreatedBy)
+                    @Html.HiddenFor(c => c.roleModel.CreatedOn)
+                    @Html.HiddenFor(c => c.roleModel.IsActive)
+                    @Html.HiddenFor(c => c.roleModel.IsDafault)
+                    @Html.HiddenFor(c => c.roleModel.PropertyID)
+                    @Html.HiddenFor(c => c.roleModel.OrderNo)
+                    @Html.HiddenFor(c => c.roleModel.SynchOn)
+                    @Html.HiddenFor(c => c.roleModel.Updatelog)
+                    @Html.HiddenFor(c => c.roleModel.UserType_Term)
+                    @Html.HiddenFor(c => c.roleModel.RoleType_Term)
+                    @Html.HiddenFor(c => c.roleModel.jsonOldData)
+                    @Html.HiddenFor(c => c.roleModel.CompanyID, new { @id = "CompanyID" })
+                    <div class="row mb-3">
+                        <div class="col-2"> Role Code </div>
+                        <div class="col-4">
+                            @Html.TextBoxFor(c => c.roleModel.RoleCode, new { @class = "input-field-custom", @placeholder = "Role Code", @id = "roleCode", @maxlength = "7", @required = "required" })
+                            <span asp-validation-for="roleModel.RoleCode" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-2"> Role Name </div>
+                        <div class="col-4">
+                            @Html.TextBoxFor(c => c.roleModel.RoleName, new { @class = "input-field-custom", @placeholder = "Role Name", @id = "roleName", @readonly = "readonly", @maxlength = "121", @required = "required" })
+                            <span asp-validation-for="roleModel.RoleName" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-2"> Role Detail </div>
+                        <div class="col-4">
+                            @Html.TextAreaFor(c => c.roleModel.RoleDetail, new { @class = "form-control", @placeholder = "Role Detail", @id = "roleDetail", @cols = 80, @rows = 5, @maxlength = "3270", @required = "required" })
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-2"> User Type Term </div>
+                        <div class="col-4">
+                            @Html.DropDownListFor(c => c.roleModel.UserType_Term, new SelectList(Model.userTypeTermList.Select(x => new { Value = x.TermName, Text = x.TermName }), "Value", "Text"), "Select User Type",
+        new { @required = "true", @id = "UserType_Term", @disabled = "disable" })
+                            <span asp-validation-for="roleModel.UserType_Term" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-2"> Role Type Term </div>
+                        <div class="col-4">
+                            @Html.DropDownListFor(c => c.roleModel.RoleType_Term, new SelectList(Model.roleTypeTermList.Select(x => new { Value = x.TermName, Text = x.TermName }), "Value", "Text"), "Select Role Type",
+        new { @required = "true", @id = "RoleType_Term", @disabled = "disable" })
+                            <span asp-validation-for="roleModel.RoleType_Term" class="text-danger"></span>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-12" id="roleWithRight"></div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-9"></div>
+                        <div class="col-3  text-right">
+                            <button type="button" class="btn cstm-secondary" onclick="redirectToRoleList()">Cancel</button>
+                            <button id="btn_save" type="button" class="btn cstm-primary " onclick="UpdateRole()">
+                                Save
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+
+@section scripts
+    {
+    <script src="~/view_Js/Role.js"></script>
+    <script type="text/Javascript">
+
+        $(window).on('load', function () {
+            let selectedRoleTypeTerm = $("#roleModel_RoleType_Term").val();
+            if (selectedRoleTypeTerm != null && selectedRoleTypeTerm != "") {
+                getRoleRights(selectedRoleTypeTerm);
+            }
+        })
+
+    </script>
+}
+

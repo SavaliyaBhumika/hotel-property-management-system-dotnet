@@ -1,0 +1,235 @@
+﻿@model List<DBconnection.Model.ModuleNames>
+@using Microsoft.AspNetCore.Http
+@inject Microsoft.AspNetCore.Http.IHttpContextAccessor HttpContextAccessor
+@using DBconnection.Helpers
+@using System.Security.Claims
+@using Common.Helpers
+@{
+    var allCookie = HttpContextAccessor.HttpContext.Request.Cookies;
+    var userName = allCookie["DisplayuserName"];
+    var Designation = allCookie["Designation_Term"];
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta charset="utf-8" />
+    <title>LOCL & Colive </title>
+    <link rel="preconnect" href="https://fonts.gstatic.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,100;0,300;0,400;0,700;0,900;1,100;1,300;1,400;1,700;1,900&display=swap"
+          rel="stylesheet" />
+    <meta name="description"
+          content="Curated Living Solutions Private Limited (CLSPL) is a co-living company offering products and services for Millennials." />
+    <link rel="canonical" href="Https://preview.keenthemes.com/metronic8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    @*<link rel="shortcut icon" href="assets/media/logos/favicon.ico" />*@
+    <link rel="stylesheet"
+          href="https://fonts.googleapis.com/css?family=Poppins:300,400,500,600,700" />
+    <link href="~/css/plugins/global/plugins.bundle.css" rel="stylesheet" type="text/css" />
+    <link href="~/css/style.bundle.css" rel="stylesheet" type="text/css" />
+    <link href="~/css/plugins/global/mycustom.css" rel="stylesheet" type="text/css" />
+    <link href="~/css/plugins/global/common.css" rel="stylesheet" />
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+
+</head>
+<body>
+
+    <div class="header-dashboard">
+        <div class="logo-area cursor_pointer" onclick="redireckpropertylist()">
+            @*<a href="@Url.Action("Index", "Property")">
+                    <img alt="Logo" src="~/media/logos/logo-1.svg" />
+                </a>*@
+            <a>
+                <img alt="Logo" src="~/media/logos/logo-1.svg" />
+            </a>
+        </div>
+
+        <div class="personal-area">
+            <div class="left-area">
+                <img src="~/media/local-images/dashboard-icn.svg" alt="" />
+
+                <h1>Switchboard</h1>
+            </div>
+            <div class="right-area">
+                <div class="name-section">
+                    <h2 class="name">
+                        @userName
+                    </h2>
+                    <div class="position-area">@Designation</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item">
+                <a onclick="redireckpropertylist()">Properties</a>
+            </li>
+            <li class="breadcrumb-item">
+                <a href="javascript;:">Switchboard</a>
+            </li>
+
+        </ol>
+    </nav>
+    <section>
+        <div class="container py-15">
+            <div class="responsive-grid-switchBoard">
+
+                @if (Model != null)
+                {
+                    foreach (var item in Model)
+                    {
+
+                        @*<div class="card-for-grid" disabled>
+                                <div class="card @(item.IsDisableModule ? " bg-light-custom" : "bg-purple")">
+                                    <div class="card-body" onclick="@(!item.IsDisableModule ? "dashBoardPage()" : "")">
+                                        <div class="upper-area">
+                                            <h1>@item.ModuleName_Term</h1>
+                                            <img src="~/media/svg/pms-card-image.svg" />
+                                        </div>
+
+                                    </div>
+                                </div>
+                            </div>*@
+                        if (item.ModuleName_Term != "Company Admin")
+                        {
+                            <div class="card-for-grid" disabled>
+                                <div class="card @(item.IsDisableModule ? "bg-light-custom" : "bg-purple")">
+                                    <div class="card-body @item.ModuleName_Term.ToString().Replace(' ','-').ToLower()" data-backdrop="static" data-module="@item.ModuleName_Term" @(!item.IsDisableModule ? "onclick=dashBoardPage(this)" : "")>
+                                        <div class="upper-area">
+                                            <h1>@item.ModuleName_Term</h1>
+                                            @*<img src="~/media/svg/pms-card-image.svg" />*@
+                                        </div>
+                                     </div>
+                                  </div>
+                              </div>
+                        }
+                }
+                 }
+                <div class="modal" id="myModal"></div>
+            </div>
+            <script src="~/js/bootstrap.bundle.min.js"></script>
+            <script src="~/js/bootstrap-select.min.js"></script>
+            <script src="~/js/moment.min.js"></script>
+            <script src="~/js/aes.js"></script>
+            <script src="~/view_Js/LocalStorage.js"></script>
+            <script src="~/view_Js/Common.js"></script>
+            @*<script src="~/js/bootstrap-datepicker.min.js"></script>*@
+
+            <script>
+                window.addEventListener("storage", function (e) {
+                    if (e.key == 'defaultPropertyID' && (e.newValue == null || e.newValue == '')) {
+                        var url = `../Property/Index`;
+                        window.location.href = url;
+                    }
+
+                });
+
+                getCurrentDateTime();
+                function dashBoardPage(obj) {
+                    var url = window.location.origin;
+                    if ($(obj).attr("data-module").toUpperCase() == "PROPERTY ADMIN") {
+                        setCookie('LayoutName', '~/Views/Shared/_Layout.cshtml');
+                        url = url + '/DashBoard/DashBoard';
+                        window.location.href = url;
+                    }
+
+                    else if ($(obj).attr("data-module").toUpperCase() == "FRONTDESK") {
+                        setCookie('LayoutName', '~/Views/Shared/_ReservationHeaderMenu.cshtml');
+                        url = url + '/frontdesk/dashboard/index';
+                        openCounterLogin(obj, url);
+                        return false;
+                        //url = url + '/frontdesk/dashboard/index';
+                    }
+                    else if ($(obj).attr("data-module").toUpperCase() == "HOUSEKEEPING") {
+                        setCookie('LayoutName', '~/Views/Shared/_HousekeepingHeaderMenu.cshtml');
+                        url = url + '/housekeeping/HkpDashboard/Index';
+                        openCounterLogin(obj, url);
+                        return false;
+                        // url = url + '/housekeeping/HkpDashboard/Index';
+                    }
+                    else if ($(obj).attr("data-module").toUpperCase() == "BACKOFFICE") {
+                        setCookie('LayoutName', '~/Views/Shared/_BackOfficeHeaderMenu.cshtml');
+                        url = url + '/backoffice/AccountDashboard/AccountDashboard';
+                        openCounterLogin(obj, url);
+                        return false;
+                    }
+                    else if ($(obj).attr("data-module").toUpperCase() == "COMPANY ADMIN") {
+                        setCookie('LayoutName', '~/Views/Shared/_Layout.cshtml');
+                        url = url + '/Property/Index';
+                        window.location.href = url;
+                    };
+
+
+                }
+
+                function openCounterLogin(obj, redirectUrl) {
+                    showLoader();
+
+                    $.ajax({
+                        type: "POST",
+                        url: `/home/CounterLogin?${$.param({ "companyID": getEncryptedCompanyID(), "propertyID": gePropertyID(), "module": $(obj).attr("data-module") })}`,
+                        enctype: 'multipart/form-data',
+                        processData: false,
+                        contentType: false,
+                        cache: false,
+                        success: function (data) {
+                            if (data.includes('UnAuthorised')) {
+                                //var url = '/frontdesk/dashboard/index';
+                                window.location.href = redirectUrl;
+                                return false;
+                            }
+                            $('#myModal').html(data);
+                            $('#myModal').modal({ backdrop: 'static', keyboard: true, show: true });
+                            $("#ddlCounterlist").hide();
+                            $("#LocationTerm").val($(obj).attr("data-module"));
+                            hideLoader();
+                            //url = url + '/DashBoard/DashBoard';
+                        },
+                        error: function () {
+                            notify("error", "Error", "Content Load Fail");
+                            hideLoader();
+
+                            return false;
+                        }
+                    });
+                }
+
+                function logout() {
+                    $.ajax({
+                        url: "/Login/logout",
+                        type: "get",
+                        dataType: 'json',
+                        contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+                        success: function (res) {
+                            localStorage.clear();
+                            if (window.location.pathname.slice(window.location.pathname.indexOf('/') + 1).split('/')[0].toUpperCase() === "FRONTDESK" ||
+                                window.location.pathname.slice(window.location.pathname.indexOf('/') + 1).split('/')[0].toUpperCase() === "HOUSEKEEPING" ||
+                                window.location.pathname.slice(window.location.pathname.indexOf('/') + 1).split('/')[0].toUpperCase() === "BACKOFFICE") {
+                                window.location.href = "../../Login";
+                            }
+                            else {
+                                window.location.href = "../Login";
+                            }
+
+                        },
+                        error: function (err) {
+
+                        }
+                    });
+                }
+
+                function redireckpropertylist() {
+                    setCookie('PropertyName', '');
+                    setCookie('PropertyID', '');
+                    window.location.href = `/Property/SelectProperty`;
+                }
+
+            </script>
+        </div>
+    </section>
+
+</body>
+</html>

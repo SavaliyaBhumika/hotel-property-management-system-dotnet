@@ -1,0 +1,67 @@
+﻿@model DBconnection.Model.ItemCategory
+
+@{
+    if (!string.IsNullOrEmpty(Model.ErrorMessage))
+    {
+        <script type="text/javascript">
+            notify("error", "Error", @Html.Raw(Json.Serialize(Model.ErrorMessage)))
+        </script>
+    }
+}
+
+@if (Model != null)
+{
+    if (Model.itemCategoryList.Any(c => c.IsTempDelete == false))
+    {
+        <div class="table-responsive">
+            <table id="usertable" class="table table-dashboard dt-responsive nowrap" width="100%" cellspacing="0">
+                <thead>
+                    <tr>
+                        <th class="type-width">Category Name</th>
+                        <th>Location Type Term</th>
+                        <th class="action-width">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+
+                    @Html.HiddenFor(c => c.IterationIdForDelete, new { @id = "IterationIdForDelete" })
+
+                    @for (int i = 0; i < Model.itemCategoryList.Count; i++)
+                    {
+                        @Html.HiddenFor(c => Model.itemCategoryList[i].IsActive)
+                        @Html.HiddenFor(c => Model.itemCategoryList[i].CategoryID)
+                        @Html.HiddenFor(c => Model.itemCategoryList[i].CategoryName) 
+                        @Html.HiddenFor(c => Model.itemCategoryList[i].CompanyID)
+                        @Html.HiddenFor(c => Model.itemCategoryList[i].IsSynch)
+                        @Html.HiddenFor(c => Model.itemCategoryList[i].ItemCategoryID)
+                        @Html.HiddenFor(c => Model.itemCategoryList[i].ItemID)
+                        @Html.HiddenFor(c => Model.itemCategoryList[i].Location_Term)
+                        @Html.HiddenFor(c => Model.itemCategoryList[i].PropertyID)
+                        @Html.HiddenFor(c => Model.itemCategoryList[i].SynchOn)
+                        @Html.HiddenFor(c => Model.itemCategoryList[i].TransactionPointID)
+
+
+                        @if (!Model.itemCategoryList[i].IsTempDelete)
+                        {
+                            <tr>
+                                <td>
+                                    @Html.DisplayFor(c => Model.itemCategoryList[i].CategoryName)
+                                </td>
+
+                                <td> @Html.DisplayFor(c => Model.itemCategoryList[i].Location_Term)  </td>
+                                <td class="text-align-right">
+                                    <a class='btn table-btns table-delete-button' onclick="DeleteItemCategory(@i)"></a>
+                                </td>
+                            </tr>
+                        }
+                        else
+                        { 
+                            @Html.HiddenFor(c => Model.itemCategoryList[i].IsTempDelete)
+                        }
+                    }
+
+                </tbody>
+            </table>
+        </div>
+    }
+}

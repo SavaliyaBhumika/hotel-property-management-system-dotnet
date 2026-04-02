@@ -1,0 +1,129 @@
+﻿
+<div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content" id="myModalContent">
+        <div class="modal-header p-3">
+            @if (@ViewBag.type == "Refund")
+            {
+                <h2 id="Add" class="modal-heading">Deposit Refund</h2>
+            }
+            else if (@ViewBag.type == "Transfer")
+            {
+                <h2 id="Add" class="modal-heading">Deposit Transfer</h2>
+            }
+
+            <div class="btn btn-sm btn-icon btn-active-color-primary"
+                 style="height:25px; width:25px;">
+                <span class="svg-icon svg-icon-1 " onclick="{$('#DepositModel').modal('hide');}">
+                    <img src="~/media/local-images/icons/cancel_black.png" />
+                </span>
+            </div>
+        </div>
+        <div class="modal-body m-0 p-3 pl-4">
+            <div class="table-responsive">
+                @if (@ViewBag.type == "Transfer")
+                {
+                    <table id="TransferDatatable" class="table table-dashboard dt-responsive nowrap" width="100%" cellspacing="0">
+                        <thead>
+                            <tr>
+                                <th>Book#</th>
+                                <th>Entry Date</th>
+                                <th class="width-60px">Narration</th>
+                                <th>Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>@ViewBag.FolioDetail.BookNo</td>
+                                <td>
+                                    @ViewBag.FolioDetail.EntryDate.ToString("dd/MM/yyyy")
+                                </td>
+                                <td>
+                                    @ViewBag.FolioDetail.Narration
+                                </td>
+                                <td>
+                                    @{ decimal deposit = (@ViewBag.FolioDetail.Payment > @ViewBag.FolioDetail.TotalDeposit ? @ViewBag.FolioDetail.TotalDeposit : @ViewBag.FolioDetail.Payment);}
+                                    <input class="text-align-right" id="transferAmt" type="number" value="@deposit" max="@deposit" onkeyup="checkTotalDeposit('@ViewBag.type','@ViewBag.FolioDetail.TotalDeposit')" />
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                }
+                else if (@ViewBag.type == "Refund")
+                {
+                    <table id="RefundDatatable" class="table table-dashboard dt-responsive nowrap" width="100%" cellspacing="0">
+                        <thead>
+                            <tr>
+                                <th>Book#</th>
+                                <th>Entry Date</th>
+                                <th class="width-60px">Narration</th>
+                                <th>MOP</th>
+                                <th>Account</th>
+                                <th>Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>@ViewBag.FolioDetail.BookNo</td>
+                                <td>
+                                    @ViewBag.FolioDetail.EntryDate.ToString("dd/MM/yyyy")
+                                </td>
+                                <td>
+                                    @ViewBag.FolioDetail.Narration
+                                </td>
+                                <td>
+                                    @Html.DropDownList("depositMOP", new SelectList(ViewBag.lstMOP, "TermName", "TermName"), "MOP", new { @onchange = "folioPaymentMOPChange();", @required = "required", @class = "required" })
+                                </td>
+                                <td>
+                                    <select name="ddlPaymentPaymentAcct" id="depositAcct" class="required" required>
+                                        <option value="">Payment Acct</option>
+                                    </select>
+                                </td>
+                                <td>
+                                    @{ decimal deposit = (@ViewBag.FolioDetail.Payment > @ViewBag.FolioDetail.TotalDeposit ? @ViewBag.FolioDetail.TotalDeposit : @ViewBag.FolioDetail.Payment);}
+                                    <input class="text-align-right" id="RefundAmt" type="number" value="@deposit" max="@deposit" onkeyup="checkTotalDeposit('@ViewBag.type','@ViewBag.FolioDetail.TotalDeposit')" />
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                }
+
+            </div>
+            <div class="row mt-3">
+                <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                    <div class="row mb-3">
+                        <div class="col-12">
+                            @if (@ViewBag.type == "Refund")
+                            {
+                                <button id="btn_deposit_refund" class="btn cstm-primary float-end" onclick="SaveDepositTransaction('Refund','@ViewBag.FolioDetail.BookId')">Deposit Refund</button>
+                            }
+                            else if (@ViewBag.type == "Transfer")
+                            {
+                                <button id="btn_deposit_refund" class="btn cstm-primary float-end" onclick="SaveDepositTransaction('Transfer','@ViewBag.FolioDetail.BookId')">Deposit Transfer</button>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+<script>
+    function checkTotalDeposit(type, depositTotal) {
+        let currentValue = 0;
+        if (type == "Transfer") {
+            currentValue = parseFloat($('#transferAmt').val());
+            if (depositTotal < currentValue) {
+                notify("error", "Error", "Can not Transfer More than Deposit Amount");
+                $('#transferAmt').val(depositTotal);
+            }
+        }
+        else if (type == "Refund") {
+            currentValue = parseFloat($('#RefundAmt').val());
+            if (depositTotal < currentValue) {
+                notify("error", "Error", "Can not Refund More than Deposit Amount");
+                $('#RefundAmt').val(depositTotal);
+            }
+        }
+    }
+</script>

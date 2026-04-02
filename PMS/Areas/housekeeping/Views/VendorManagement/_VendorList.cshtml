@@ -1,0 +1,56 @@
+﻿<div class="content d-flex flex-column flex-column-fluid">
+    <div class="container-fluid">
+        <div class="caption font-dark pull-left d-flex">
+            <h1 class="main-header-name">Vendor List</h1>
+            <a class="btn btn-circle btn-icon-only btn-default" onclick="openVendorModal('', true)"><i class="fas fa-plus-circle"></i></a>
+        </div>
+
+        <div class="container-fluid pt-4">
+            <div class="position-relative">
+                <div class="row mx-0">
+                    <div class="col-2 px-2">
+                        <input class="input-field-listing" type="text" placeholder="Company Name" name="txtCompanyName" id="txtCompanyName">
+                    </div>
+                    <div class="col-2 px-2">
+                        @Html.DropDownList("ddlBusinessDomain", new SelectList(ViewBag.lstVendorBusinessDomainTerm, "Text", "Value"), "Business Domain")
+                    </div>
+                    <div class="col-2 px-2">
+                        @Html.DropDownList("ddlVendorStatus", new SelectList(ViewBag.lstVendorStatus, "Text", "Value"), "Status")
+                    </div>
+                    <div class="col-3 px-2">
+                        <button onclick="VendorList();" class="btn btn-primary searching-btns">
+                            <img src="~/media/local-images/icons/search-white-icon.svg" />
+                        </button>
+                        <button onclick="fnClearSearch();" class="btn btn-primary searching-btns">
+                            <img src="~/media/local-images/icons/rotate-icon.svg" />
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+            <div class="container-fluid p-0">
+                <div class="table-responsive min-height-for-table-with-actionmenu mt-3">
+                    <table id="VendorListTable" class="table table-dashboard dt-responsive nowrap">
+                        <thead>
+                            <tr>
+                                <th>Company Name</th>
+                                <th>Contact Name</th>
+                                <th>Contact#</th>
+                                <th>Grade</th>
+                                <th>Business Domain</th>
+                                <th>Status</th>
+                                <th>Account</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="VendorAddUpdateModal" role="dialog" data-backdrop="false"></div>
+
+<script src="~/view_Js/VendorList.js"></script>

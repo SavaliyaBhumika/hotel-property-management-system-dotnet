@@ -1,0 +1,52 @@
+﻿@{
+    ViewData["Title"] = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item">
+            <a href="javascript:" onclick="clearPropertyCookie()">Properties</a>
+        </li>
+        <li class="breadcrumb-item">
+            <a class="cursor-pointer" onclick="SWitchDashbord()">Switchboard</a>
+        </li>
+        <li class="breadcrumb-item">RateCard List</li>
+    </ol>
+</nav>
+
+
+<div class="content d-flex flex-column flex-column-fluid">
+    <div class="container-fluid">
+        <div class="caption font-dark pull-left d-flex  ">
+            <h1 class="main-header-name">RateCard List</h1>
+            <a class="btn btn-circle btn-icon-only btn-default" href="/RateCard/AddRateCard"><i class="fas fa-plus-circle"></i></a>
+        </div>
+        <div class="table-responsive">
+            <table id="ratecardtable" class="table table-dashboard dt-responsive nowrap" width="100%" cellspacing="0">
+                <thead>
+                    <tr>
+                        <th>Rate Code</th>
+                        <th>RateCard Name</th>
+                        <th>Start Date</th>
+                        <th>End Date</th>
+                        <th>IRS</th>
+                        <th class="action-width">Action</th>
+                    </tr>
+                </thead>
+            </table>
+        </div>
+        <div class="no-reocrd-img hide" id="norecoadpage">
+            <img src="~/media/Error-images/no-record-found.svg" />
+        </div>
+    </div>
+</div>
+@section scripts  {
+    <script src="~/view_Js/RateCard.js"></script>
+    <script type="text/Javascript">
+        $(window).on('load', function () {
+            getRatecardList();
+        });
+    </script>
+}

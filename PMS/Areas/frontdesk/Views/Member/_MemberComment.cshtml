@@ -1,0 +1,258 @@
+﻿@model DBconnection.Model.ReservationMemberCommentsModel
+
+<form id="frmMemberComments" name="frmMemberComments" action="javascript:;" method="post">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <!-- Modal Header -->
+            <div class="modal-header">
+                <h2 class="modal-heading">Comment</h2>
+                <div class="btn btn-sm btn-icon btn-active-color-primary popup-close-img">
+                    <span class="svg-icon svg-icon-1 " onclick="closeCommentModal()">
+                        <img src="~/media/local-images/icons/cancel_black.png" />
+
+                    </span>
+                </div>
+            </div>
+
+            <!-- Modal body -->
+            <div class="modal-body">
+                @Html.HiddenFor(c => c.MemberID)
+                @Html.HiddenFor(c => c.CompanyID)
+                @*@Html.HiddenFor(c => c.UpdateLog)*@
+                <div class="row">
+                    <div class="col-2 mb-3">
+                        <label class="label-custom">RES#</label>
+                    </div>
+                    <div class="col-4 mb-3">
+                        @Html.DropDownListFor(c => c.ReservationID, new SelectList(Model.memberComments.ReservationMemberModel.Select(x => new { Value = x.ReservationID, Text = x.ReservationNo}),
+           "Value", "Text"), "Select Reservation No.", new { @tabindex = "1", @onchange = "changeReservation(this)" })
+                    </div>
+                    <div class="col-6 mb-3">
+                    </div>
+
+                    <div class="col-2 mb-3">
+                        <label class="label-custom remove-whiteSpace">Room#</label>
+                    </div>
+                    <div class="col-4 mb-3">
+                        <span id="roomNo"></span>
+                    </div>
+                    <div class="col-2 mb-3">
+                        <label class="label-custom">Payment Type</label>
+                    </div>
+                    <div class="col-4 mb-3">
+                        <span id="paymentType"></span>
+                    </div>
+                    <div class="col-2 mb-3">
+                        <label class="label-custom">Arrival</label>
+                    </div>
+                    <div class="col-4 mb-3">
+                        <span id="Arrival"></span>
+                    </div>
+                    <div class="col-2 mb-3">
+                        <label class="label-custom">Departure</label>
+                    </div>
+                    <div class="col-4 mb-3">
+                        <span id="Departure"></span>
+                    </div>
+                </div>
+
+                <div class="member-commnetlabel"><p>Comments</p></div>
+
+                <div class="p-3">
+                    <div class="row comment-scroll">
+                        <div class="col-1">
+                        </div>
+                        <div class="col-10">
+                            @if (Model.memberComments.ReservationMemberComments.Count > 0)
+                            {
+                                @for (int i = 0; i < Model.memberComments.ReservationMemberComments.Count; i++)
+                                {
+                                    <div class="row comment-row">
+                                        @Html.HiddenFor(c => Model.memberComments.ReservationMemberComments[i].ResMemberCommentID, new { id = "ResMemberCommentID" + i })
+                                        @Html.HiddenFor(c => Model.memberComments.ReservationMemberComments[i].UpdateLog, new { id = "UpdateLog" + i })
+                                        <div class="col-8">
+                                            <p class="mb-0">
+                                                @Html.DisplayFor(c => Model.memberComments.ReservationMemberComments[i].Comment_Term, new { id = "CommentTerm_" + i })
+                                                @Html.HiddenFor(c => Model.memberComments.ReservationMemberComments[i].Comment_Term)
+                                            </p>
+                                        </div>
+                                        <div class="col-4">
+                                            @Html.DropDownListFor(c => Model.memberComments.ReservationMemberComments[i].Status_Term, new SelectList(ViewBag.memberStatusTermist, "Value", "Text"), "Select Status Term", new { @tabindex = "1", id = "StatusTerm_" + i })
+                                        </div>
+                                    </div>
+                                }
+                            }
+                        </div>
+                        <div class="col-1">
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Modal footer -->
+            <div class="modal-footer">
+                <button type="button" class="btn cstm-secondary" onclick="closeCommentModal()">Cancel</button>
+                <button id="btn_member_comment_save" type="button" class="btn cstm-primary mr-0" onclick="saveCommentModal()">Save</button>
+            </div>
+
+        </div>
+    </div>
+</form>
+
+
+<script>
+    $(document).ready(function () {
+        $("#roomNo").val("");
+        $("#paymentType").val("");
+        $("#Arrival").val("");
+        $("#Departure").val("");
+    });
+
+    function changeReservation(ReservationID) {
+        var resID = ReservationID.value;
+        if (resID != null && resID != undefined) {
+
+            $("#CommentTerm_0").val("");
+            $("#StatusTerm_0").val("");
+
+            $("#CommentTerm_1").val("");
+            $("#StatusTerm_1").val("");
+
+            $("#CommentTerm_2").val("");
+            $("#StatusTerm_2").val("");
+
+            $("#CommentTerm_3").val("");
+            $("#StatusTerm_3").val("");
+
+            $("#CommentTerm_4").val("");
+            $("#StatusTerm_4").val("");
+
+            $("#CommentTerm_5").val("");
+            $("#StatusTerm_5").val("");
+
+            $("#CommentTerm_6").val("");
+            $("#StatusTerm_6").val("");
+
+            $("#CommentTerm_7").val("");
+            $("#StatusTerm_7").val("");
+
+            $("#CommentTerm_8").val("");
+            $("#StatusTerm_8").val("");
+
+            let jsonReservation = @Html.Raw(Json.Serialize(Model.memberComments.ReservationMemberModel)) || [];
+            let selectedReservationID = jsonReservation.find(x => x.reservationID === resID);
+
+            let checkInDate =  $.fn.datepicker.DPGlobal.formatDate(new Date(selectedReservationID.checkInDate.split("T")[0]), getDateFormat(), "en");
+            let checkOutDate = $.fn.datepicker.DPGlobal.formatDate(new Date(selectedReservationID.checkOutDate.split("T")[0]), getDateFormat(), "en");
+
+            $("#roomNo").text(selectedReservationID.roomNo);
+            $("#paymentType").text(selectedReservationID.modeOfPayment_Term);
+            $("#Arrival").text(checkInDate);
+            $("#Departure").text(checkOutDate);
+
+            let jsonResMemberComment = @Html.Raw(Json.Serialize(Model.memberComments.ResMemberComment)) || [];
+
+            let resMemberCommentID = jsonResMemberComment.filter(x => x.reservationID === resID && x.memberID === $("#MemberID").val());
+
+            for (var key in resMemberCommentID) {
+                if (resMemberCommentID[key].comment_Term === "Doorman") {
+                    $("#CommentTerm_0").val(resMemberCommentID[key].comment_Term);
+                    $("#StatusTerm_0").val(resMemberCommentID[key].status_Term);
+                    $("#ResMemberCommentID0").val(resMemberCommentID[key].resMemberCommentID);
+                    $("#UpdateLog0").val(resMemberCommentID[key].updateLog);
+                }
+                else if (resMemberCommentID[key].comment_Term === "Bellman") {
+                    $("#CommentTerm_1").val(resMemberCommentID[key].comment_Term);
+                    $("#StatusTerm_1").val(resMemberCommentID[key].status_Term);
+                    $("#ResMemberCommentID1").val(resMemberCommentID[key].resMemberCommentID);
+                    $("#UpdateLog1").val(resMemberCommentID[key].updateLog);
+
+                }
+                else if (resMemberCommentID[key].comment_Term === "Frontdesk") {
+                    $("#CommentTerm_2").val(resMemberCommentID[key].comment_Term);
+                    $("#StatusTerm_2").val(resMemberCommentID[key].status_Term);
+                    $("#ResMemberCommentID2").val(resMemberCommentID[key].resMemberCommentID);
+                    $("#UpdateLog2").val(resMemberCommentID[key].updateLog);
+
+                }
+                else if (resMemberCommentID[key].comment_Term === "Housekeeping") {
+                    $("#CommentTerm_3").val(resMemberCommentID[key].comment_Term);
+                    $("#StatusTerm_3").val(resMemberCommentID[key].status_Term);
+                    $("#ResMemberCommentID3").val(resMemberCommentID[key].resMemberCommentID);
+                    $("#UpdateLog3").val(resMemberCommentID[key].updateLog);
+
+                }
+                else if (resMemberCommentID[key].comment_Term === "Food & Beverages") {
+                    $("#CommentTerm_4").val(resMemberCommentID[key].comment_Term);
+                    $("#StatusTerm_4").val(resMemberCommentID[key].status_Term);
+                    $("#ResMemberCommentID4").val(resMemberCommentID[key].resMemberCommentID);
+                    $("#UpdateLog4").val(resMemberCommentID[key].updateLog);
+
+                }
+                else if (resMemberCommentID[key].comment_Term === "Restaurant") {
+                    $("#CommentTerm_5").val(resMemberCommentID[key].comment_Term);
+                    $("#StatusTerm_5").val(resMemberCommentID[key].status_Term);
+                    $("#ResMemberCommentID5").val(resMemberCommentID[key].resMemberCommentID);
+                    $("#UpdateLog5").val(resMemberCommentID[key].updateLog);
+
+                }
+                else if (resMemberCommentID[key].comment_Term === "Hotel View") {
+                    $("#CommentTerm_6").val(resMemberCommentID[key].comment_Term);
+                    $("#StatusTerm_6").val(resMemberCommentID[key].status_Term);
+                    $("#ResMemberCommentID6").val(resMemberCommentID[key].resMemberCommentID);
+                    $("#UpdateLog6").val(resMemberCommentID[key].updateLog);
+                }
+                else if (resMemberCommentID[key].comment_Term === "Interior") {
+                    $("#CommentTerm_7").val(resMemberCommentID[key].comment_Term);
+                    $("#StatusTerm_7").val(resMemberCommentID[key].status_Term);
+                    $("#ResMemberCommentID7").val(resMemberCommentID[key].resMemberCommentID);
+                    $("#UpdateLog7").val(resMemberCommentID[key].updateLog);
+                }
+                else if (resMemberCommentID[key].comment_Term === "Room Amenities") {
+                    $("#CommentTerm_8").val(resMemberCommentID[key].comment_Term);
+                    $("#StatusTerm_8").val(resMemberCommentID[key].status_Term);
+                    $("#ResMemberCommentID8").val(resMemberCommentID[key].resMemberCommentID);
+                    $("#UpdateLog8").val(resMemberCommentID[key].updateLog);
+                }
+                else {
+                    $("#CommentTerm_0").val("");
+                    $("#StatusTerm_0").val("");
+
+                    $("#CommentTerm_1").val("");
+                    $("#StatusTerm_1").val("");
+
+                    $("#CommentTerm_2").val("");
+                    $("#StatusTerm_2").val("");
+
+                    $("#CommentTerm_3").val("");
+                    $("#StatusTerm_3").val("");
+
+                    $("#CommentTerm_4").val("");
+                    $("#StatusTerm_4").val("");
+
+                    $("#CommentTerm_5").val("");
+                    $("#StatusTerm_5").val("");
+
+                    $("#CommentTerm_6").val("");
+                    $("#StatusTerm_6").val("");
+
+                    $("#CommentTerm_7").val("");
+                    $("#StatusTerm_7").val("");
+
+                    $("#CommentTerm_8").val("");
+                    $("#StatusTerm_8").val("");
+                }
+
+            }
+        }
+        else {
+            $("#roomNo").val("");
+            $("#paymentType").val("");
+            $("#Arrival").val("");
+            $("#Departure").val("");
+
+
+        }
+    }
+</script>

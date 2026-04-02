@@ -1,0 +1,85 @@
+﻿
+@model DBconnection.Model.CopyRoomModel
+
+<div class="modal-dialog mw-650px modal-dialog-centered">
+    <div class="modal-content" id="myModalContent">
+        <div class="modal-header p-3">
+            <h2 id="Add" class="modal-heading">Copy Room</h2>
+            <div class="btn btn-sm btn-icon btn-active-color-primary popup-close-img">
+                <span class="svg-icon svg-icon-1 " onclick="closeRoomModal()">
+                    <img src="~/media/local-images/icons/cancel_black.png" />
+
+                </span>
+            </div>
+        </div>
+        <div class="modal-body m-0 p-3 px-4">
+
+            <form id="frmCopyRoom" autocomplete="off">
+                <div class="row">
+                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                        <div class="row mb-3">
+                            <div class="col-2">
+                                @Html.HiddenFor(c => c.CompanyID)
+                                @Html.HiddenFor(c => c.PropertyID)
+                                <label class="label-custom" for="">Master Room #</label>
+                            </div>
+                            <div class="col-10">
+                                @Html.DropDownListFor(c => c.RoomId, new SelectList(
+                             Model.RoomModel.Select(x => new { Value = x.RoomID, Text = x.RoomNo}),
+                             "Value",
+                             "Text"
+                            ), "Select Master Room", new { @class = "select-menu" })
+                                <span asp-validation-for="RoomId" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                        <div class="row mb-3">
+                            <div class="col-2">
+                                <label class="label-custom" for="">Copy Room # From</label>
+                            </div>
+                            <div class="col-4">
+                                @Html.TextBoxFor(c => c.FromRoomNo, new { @class = "input-field-custom" })
+                                <span asp-validation-for="FromRoomNo" class="text-danger"></span>
+                            </div>
+                            <div class="col-2">
+                                <label class="label-custom" for="">To</label>
+                            </div>
+                            <div class="col-4">
+                                @Html.TextBoxFor(c => c.ToRoomNo, new { @class = "input-field-custom" })
+                                <span asp-validation-for="ToRoomNo" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                        <div class="row mb-3">
+                            <div class="col-10">
+                                @Html.CheckBoxFor(c => c.IsAttributeSelected) <label class="label-custom mx-1" for="">Copy with Attributes?</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                        <div class="row mb-3">
+                            <div class="col-10">
+                                @Html.CheckBoxFor(c => c.IsFeatureSelected) <label class="label-custom mx-1" for="">Copy with Features?</label>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+            </form>
+        </div>
+        <div class="modal-footer m-0 p-3">
+            <a class="btn cstm-secondary" onclick="closeRoomModal()">Cancel</a>
+            @*<a class="btn cstm-primary" onclick="submitCopyRoom()">Save</a>*@
+            <button id="copyRoom" href="javascript:" class="btn cstm-primary float-right" onclick="submitCopyRoom(false)">
+                Save
+            </button>
+        </div>
+
+
+    </div>
+
+</div>
+

@@ -1,0 +1,100 @@
+﻿<table id="tblEnquiryBlockDateRate" class="table table-dashboard dt-responsive nowrap">
+    <thead>
+        <tr>
+            <th>Date</th>
+            <th class='text-align-right'>RM Rate + Tax</th>
+            <th class='text-align-right'>Food + Tax</th>
+            <th class='text-align-right'>Maintenance + Tax</th>
+            <th class='text-align-right'>Total</th>
+        </tr>
+    </thead>
+    <tbody></tbody>
+    <tfoot></tfoot>
+</table>
+
+<script>
+    function fnCalculate_Rates(input) {
+        $("#tblEnquiryBlockDateRate tbody").empty();
+        BindSkeleton('line', $("#tblEnquiryBlockDateRate").parent());
+        $.ajax({
+            type: "POST",
+            data: JSON.stringify(input),
+            url: `${getBaseURL()}/ResBlockDateRate/GetResBlockDateRateCalculateRates`,
+            contentType: "application/json;charset=utf-8",
+            dataType: "json",
+            headers: {
+                'Authorization': 'Bearer ' + getToken()
+            },
+            success: function (data) {
+                if (data.success) {
+                    if (data.data.length > 0) {
+
+                        fnBindtblResBlockDateRate(data);
+                    }
+                }
+                RemoveSkeleton($("#tblEnquiryBlockDateRate").parent());
+            },
+            error: function (response) {
+                notify("error", "Error", response.message);
+                RemoveSkeleton($("#tblEnquiryBlockDateRate").parent());
+            }
+        });
+    }
+
+    function fnBindtblResBlockDateRate(data) {
+        var TableTotal = 0;
+        var TableRackRateTotal = 0;
+        var TableFoodAmtTotal = 0;
+        var TableExtraServiceAmtTotal = 0;
+
+        for (key in data.data) {
+            //var date = new Date(data.data[key].date);
+            var RackRate = data.data[key].rackRate + data.data[key].rackRateGST;
+            var FoodAmt = data.data[key].foodAmt + data.data[key].foodChargeGST;
+            var ExtraServiceAmt = data.data[key].extraServiceAmt + data.data[key].extraServiceGST;
+            var Total = parseFloat(RackRate) + parseFloat(FoodAmt) + parseFloat(ExtraServiceAmt) + data.data[key].extra;
+
+            TableRackRateTotal = TableRackRateTotal + RackRate;
+            TableFoodAmtTotal = TableFoodAmtTotal + FoodAmt;
+            TableExtraServiceAmtTotal = TableExtraServiceAmtTotal + ExtraServiceAmt;
+            TableTotal = TableTotal + Total;
+
+            var tr = "<tr>";
+            //tr += "<td>" + moment(date).format(getDateFormat().toUpperCase()) + "</td>";
+            tr += "<td>" + $.fn.datepicker.DPGlobal.formatDate(new Date(data.data[key].date.split("T")[0]), getDateFormat(), "en") + "</td>";
+            tr += "<td class='text-align-right'>" + parseFloat(RackRate).toFixed(2) + "</td>";
+            tr += "<td class='text-align-right'>" + parseFloat(FoodAmt).toFixed(2) + "</td>";
+            tr += "<td class='text-align-right'>" + parseFloat(ExtraServiceAmt).toFixed(2) + "</td>";
+            tr += "<td class='text-align-right'>" + parseFloat(Total).toFixed(2) + "</td>";
+            tr += "<input name='ResBlockDateRate[" + key + "].date' type='hidden' value='" + data.data[key].date + "'>";
+            tr += "<input name='ResBlockDateRate[" + key + "].RackRate' type='hidden' value='" + data.data[key].rackRate.toFixed(2) + "'>";
+            tr += "<input name='ResBlockDateRate[" + key + "].ExtraServiceAmt' type='hidden' value='" + data.data[key].extraServiceAmt.toFixed(2) + "'>";
+            tr += "<input name='ResBlockDateRate[" + key + "].FoodAmt' type='hidden' value='" + data.data[key].foodAmt.toFixed(2) + "'>";
+            tr += "<input name='ResBlockDateRate[" + key + "].RackRateGST' type='hidden' value='" + data.data[key].rackRateGST.toFixed(2) + "'>";
+            tr += "<input name='ResBlockDateRate[" + key + "].ExtraServiceGST' type='hidden' value='" + data.data[key].extraServiceGST.toFixed(2) + "'>";
+            tr += "<input name='ResBlockDateRate[" + key + "].FoodChargeGST' type='hidden' value='" + data.data[key].foodChargeGST.toFixed(2) + "'>";
+            tr += "<input name='ResBlockDateRate[" + key + "].TotalAmt' type='hidden' value='" + data.data[key].totalAmt.toFixed(2) + "'>";
+            tr += "<input name='ResBlockDateRate[" + key + "].Extra' type='hidden' value='" + data.data[key].extra.toFixed(2) + "'>";
+            tr += "<input name='ResBlockDateRate[" + key + "].PostingAcctID' type='hidden' value='" + data.data[key].postingAcctID + "'>";
+            tr += "<input name='ResBlockDateRate[" + key + "].RateCardDetailID' type='hidden' value='" + data.data[key].rateCardDetailID + "'>";
+            tr += "<input name='ResBlockDateRate[" + key + "].ResBlockDateRateID' type='hidden' value='" + data.data[key].resBlockDateRateID + "'>";
+            tr += "</tr>";
+
+            $("#tblEnquiryBlockDateRate tbody").append(tr);
+        }
+        $("#tblEnquiryBlockDateRate tfoot").empty();
+        var trfoot = "<tr>";
+        trfoot += "<th>Total</th>";
+        trfoot += "<th class='text-align-right'>" + TableRackRateTotal.toFixed(2) + "</th>";
+        trfoot += "<th class='text-align-right'>" + TableFoodAmtTotal.toFixed(2) + "</th>";
+        trfoot += "<th class='text-align-right'>" + TableExtraServiceAmtTotal.toFixed(2) + "</th>";
+        trfoot += "<th class='text-align-right'>" + TableTotal.toFixed(2) + "</th>";
+        trfoot += "</tr>";
+        $("#tblEnquiryBlockDateRate tfoot").append(trfoot);
+
+        $("#ReservationEnquiry_TotalAccommodation").val(TableRackRateTotal.toFixed(2));
+        $("#ReservationEnquiry_TotalFood").val(TableFoodAmtTotal.toFixed(2));
+        $("#ReservationEnquiry_TotalMaintenace").val(TableExtraServiceAmtTotal.toFixed(2));
+        $("#ReservationEnquiry_TotalCharge").val(TableTotal.toFixed(2));
+    }
+</script>

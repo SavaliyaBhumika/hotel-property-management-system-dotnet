@@ -1,0 +1,222 @@
+﻿@model DBconnection.Model.RoomTypeViewModel
+@{
+    ViewData["Title"] = "RoomTypeCreate";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<script src="//cdn.ckeditor.com/4.16.1/standard/ckeditor.js"></script>
+<link href="~/dropzone/dropzone.css" rel="stylesheet" />
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item">
+            <a href="javascript:" onclick="clearPropertyCookie()">Properties</a>
+        </li>
+        <li class="breadcrumb-item">
+            <a class="cursor-pointer" onclick="SWitchDashbord()">Switchboard</a>
+        </li>
+        <li class="breadcrumb-item"> <a href="@Url.Action("RoomTypeList", "RoomType")">Room Types</a></li>
+        <li class="breadcrumb-item">Add</li>
+    </ol>
+</nav>
+
+<div class="content d-flex flex-column flex-column-fluid"
+     id="kt_content">
+    <div class="container-fluid">
+        <div class="caption font-dark pull-left d-flex">
+            <h1 class="main-page-header">Add Room Type</h1>
+        </div>
+        <form id="frmRoomtype" class="row">
+            <div class="row">
+                <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                    <div class="row mb-3">
+                        <div class="col-2">
+                            @Html.HiddenFor(c => c.RoomTypeID)
+                            @Html.HiddenFor(c => c.CompanyID)
+                            @Html.HiddenFor(c => c.PropertyID)
+                            @Html.HiddenFor(c => c.UpdateLog)
+                            @Html.HiddenFor(c => c.Status_Term)
+                            <label class="label-custom" for="">Room Type</label>
+                        </div>
+                        <div class="col-10">
+                            @Html.TextBoxFor(c => c.RoomTypeName, new { @class = "input-field-custom", @required = "required" })
+                            <span asp-validation-for="RoomTypeName" class="text-danger"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                    <div class="row mb-3">
+                        <div class="col-2">
+                            <label class="label-custom" for="">Mapping</label>
+                        </div>
+                        <div class="col-10">
+                            @Html.DropDownListFor(c => c.MapRoomTypeName_Term, new SelectList(
+                            Model.MapRoomtypeName.Select(x => new { Value = x.TermName, Text = x.TermName }),
+                            "Value",
+                            "Text"
+                            ), "Select Mapping", new { @class = "select-menu", @required = "required" })
+                            <span asp-validation-for="MapRoomTypeName_Term" class="text-danger"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                    <div class="row mb-3">
+                        <div class="col-2">
+                            <label class="label-custom" for="">Rack Rate</label>
+                        </div>
+                        <div class="col-4">
+                            @Html.TextBoxFor(c => c.RackRate, new { @class = "input-field-custom text-right", @required = "required" })
+                            <span asp-validation-for="RackRate" class="text-danger"></span>
+                        </div>
+                        <div class="col-2">
+                            <label class="label-custom" for="">CR Limit</label>
+                        </div>
+                        <div class="col-4">
+                            @Html.TextBoxFor(c => c.CreditLimit, new { @class = "input-field-custom text-right", @required = "required" })
+                            <span asp-validation-for="CreditLimit" class="text-danger"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                    <div class="row mb-3">
+                        <div class="col-2">
+                            <label class="label-custom" for="">No Of Beds</label>
+                        </div>
+                        <div class="col-4">
+                            @Html.TextBoxFor(c => c.NoOfBeds, new { @class = "input-field-custom text-right", @required = "required" })
+                            <span asp-validation-for="NoOfBeds" class="text-danger"></span>
+                        </div>
+                        <div class="col-2">
+                            <label class="label-custom" for="">Bed Type</label>
+                        </div>
+                        <div class="col-4">
+                            @Html.DropDownListFor(c => c.BedType_Term, new SelectList(
+                            Model.bedType.Select(x => new { Value = x.TermName, Text = x.TermName }),
+                            "Value",
+                            "Text"
+                            ), "Select Bed Type", new { @class = "select-menu", @required = "required" })
+                            <span asp-validation-for="BedType_Term" class="text-danger"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                    <div class="row mb-3">
+                        <div class="col-2">
+                            <label class="label-custom" for="">SB Area</label>
+                        </div>
+                        <div class="col-4">
+                            @Html.TextBoxFor(c => c.SBArea, new { @class = "input-field-custom text-right" })
+                            <span asp-validation-for="SBArea" class="text-danger"></span>
+                        </div>
+                        <div class="col-2">
+                            <label class="label-custom" for="">Carpet Area</label>
+                        </div>
+                        <div class="col-4">
+                            @Html.TextBoxFor(c => c.CarpetArea, new { @class = "input-field-custom text-right" })
+                            <span asp-validation-for="CarpetArea" class="text-danger"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                    <div class="row mb-3">
+                        <div class="col-2">
+                        </div>
+                        <div class="col-4">
+                            @Html.CheckBoxFor(c => c.IsAvailableOnIRS)
+                            <label class="label-custom" for="">Available on IRS</label>
+                        </div>
+                        <div class="col-4">
+                            @Html.CheckBoxFor(c => c.IsOverBookingAllowed)
+                            <label class="label-custom" for="">OB Allowed</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                    <div class="row mb-3">
+                        <div class="col-2">
+                            <label class="label-custom" for="">Sample Image</label>
+                        </div>
+                        <div class="col-4">
+                            @Html.TextBoxFor(c => c.roomTypeImageModel.ThumbnailImage, new { @class = "input-field-custom", type = "file", accept = "image/png, image/jpeg, image/jpg, image/jfif, image/gif", @id = "ImageBrowser" })
+                        </div>
+                        <div class="col-2">
+                            @*<a class="btn cstm-primary" onclick="openModal()">Add More Image</a>*@
+                        </div>
+                        <div class="col-4">
+                            <img src="@( !string.IsNullOrEmpty(Model.Thumbnail) ? Model.Thumbnail : ViewBag.defaultPath ) " id="sampleImageBrowser" style="width:100px; height:100px;" />
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                    <div class="row mb-3">
+                        <div class="col-2">
+                            <label class="label-custom" for="">Deposit</label>
+                        </div>
+                        <div class="col-10">
+                            <ul style="list-style:none;">
+
+                                @{int iteration = 0;}
+                                @foreach (var x in Model.Deposit)
+                                {
+                                    <li>
+                                        <div class="row mb-3">
+                                            <div class="col-2">
+
+                                                @Html.CheckBoxFor(c => Model.Deposit[iteration].IsDepositChecked) <label class="label-custom mx-1" for="">@x.DepositName</label>
+                                                @Html.HiddenFor(c => Model.Deposit[iteration].DepositID)
+                                                @Html.HiddenFor(c => Model.Deposit[iteration].MapDepositName_Term)
+                                                @Html.HiddenFor(c => Model.Deposit[iteration].DepositType_Term)
+                                                @Html.HiddenFor(c => Model.Deposit[iteration].DepositName)
+                                                @Html.HiddenFor(c => Model.Deposit[iteration].PostingAcctID)
+
+                                            </div>
+                                            <div class="col-2">
+                                                @Html.TextBoxFor(c => Model.Deposit[iteration].DepositAmount, new { @class = "input-field-custom text-right", @type = "number", @onkeyup = "checkPercentage(this)" })
+                                            </div>
+                                            @*<div class="col-4">
+                                                @Html.CheckBoxFor(c => Model.Deposit[iteration].IsDepositFlat)
+                                                <label class="label-custom" for="">Is Deposit Flat?</label>
+                                            </div>*@
+                                        </div>
+                                    </li>
+
+                                    iteration = iteration + 1;
+                                }
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                    <div class="row mb-3">
+                        <div class="col-2">
+                            <label class="label-custom" for="">Description</label>
+                        </div>
+                        <div class="col-10">
+                            @*@Html.TextAreaFor(model => model.RoomTypeDetail, new { @id = "RoomTypeDetail", @class = "form-control", @rows = "200" })*@
+                            <textarea name="Content" id="Content" rows="200"></textarea>
+                            <script>
+                                CKEDITOR.replace("Content");
+                            </script>
+                        </div>
+                    </div>
+                </div>
+                <div class="footer-btn submit-btns mt-5">
+                    <a class="btn cstm-secondary" onclick="canclePage()">Cancel</a>
+                    <button id="saveRoomType" href="javascript:" class="btn cstm-primary float-right" onclick="submitRoomType()">
+                        Save
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+
+
+
+@section scripts{
+
+    <script src="~/dropzone/dropzone.min.js"></script>
+
+    <script src="~/view_Js/RoomType.js"></script>
+}

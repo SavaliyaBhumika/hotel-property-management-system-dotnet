@@ -1,0 +1,187 @@
+﻿@{
+    ViewData["Title"] = "Reservation List";
+    Layout = "~/Views/Shared/_ReservationHeaderMenu.cshtml";
+}
+
+<style>
+    * {
+        position: relative;
+    }
+
+    .DTFC_LeftBodyWrapper {
+        background: #ffffff;
+    }
+
+    .DTFC_LeftBodyLiner {
+        overflow-x: hidden;
+    }
+
+    .table.table-dashboard {
+        border-spacing: 0 3px;
+    }
+
+    .dataTables_wrapper.no-footer .dataTables_scrollBody {
+        border-bottom: none;
+    }
+
+    .whitespace-nowrap {
+        white-space: nowrap;
+    }
+    
+    td[class^="staus-bg-"] {
+        overflow: auto;
+        padding: 0 !important;
+    }
+
+        td[class^="staus-bg-"] > .custome-dropdown-action {
+            overflow: hidden;
+            padding: 0 10px !important;
+        }
+
+        td[class^="staus-bg-"] div {
+            line-height: 26px;
+        }
+   
+   
+</style>
+<div class="content d-flex flex-column flex-column-fluid">
+    <div class="container-fluid">
+        <div class="caption font-dark row align-items-center" id="pageHeader">
+            <div class="col-xl-3 col-lg-3 col-md-3 col-sm-3 col-3">
+                <h1 class="main-header-name">Room Availability</h1>
+            </div>
+            <div class="col-xl-5 col-lg-9 col-md-9 col-sm-9 col-9">
+                <div class="roomavailabilitystatus" id="pageStatusContainer" style="">
+                    <div class="whitespace-nowrap status-text-room">
+                        <span class="staus-color-box-text staus-bg-color-confirmed"></span> Confirmed
+                    </div>
+                    <div class="whitespace-nowrap status-text-room">
+                        <span class="staus-color-box-text staus-bg-color-noshow"></span> No Show
+                    </div>
+                    <div class="whitespace-nowrap status-text-room">
+                        <span class="staus-color-box-text staus-bg-color-nonarrival"></span> Non Arrival
+                    </div>
+                    <div class="whitespace-nowrap status-text-room">
+                        <span class="staus-color-box-text staus-bg-color-checkin"></span> Occupied
+                    </div>
+                    <div class="whitespace-nowrap status-text-room">
+                        <span class="staus-color-box-text staus-bg-color-checkout"></span> Notice
+                    </div>
+                    <div class="whitespace-nowrap status-text-room">
+                        <span class="staus-color-box-text staus-bg-color-block"></span> Block
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-7 d-xl-none"></div>
+
+        </div>
+        @*<div class="row">
+                <div class="col-xl-4 col-lg-5 col-md-5 col-sm-5 col-5 left-inner-position">
+                    <div class="pr-2 pl-0 col-4" style="padding-top: 12px;">
+                        <input class="input-field-custom" type="text" placeholder="Month" name="txtMonthYaer" id="txtMonthYaer">
+                    </div>
+                    <div class="px-2 col-4" style="padding-top: 12px;">
+                        <select class="w-100" name="ddlRoomType" id="ddlRoomType">
+                            <option value="">Room Type</option>
+                        </select>
+                    </div>
+                    <div class="px-2 pl-0 col-4" style="padding-top: 12px;">
+                        <input class="input-field-custom" type="text" placeholder="Room No." name="txtRoomNo" id="txtRoomNo">
+                    </div>
+                    <div class="pl-2 pr-0 col-1" style="padding-top: 12px;">
+                        <button onclick="fnSearch();" class="btn btn-primary searching-btns">
+                            <img src="~/media/local-images/icons/search-white-icon.svg" />
+                        </button>
+                    </div>
+                </div>
+            </div>*@
+
+        <div class="position-relative">
+            <div class="row mx-0 mb-2">
+                <div class="col-5 px-2" style="padding-top: 12px;">
+                </div>
+                <div class="col-2 px-2" style="padding-top: 12px;">
+                    <input class="input-field-custom" type="text" placeholder="Month" name="txtMonthYaer" id="txtMonthYaer">
+                </div>
+                <div class="col-2 px-2" style="padding-top: 12px;">
+                    <select class="w-100" name="ddlRoomType" id="ddlRoomType" onchange="fnGetRoomType();">
+                        <option value="">Room Type</option>
+                    </select>
+                </div>
+                <div class="col-2 px-2" style="padding-top: 12px;">
+                    <select class="w-100" name="ddlRoomNo" id="ddlRoomNo">
+                        <option value="">Room No</option>
+                    </select>
+                </div>
+                <div class="col-1 px-2" style="padding-top: 12px;">
+                    <button onclick="fnSearch();" class="btn btn-primary searching-btns">
+                        <img src="~/media/local-images/icons/search-white-icon.svg" />
+                    </button>
+                    <button onclick="fnClearSearch();" class="btn btn-primary searching-btns">
+                        <img src="~/media/local-images/icons/rotate-icon.svg" />
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div id="tblRoomAvailabilityContainer">
+
+        </div>
+    </div>
+
+</div>
+
+<div class="modal" id="modalRoomAvailabilityMoveRoom" role="dialog" data-backdrop="false" data-keyboard="false">
+
+</div>
+
+<div class="modal" id="modalRoomAvailabilityExtendReservation" role="dialog" data-backdrop="false" data-keyboard="false">
+
+</div>
+
+<div class="modal" id="modalReservationPaymentFromRoomAvailibility" role="dialog" data-backdrop="false" data-keyboard="false">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form action="javascript:;" id="frmPayment" name="frmPayment">
+
+                <div class="modal-header">
+                    <h4 class="modal-title">Add Payment</h4>
+                    <button type="button" class="close" onclick="$('#modalReservationPaymentFromRoomAvailibility .modal-body').html('');$('#modalReservationPaymentFromRoomAvailibility').modal('hide');">
+                        <img src="~/media/local-images/icons/cancel_black.png" />
+                    </button>
+                </div>
+
+                <div class="modal-body">
+
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="$('#modalReservationPaymentFromRoomAvailibility .modal-body').html('');$('#modalReservationPaymentFromRoomAvailibility').modal('hide');">Cancel</button>
+                    <button id="btn_res_payment_save" type="button" class="btn btn-primary" onclick="fnCallSavePaymentFunctionFromRoomAvailabilityBasePageWithPara();">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal" id="modalCheckInReservation" role="dialog" data-backdrop="false" data-keyboard="false">
+
+</div>
+
+<div class="modal" id="modalCheckOutReservation" role="dialog" data-backdrop="false" data-keyboard="false">
+
+</div>
+
+
+<div class="modal" id="modalCancelReservation" role="dialog" data-backdrop="false" data-keyboard="false">
+
+</div>
+
+
+<div class="modal" id="modalQuickPost" role="dialog" data-backdrop="false" data-keyboard="false"></div>
+
+<div class="modal" id="modalRoomCharges" role="dialog" data-backdrop="false" data-keyboard="false">
+
+</div>
+
+<div class="modal" id="modalMemberBankDetails" role="dialog" data-backdrop="false"></div>
+<script src="~/view_Js/RoomAvailability.js"></script>

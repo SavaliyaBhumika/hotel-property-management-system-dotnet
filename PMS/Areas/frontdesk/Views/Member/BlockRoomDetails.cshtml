@@ -1,0 +1,75 @@
+﻿@model DBconnection.Model.ViewModel.BlockRoomViewModel;
+<form action="javascript:;" method="post" name="frmBlockRoom" id="frmBlockRoom">
+
+        <div class="modal-dialog modal-dialog-centered">
+
+            <div class="modal-content">
+                <!-- Modal Header -->
+                <div class="modal-header">
+                    <h2 id="Add" class="modal-heading"><span>Add</span> | Block Room</h2>
+                    <h2 id="Edit" class="modal-heading"><span>Edit</span> | Block Room</h2>
+                    <div class="btn btn-sm btn-icon btn-active-color-primary popup-close-img">
+                        <span class="svg-icon svg-icon-1 " onclick="closeBlockRoomModal()">
+                            <img src="~/media/local-images/icons/cancel_black.png" />
+
+                        </span>
+                    </div>
+                </div>
+
+
+                <div class="modal-body">
+                    @Html.HiddenFor(c => c.BlockRoom.BlockRoomID)
+                    @Html.HiddenFor(c => c.BlockRoom.StartDate)
+                    @Html.HiddenFor(c => c.BlockRoom.EndDate)
+                    @Html.HiddenFor(c => c.BlockRoom.BlockedBy)
+                    @Html.HiddenFor(c => c.BlockRoom.ParentRoomID)
+                    <div class="row">
+                        <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                            <div class="row">
+                                <div class="col-4 mb-3">
+                                    <label class="label-custom">Room Type<span class="text-danger font-weight-bold">*</span></label>
+                                </div>
+                                <div class="col-8 mb-3">
+                                    @Html.DropDownListFor(c => c.BlockRoom.RoomTypeID, new SelectList(ViewBag.lstRoomType, "RoomTypeID", "RoomTypeName"), "Room Type", new { @onchange = "selectRoomType()", @tabindex = "1" })
+                                    @Html.ValidationMessageFor(c => c.BlockRoom.RoomTypeID, "", new { @class = "text-danger" })
+                                </div>
+                                <div class="col-4 mb-3">
+                                    <label class="label-custom">Room#<span class="text-danger font-weight-bold">*</span></label>
+                                </div>
+                                <div class="col-8 mb-3">
+                                    @Html.DropDownListFor(c => c.BlockRoom.RoomID, new SelectList(ViewBag.lstRoom_IDAndName, "RoomID", "DisplayRoomNo"), "Room No", new { @tabindex = "2" })
+                                    @Html.ValidationMessageFor(c => c.BlockRoom.RoomID, "", new { @class = "text-danger" })
+                                </div>
+
+                                <div class="col-4 mb-3">
+                                    <label class="label-custom">Date<span class="text-danger font-weight-bold">*</span></label>
+                                </div>
+                                <div class="col-8 mb-3">
+                                    <input type="text" class="input-field-custom" name="datetimes" id="dateRangePicker" />
+                                    @Html.ValidationMessageFor(c => c.BlockRoom.StartDate, "", new { @class = "text-danger" })
+                                </div>
+                                <div class="col-4">
+                                    <label class="label-custom">Reason<span class="text-danger font-weight-bold">*</span></label>
+                                </div>
+                                <div class="col-8">
+                                    @Html.TextAreaFor(c => c.BlockRoom.CausesOfBlock, new { @class = "input-field-custom-textarea", @rows = "2", @tabindex = "3" })
+                                    @Html.ValidationMessageFor(c => c.BlockRoom.CausesOfBlock, "", new { @class = "text-danger" })
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn cstm-secondary" onclick="closeBlockRoomModal()">Cancel</button>
+                    <button id="btn_block_room_save" class="btn cstm-primary" onclick="submitBlockRoomModal()">
+                        Save
+                    </button>
+                </div>
+
+            </div>
+
+        </div>
+    </form>
+

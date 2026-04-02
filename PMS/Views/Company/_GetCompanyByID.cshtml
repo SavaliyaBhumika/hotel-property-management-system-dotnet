@@ -1,0 +1,385 @@
+﻿@model DBconnection.Model.CompanyViewModel
+@using Common.Helpers
+
+
+
+<!--begin::Content-->
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item">
+            <a href="#">General Settings</a>
+        </li>
+        <li class="breadcrumb-item">Company Setup</li>
+    </ol>
+</nav>
+<div class="content d-flex flex-column flex-column-fluid"
+     id="kt_content">
+    <h1 class="main-header-name">Company Setup</h1>
+    <form id="companyForm">
+        <div class="row">
+            @Html.HiddenFor(c => c.company.CompanyID)
+            @Html.HiddenFor(c => c.company.StatusTerm)
+            @Html.HiddenFor(c => c.company.DBConnectionID)
+            @Html.HiddenFor(c => c.company.DBName)
+            @Html.HiddenFor(c => c.company.IsActive)
+            @Html.HiddenFor(c => c.company.UpdateLog)
+            @Html.HiddenFor(c => c.company.CreatedBy)
+            @Html.HiddenFor(c => c.company.CreatedOn)
+            @Html.HiddenFor(c => c.company.RegisteredAddressID)
+            @Html.HiddenFor(c => c.company.OfficeAddressID)
+            @Html.HiddenFor(c => c.company.PrimaryContactID)
+            @Html.HiddenFor(c => c.company.jsonOldData)
+            <div class="col-xl-8 col-lg-12 col-md-12 col-sm-12 col-12">
+                <div class="border-div">
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="row mb-3 mt-4">
+                                <div class="col-12">
+                                    <div class="row">
+                                        <div class="col-2">
+                                            <label class="label-custom" for="">Company Name</label>
+                                        </div>
+                                        <div class="col-10">
+                                            @Html.TextBoxFor(c => c.company.CompanyName, new { @class = "input-field-custom", @maxlength = "160", @required = "required" })
+                                            <span asp-validation-for="company.CompanyName" class="text-danger"></span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row mb-3">
+                                <div class="col-2">
+                                    <label class="label-custom" for="">Display Name</label>
+                                </div>
+                                <div class="col-4">
+                                    @Html.TextBoxFor(c => c.company.DisplayName, new { @class = "input-field-custom", @maxlength = "160", @required = "required" })
+                                    <span asp-validation-for="company.DisplayName" class="text-danger"></span>
+                                </div>
+                                <div class="col-2">
+                                    <label class="label-custom" for="">Company Code </label>
+                                </div>
+                                <div class="col-4">
+                                    @Html.TextBoxFor(c => c.company.CompanyCode, new { @class = "input-field-custom", @maxlength = "67", @required = "required" })
+                                    <span asp-validation-for="company.CompanyCode" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="row mb-3">
+                                <div class="col-2">
+                                    <label class="label-custom" for="">Company Type</label>
+                                </div>
+                                <div class="col-4">
+                                    @Html.DropDownListFor(c => c.company.OrganizationType_Term, new SelectList(Model.organizationTypeList.Select(x => new { Value = x.TermName, Text = x.TermName }),
+                "Value", "Text"), "Select Company Type", new { @class = "select-menu", @required = "required" })
+                                    <span asp-validation-for="company.OrganizationType_Term" class="text-danger"></span>
+
+                                </div>
+                                <div class="col-2">
+                                    <label class="label-custom" for="">Business Domain</label>
+                                </div>
+                                <div class="col-4">
+                                    @Html.DropDownListFor(c => c.company.BusinessDomain_Term, new SelectList(Model.businessDomainList.Select(x => new { Value = x.TermName, Text = x.TermName }),
+           "Value", "Text"), "Select Business Domain", new { @class = "select-menu", @required = "required" })
+                                    <span asp-validation-for="company.BusinessDomain_Term" class="text-danger"></span>
+
+                                </div>
+                            </div>
+                            <div class="row mb-3">
+                                <div class="col-2">
+                                    <label class="label-custom" for="">Company Contact#</label>
+                                </div>
+                                <div class="col-4">
+                                    @Html.TextBoxFor(c => c.company.CompanyMobileNo, new { @class = "input-field-custom", @maxlength = "67", @required = "required" })
+                                    <span asp-validation-for="company.CompanyMobileNo" class="text-danger"></span>
+                                </div>
+                                <div class="col-2">
+                                    <label class="label-custom" for="">Email</label>
+                                </div>
+                                <div class="col-4">
+                                    @Html.TextBoxFor(c => c.company.Email, new { @class = "input-field-custom", @maxlength = "67", @required = "required" })
+                                    <span asp-validation-for="company.Email" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="row mb-3">
+                                <div class="col-2">
+                                    <label class="label-custom" for="">TAN No.</label>
+                                </div>
+                                <div class="col-4">
+                                    @Html.TextBoxFor(c => c.company.TANNo, new { @class = "input-field-custom", @maxlength = "45" })
+                                </div>
+                                <div class="col-2">
+                                    <label class="label-custom" for="">PAN No</label>
+                                </div>
+                                <div class="col-4">
+                                    @Html.TextBoxFor(c => c.company.PANNo, new { @class = "input-field-custom", @maxlength = "45" })
+                                </div>
+                            </div>
+
+                            <div class="row mb-3">
+                                <div class="col-2">
+                                    <label class="label-custom" for="">LUT Code</label>
+                                </div>
+                                <div class="col-4">
+                                    @Html.TextBoxFor(c => c.company.LUTCode, new { @class = "input-field-custom", @maxlength = "37" })
+                                </div>
+                                <div class="col-2">
+                                    <label class="label-custom" for="">HSN Code</label>
+                                </div>
+                                <div class="col-4">
+                                    @Html.TextBoxFor(c => c.company.HSNCode, new { @class = "input-field-custom", @maxlength = "37" })
+                                </div>
+                            </div>
+                            <div class="row mb-3">
+                                <div class="col-2">
+                                    <label class="label-custom" for="">Contact#</label>
+                                </div>
+                                <div class="col-4">
+                                    @Html.TextBoxFor(c => c.company.Phone1, new { @class = "input-field-custom", @maxlength = "67", @required = "required" })
+                                    <span asp-validation-for="company.Phone1" class="text-danger"></span>
+                                </div>
+
+                            </div>
+                            <div class="row mb-3">
+                                <div class="col-2">
+                                    <label class="label-custom" for="">URL</label>
+                                </div>
+                                <div class="col-10">
+                                    @Html.TextBoxFor(c => c.company.WebURL, new { @class = "input-field-custom", @maxlength = "37", @required = "required" })
+                                    <span asp-validation-for="company.WebURL" class="text-danger"></span>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-4 col-lg-12 col-md-12 col-sm-12 col-12">
+                <div class="border-div">
+                    <h2 class="header-with-bg">Contact Information</h2>
+                    @Html.HiddenFor(c => c.companyContactDetail.UpdateLog)
+                    @Html.HiddenFor(c => c.companyContactDetail.ContactAddressID)
+                    @Html.HiddenFor(c => c.companyContactDetail.ContactID)
+                    @Html.HiddenFor(c => c.companyContactDetail.Status_Term)
+                    @Html.HiddenFor(c => c.companyContactDetail.AssociationID)
+                    @Html.HiddenFor(c => c.companyContactDetail.AssociationType_Tern)
+                    @Html.HiddenFor(c => c.companyContactDetail.CompanyID)
+                    @Html.HiddenFor(c => c.companyContactDetail.PropertyID)
+
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="row mb-3">
+                                <div class="col-4">
+                                    <label class="label-custom" for="">Name</label>
+                                </div>
+                                <div class="col-8">
+                                    @Html.TextBoxFor(c => c.companyContactDetail.ContactName, new
+                                    {
+                                        @class = "input-field-custom",
+                                        @maxlength = "121"
+                                   ,
+                                        @required = "required"
+                                    })
+                                    <span asp-validation-for="companyContactDetail.ContactName" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="row mb-3">
+                                <div class="col-4">
+                                    <label class="label-custom" for="">Email</label>
+                                </div>
+                                <div class="col-8">
+                                    @Html.TextBoxFor(c => c.companyContactDetail.EMail, new { @class = "input-field-custom", @maxlength = "121", @required = "required" })
+                                    <span asp-validation-for="companyContactDetail.EMail" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="row mb-3">
+                                <div class="col-4">
+                                    <label class="label-custom" for="">Contact#</label>
+                                </div>
+                                <div class="col-8">
+                                    @Html.TextBoxFor(c => c.companyContactDetail.MobileNo, new { @class = "input-field-custom", @maxlength = "13" })
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-8 col-lg-12 col-md-12 col-sm-12 col-12 mt-5">
+                <div class="border-div">
+                    <h2 class="header-with-bg">Address & Location</h2>
+                    @if (Model.companyAddress != null)
+                    {
+                        int addIteration = 0;
+                        @foreach (var docItem in Model.companyAddress)
+                        {
+                            @Html.HiddenFor(c => Model.companyAddress[addIteration].AddressID)
+                            @Html.HiddenFor(c => Model.companyAddress[addIteration].AddressTitle)
+                            @Html.HiddenFor(c => Model.companyAddress[addIteration].AddressType_Term)
+                            @Html.HiddenFor(c => Model.companyAddress[addIteration].AssociationID)
+                            @Html.HiddenFor(c => Model.companyAddress[addIteration].AssociationType_Term)
+                            @Html.HiddenFor(c => Model.companyAddress[addIteration].CompanyID)
+                            @Html.HiddenFor(c => Model.companyAddress[addIteration].PropertyID)
+                            @Html.HiddenFor(c => Model.companyAddress[addIteration].IsActive)
+                            @Html.HiddenFor(c => Model.companyAddress[addIteration].IsVarified)
+                            @Html.HiddenFor(c => Model.companyAddress[addIteration].IsSynch)
+                            @Html.HiddenFor(c => Model.companyAddress[addIteration].IsSamePermanentAddress)
+                            @Html.HiddenFor(c => Model.companyAddress[addIteration].UpdateLog)
+
+                            <div class="row"><h5>@Html.DisplayFor(c => Model.companyAddress[addIteration].AddressType_Term) </h5></div>
+                            <div class="row mb-3">
+                                <div class="col-2">
+                                    <label class="label-custom" for="">Addr @(addIteration + 1)</label>
+                                </div>
+                                <div class="col-4">
+                                    @Html.TextBoxFor(c => Model.companyAddress[addIteration].Add1, new { @class = "input-field-custom", id = "Add1_" + addIteration, @required = "required" })
+                                    <span asp-validation-for="@Model.companyAddress[addIteration].Add1" class="text-danger"></span>
+                                </div>
+                                <div class="col-2">
+                                    <label class="label-custom" for="">City</label>
+                                </div>
+                                <div class="col-4">
+                                    @Html.TextBoxFor(c => Model.companyAddress[addIteration].City, new { @class = "input-field-custom", id = "City_" + addIteration, @required = "required" })
+                                    <span asp-validation-for="@Model.companyAddress[addIteration].City" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="row mb-3">
+                                <div class="col-2"></div>
+                                <div class="col-4"></div>
+                                <div class="col-2">
+                                    <label class="label-custom" for="">State</label>
+                                </div>
+                                <div class="col-4">
+                                    @Html.TextBoxFor(c => Model.companyAddress[addIteration].State, new { @class = "input-field-custom", id = "State_" + addIteration, @required = "required" })
+                                    <span asp-validation-for="@Model.companyAddress[addIteration].City" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="row mb-3">
+                                <div class="col-2">
+                                    <label class="label-custom" for="">Zipcode</label>
+                                </div>
+                                <div class="col-4">
+                                    @Html.TextBoxFor(c => Model.companyAddress[addIteration].ZipCode, new { @class = "input-field-custom", id = "ZipCode_" + addIteration, @required = "required" })
+                                    <span asp-validation-for="@Model.companyAddress[addIteration].ZipCode" class="text-danger"></span>
+                                </div>
+                                <div class="col-2">
+                                    <label class="label-custom" for="">Country</label>
+                                </div>
+                                <div class="col-4">
+                                    @Html.TextBoxFor(c => Model.companyAddress[addIteration].Country, new { @class = "input-field-custom", id = "Country_" + addIteration, @required = "required" })
+                                    <span asp-validation-for="@Model.companyAddress[addIteration].Country" class="text-danger"></span>
+                                </div>
+                            </div>
+
+                            if (addIteration == 0)
+                            {
+                                <div class="row mb-3">
+                                    <div class="col-2"></div>
+                                    <div class="col-4">
+                                        <input type="checkbox" name="addressCopy" id="addressCopy" onchange="changeAddressCopy(this)" />
+                                        <label class="label-custom" for="">Same as Registered Address</label>
+                                    </div>
+                                </div>
+                            }
+                            addIteration = addIteration + 1;
+                        }
+                    }
+                </div>
+            </div>
+            <div class="col-xl-4 col-lg-12 col-md-12 col-sm-12 col-12 mt-5">
+                <div class="border-div">
+                    <h2 class="header-with-bg">Image / Company Logo</h2>
+                    <div class="row mb-3">
+                        <label class="label-custom p-0" for="">Select Logo</label>
+                    </div>
+                    <div class="row mb-3">
+                        @Html.HiddenFor(c => c.company.Thumbnail)
+                        @Html.HiddenFor(c => c.company.CompanyLogo)
+                        @Html.TextBoxFor(c => c.company.LogoFile, new { @class = "input-field-custom", type = "File", accept = "image/png, image/jpeg, image/jpg, image/jfif, image/gif", @id = "companyLogoFileBrowser", @onchange = "changeCompanyLogoFile(event)" })
+                        <img src="@Model.company.CompanyLogoImagePath" id="companyLogoImage" style="width:100px; height:100px;" />
+                    </div>
+                </div>
+            </div>
+
+            @if (Model.companyDocuments != null)
+            {
+                <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 mt-5">
+                    <div class="border-div">
+                        <h2 class="header-with-bg">Statutory Registration</h2>
+                        <div class="table-responsive mt-3 table-width-for-inner-section">
+                            <table class="table table-dashboard">
+                                <thead>
+                                    <tr>
+                                        <th>Document Name</th>
+                                        <th class="width-250px">Number</th>
+                                        <th class="width-250px">File</th>
+                                        <th class="width-250px">View</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @{int iteration = 0;}
+                                    @foreach (var docItem in Model.companyDocuments)
+                                    {
+                                        <tr>
+                                            <td>
+                                                @Html.HiddenFor(c => Model.companyDocuments[iteration].UpdateLog)
+                                                @Html.HiddenFor(c => Model.companyDocuments[iteration].DocumentType_Term)
+                                                @Html.HiddenFor(c => Model.companyDocuments[iteration].AssociationType_Term)
+                                                @Html.HiddenFor(c => Model.companyDocuments[iteration].AssociattionID)
+                                                @Html.HiddenFor(c => Model.companyDocuments[iteration].PropertyID)
+                                                @Html.HiddenFor(c => Model.companyDocuments[iteration].CompanyID)
+                                                @Html.HiddenFor(c => Model.companyDocuments[iteration].DocumentPath)
+
+                                                @Html.HiddenFor(c => Model.companyDocuments[iteration].RefDocumentID)
+                                                @Html.HiddenFor(c => Model.companyDocuments[iteration].Status_Term)
+                                                @Html.HiddenFor(c => Model.companyDocuments[iteration].DocumentID)
+                                                @Html.HiddenFor(c => Model.companyDocuments[iteration].DocumentTitle)
+                                                @Html.HiddenFor(c => Model.companyDocuments[iteration].FileName)
+                                                @Html.DisplayFor(c => Model.companyDocuments[iteration].DocumentTitle, new { @class = "input-field-custom", @maxlength = "160", id = "DocumentTitle_" + iteration })
+                                            </td>
+                                            <td>
+                                                @Html.TextBoxFor(c => Model.companyDocuments[iteration].DocumentNo, new { @class = "input-field-custom", @maxlength = "27", id = "DocumentNo_" + iteration })
+                                            </td>
+                                            <td>
+                                                @Html.TextBoxFor(c => Model.companyDocuments[iteration].DocumentFileObj.DocumentFile, new { @type = "file", @class = "input-field-custom", id = "FileName_" + iteration })
+
+                                            </td>
+                                            <td>
+
+                                                @if (!string.IsNullOrEmpty(Model.companyDocuments[iteration].FileName) &&
+                                             !string.IsNullOrEmpty(Model.companyDocuments[iteration].OriginalDocumentPath))
+                                                {
+                                                    @if ((@ViewBag.FileExtension as IEnumerable<string>).Any(c => c == Model.companyDocuments[iteration].DocumentType_Term.ToLower()))
+                                                    {
+                                                        <img onclick="documentViewer('@(Model.companyDocuments[iteration].OriginalDocumentPath.Replace(@"\", @"\\"))', '@Model.companyDocuments[iteration].DocumentTitle', '@Model.companyDocuments[iteration].FileName', '@Model.companyDocuments[iteration].DocumentNo','@Model.companyDocuments[iteration].DocumentType_Term') "
+                                                             class="cursor_pointer" width="25" height="25" src="@(Model.companyDocuments[iteration].Icon)">
+
+                                                    }
+                                                    else
+                                                    {
+                                                        <img onclick="downloadDoc( '@(Model.companyDocuments[iteration].OriginalDocumentPath.Replace(@"\", @"\\"))', '@Model.companyDocuments[iteration].DocumentType_Term' )"
+                                                             class="cursor_pointer" width="25" height="25" src="@(Model.companyDocuments[iteration].Icon)">
+                                                    }
+                                                }
+                                            </td>
+                                        </tr>
+
+                                        iteration = iteration + 1;
+                                    }
+
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+            }
+
+            <div class="modal-footer m-0 p-3">
+                <a class="btn cstm-secondary" href="@Url.Action("Index", "Property")">Cancel</a>
+                <button id="btn_save" class="btn cstm-primary" onclick="updateCompany()">
+                    Save
+                </button>
+            </div>
+            <input type="hidden" value="@ViewBag.Authorised" />
+        </div>
+    </form>
+</div>

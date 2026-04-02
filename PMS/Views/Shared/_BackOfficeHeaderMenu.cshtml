@@ -1,0 +1,522 @@
+﻿@using Microsoft.AspNetCore.Http
+@inject Microsoft.AspNetCore.Http.IHttpContextAccessor HttpContextAccessor
+@using DBconnection.Helpers
+@using System.Security.Claims
+@using Common.Helpers
+@{
+    var controllerName = ViewContext.RouteData.Values["Controller"].ToString().ToLower();
+    var actionName = ViewContext.RouteData.Values["Action"].ToString().ToLower();
+    var allCookie = HttpContextAccessor.HttpContext.Request.Cookies;
+    var userName = allCookie["DisplayuserName"];
+    var Designation = allCookie["Designation_Term"];
+    var userCompanyAdmin = allCookie["IsCompanyAdmin"];
+    var selectedPropertyID = allCookie["PropertyID"];
+    //var selectedPropertyID = allCookie["Propertyid"];
+    var PropertyName = allCookie["PropertyName"];
+    //PropertyName = (!String.IsNullOrEmpty(PropertyName)? PropertyName.Replace('$',' '):"");
+}
+<!DOCTYPE html>
+<html>
+<head>
+    <base href="" />
+    <meta charset="utf-8" />
+    <title>LOCL Colive & Work</title>
+    <link rel="preconnect" href="https://fonts.gstatic.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,100;0,300;0,400;0,700;0,900;1,100;1,300;1,400;1,700;1,900&display=swap"
+          rel="stylesheet" />
+    <meta name="description"
+          content="Curated Living Solutions Private Limited (CLSPL) is a co-living company offering products and services for Millennials." />
+    <link rel="canonical" href="Https://preview.keenthemes.com/metronic8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="shortcut icon" href="~/favicon.ico" />
+    <!--begin::Fonts-->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Poppins:300,400,500,600,700" />
+    <link href="~/css/plugins/global/plugins.bundle.css" rel="stylesheet" type="text/css" />
+    <link href="~/css/style.bundle.css" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-select/1.13.1/css/bootstrap-select.css" />
+    <link href=" https://cdn.datatables.net/1.10.24/css/jquery.dataTables.min.css" rel="stylesheet" />
+    <link href="https://cdn.datatables.net/fixedcolumns/3.3.2/css/fixedColumns.dataTables.min.css" rel="stylesheet" />
+    <link href="https://cdn.datatables.net/buttons/1.7.0/css/buttons.dataTables.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+
+    <link href="~/js/sweetalert2.min.css" rel="stylesheet" />
+
+    <link href="~/css/bootstrap-datepicker.min.css" rel="stylesheet" />
+    <link href="~/css/bootstrap-datetimepicker.min.css" rel="stylesheet" />
+    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
+
+    <link href="~/css/plugins/global/mycustom.css" rel="stylesheet" type="text/css" />
+    <link href="~/css/plugins/global/common.css" rel="stylesheet" />
+
+
+</head>
+<!--end::Head-->
+<body id="kt_body"
+      class="
+      header-fixed header-tablet-and-mobile-fixed
+      toolbar-enabled toolbar-fixed toolbar-tablet-and-mobile-fixed
+      aside-enabled aside-fixed
+    "
+      style="
+      --kt-toolbar-height: 55px;
+      --kt-toolbar-height-tablet-and-mobile: 55px;
+    ">
+
+    <input type="hidden" value="" id="token" />
+    <input type="hidden" value="" id="companyid" name="companyid" />
+    <input type="hidden" value="" id="propertyid" name="propertyid" />
+    <input type="hidden" value="" id="emailid" name="emailid" />
+    <input type="hidden" value="" id="userid" name="userid" />
+    <input type="hidden" value="" id="userdisplayname" name="userdisplayname" />
+    <input type="hidden" value="" id="dbconnectionstring" name="dbconnectionstring" />
+    <input type="hidden" value="" id="dateformat" name="dateformat" />
+    <input type="hidden" value="" id="timeformat" name="timeformat" />
+    <input type="hidden" value="" id="currencyformat" name="currencyformat" />
+
+    <!--begin::loader-->
+    <div class="loader-full hide" id="main_loader">
+        <div id="loader">
+            <div class="main-loader">
+                <img class="loader-logo"
+                     src="~/media/logos/logo-2-dark.svg"
+                     alt="" />
+                <p class="loader-text">Please Wait</p>
+                <img class="loader-image"
+                     src="~/media/local-images/loader/loader.svg"
+                     alt="" />
+            </div>
+        </div>
+    </div>
+    <!--end::loader-->
+    @*<partial name="_TopBar" />*@
+    <header class="sticky-top d-flex closeLayout">
+        <div class="main-logo-site" id="kt_aside_logo" onclick="redirectpropertylist()">
+            <!--begin::Logo-->
+            <a>
+                <img alt="Logo" src="~/media/logos/logo-1.svg" />
+            </a>
+            <!--end::Logo-->
+        </div>
+
+        <div class="header-group w-100">
+
+            <div class="header-dashboard-new">
+                <div class="personal-area">
+                    <div class="left-area">
+                        <div>
+                            <img src="~/media/switchBoard-icons/Back-office-blue-small.svg" alt="" />
+                        </div>
+                        <div>
+                            <h1>Backoffice</h1>
+                            <span class="propertyName"> @PropertyName </span>
+                        </div>
+                    </div>
+
+
+                    <div class="right-area">
+                        <div class="name-section">
+                            <h2 id="dispalyUserName" class="name">
+                                @userName
+                            </h2>
+                            <div class="position-area dropdown">
+                                @Designation <a href="#" role="button" id="dropdownMenuLink" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"> <img src="~/media/local-images/icons/settings-hollow-icon.svg" /> </a>
+                                <div class="dropdown-menu" aria-labelledby="dropdownMenuLink">
+                                    <a class="dropdown-item d-flex align-items-center" href="/User/Userprofile">
+                                        <img class="dropdown-header-icons" src="~/media/local-images/icons/profile-dropdown-icon.svg" />
+                                        Profile
+                                    </a>
+                                    <a class="dropdown-item d-flex align-items-center" href="/ActionLog/List">
+                                        <img class="dropdown-header-icons" src="~/media/local-images/icons/action-dropdown-icon.svg" />
+                                        Action Log
+                                    </a>
+                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;" id="logout_link" onclick="logout()">
+                                        <img class="dropdown-header-icons" src="~/media/local-images/icons/logout-dropdown-icon.svg" />
+                                        Log Out
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sub-menu">
+                <ul>
+                    <li>
+                        <a class="@(controllerName == "accountdashboard" ? "menu-link active" : "menu-link")" href="~/backoffice/AccountDashboard/AccountDashboard">
+                            <span class="menu-bullet">
+                                <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <g clip-path="url(#clip0)">
+                                        <path d="M14.6481 6.55435L9.33688 0.812478C9.1028 0.559217 8.81886 0.357124 8.5029 0.218907C8.18694 0.0806901 7.8458 0.00933838 7.50094 0.00933838C7.15607 0.00933838 6.81493 0.0806901 6.49898 0.218907C6.18302 0.357124 5.89908 0.559217 5.665 0.812478L0.363125 6.55248C0.130445 6.78674 -9.71908e-05 7.10355 5.42916e-08 7.43373V13.125C5.42916e-08 13.6223 0.197544 14.0992 0.549175 14.4508C0.900806 14.8024 1.37772 15 1.875 15H4.375V11.25C4.37709 10.6886 4.53083 10.1382 4.81995 9.65701C5.10907 9.17581 5.52283 8.78166 6.0175 8.51623C6.04875 8.49873 6.08 8.48123 6.1125 8.46435C6.22919 8.40622 6.34943 8.3555 6.4725 8.31248C6.55687 8.28185 6.6425 8.2556 6.73063 8.23248C6.81875 8.20935 6.925 8.18873 7.025 8.16998C7.08 8.16123 7.13125 8.14248 7.1875 8.13685C7.28375 8.12748 7.375 8.1256 7.47187 8.12498C7.48187 8.12498 7.49063 8.12185 7.5 8.12185H7.51125C7.70472 8.12335 7.89763 8.14281 8.0875 8.17998C8.10875 8.18435 8.13 8.18623 8.15 8.1906C8.32815 8.2295 8.50256 8.28388 8.67125 8.3531C8.695 8.36248 8.71875 8.37123 8.7425 8.38185C8.90389 8.45189 9.05903 8.53552 9.20625 8.63185L9.27562 8.6781C9.41852 8.77743 9.55294 8.88844 9.6775 9.00998C9.6975 9.02935 9.71625 9.04873 9.73562 9.06873C9.85764 9.19404 9.96926 9.32907 10.0694 9.47248L10.1119 9.53498C10.2102 9.68435 10.2957 9.84179 10.3675 10.0056C10.3756 10.0256 10.3825 10.0456 10.3906 10.0681C10.462 10.2409 10.5177 10.4197 10.5569 10.6025C10.5569 10.6162 10.5613 10.6306 10.5638 10.6444C10.6039 10.8437 10.6244 11.0466 10.625 11.25V15H13.125C13.6223 15 14.0992 14.8024 14.4508 14.4508C14.8025 14.0992 15 13.6223 15 13.125V7.42435C15.0002 7.09966 14.874 6.78765 14.6481 6.55435Z" fill="black" fill-opacity="0.4" />
+                                        <path d="M7.5 9.375C7.00272 9.375 6.52581 9.57254 6.17417 9.92417C5.82254 10.2758 5.625 10.7527 5.625 11.25V15H9.375V11.25C9.375 10.7527 9.17746 10.2758 8.82583 9.92417C8.47419 9.57254 7.99728 9.375 7.5 9.375Z" fill="black" fill-opacity="0.4" />
+                                    </g>
+                                    <defs>
+                                        <clipPath id="clip0">
+                                            <rect width="15" height="15" fill="white" />
+                                        </clipPath>
+                                    </defs>
+                                </svg>
+                            </span>
+                            Dashboard
+                        </a>
+                    </li>
+                    <span>|</span>
+                    <li>
+                        <div class="dropdown show">
+                            <a class="@(controllerName == "account" ? "menu-link active btn dropdown-toggle" : "menu-link btn dropdown-toggle")" role="button" id="dropdownMenuLink" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                <span class="menu-bullet">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M16 0.3C16.7058 0.541978 17.348 0.939823 17.879 1.464L19.535 3.122C20.0598 3.65229 20.458 4.29426 20.7 5H16V0.3ZM21 7V19C20.9984 20.3256 20.4711 21.5964 19.5338 22.5338C18.5964 23.4711 17.3256 23.9984 16 24H8C6.67441 23.9984 5.40356 23.4711 4.46622 22.5338C3.52888 21.5964 3.00159 20.3256 3 19V5C3.00159 3.67441 3.52888 2.40356 4.46622 1.46622C5.40356 0.528882 6.67441 0.00158786 8 0L14 0V5C14 5.53043 14.2107 6.03914 14.5858 6.41421C14.9609 6.78929 15.4696 7 16 7H21ZM16.808 17.413C16.7308 17.3062 16.6334 17.2158 16.5212 17.1468C16.4089 17.0779 16.2842 17.0317 16.1541 17.0111C16.024 16.9905 15.8912 16.9957 15.7631 17.0266C15.6351 17.0575 15.5144 17.1134 15.408 17.191C14.7361 17.6587 13.9513 17.938 13.135 18C12.8152 17.9913 12.5089 17.869 12.271 17.655C11.7491 17.2409 11.1051 17.0106 10.439 17C9.32967 17.1043 8.27306 17.5226 7.393 18.206C7.28378 18.2839 7.19134 18.3829 7.12118 18.4972C7.05102 18.6115 7.00457 18.7388 6.98461 18.8714C6.96465 19.0041 6.97157 19.1394 7.00497 19.2693C7.03837 19.3992 7.09757 19.5211 7.17903 19.6276C7.26049 19.7342 7.36256 19.8233 7.47916 19.8896C7.59576 19.9559 7.72451 19.998 7.85774 20.0136C7.99097 20.0291 8.12596 20.0176 8.25468 19.9799C8.3834 19.9422 8.50322 19.879 8.607 19.794C9.13962 19.3769 9.77043 19.1035 10.439 19C10.685 19 10.81 19.078 11.139 19.3C11.7088 19.7501 12.4129 19.9965 13.139 20C14.3818 19.9432 15.5818 19.529 16.595 18.807C16.8075 18.6499 16.9491 18.4151 16.989 18.1539C17.029 17.8927 16.9639 17.6264 16.808 17.413ZM17 14C17 13.7348 16.8946 13.4804 16.7071 13.2929C16.5196 13.1054 16.2652 13 16 13H8C7.73478 13 7.48043 13.1054 7.29289 13.2929C7.10536 13.4804 7 13.7348 7 14C7 14.2652 7.10536 14.5196 7.29289 14.7071C7.48043 14.8946 7.73478 15 8 15H16C16.2652 15 16.5196 14.8946 16.7071 14.7071C16.8946 14.5196 17 14.2652 17 14ZM17 10C17 9.73478 16.8946 9.48043 16.7071 9.29289C16.5196 9.10536 16.2652 9 16 9H8C7.73478 9 7.48043 9.10536 7.29289 9.29289C7.10536 9.48043 7 9.73478 7 10C7 10.2652 7.10536 10.5196 7.29289 10.7071C7.48043 10.8946 7.73478 11 8 11H16C16.2652 11 16.5196 10.8946 16.7071 10.7071C16.8946 10.5196 17 10.2652 17 10Z" fill="black" fill-opacity="0.4" />
+                                    </svg>
+
+                                </span>
+                                Account
+                            </a>
+                            <div class="dropdown-menu margin-neg2 p-0" aria-labelledby="dropdownMenuLink">
+                                <a class="dropdown-item p-2" href="~/backoffice/Account/List">
+                                    Account List
+                                </a>
+                                <a class="dropdown-item p-2" href="~/backoffice/Account/AccountTaxList">
+                                    Account Tax List
+                                </a>
+                            </div>
+                        </div>
+                    </li>
+                    <span>|</span>
+                    <li>
+                        <div class="dropdown show">
+                            <a class="@(controllerName == "report" ? "menu-link active btn dropdown-toggle" : "menu-link btn dropdown-toggle")" role="button" id="dropdownMenuLink" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                <span class="menu-bullet">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M15 7.99999H21.54C21.1909 7.07489 20.6485 6.23487 19.949 5.53599L16.465 2.04999C15.7653 1.3513 14.9251 0.809327 14 0.459991V6.99999C14 7.26521 14.1054 7.51956 14.2929 7.7071C14.4804 7.89463 14.7348 7.99999 15 7.99999Z" fill="black" fill-opacity="0.4" />
+                                        <path d="M21.976 10H15C14.2044 10 13.4413 9.68393 12.8787 9.12132C12.3161 8.55871 12 7.79565 12 7V0.024C11.839 0.013 11.678 0 11.515 0H7C5.67441 0.00158786 4.40356 0.528882 3.46622 1.46622C2.52888 2.40356 2.00159 3.67441 2 5V19C2.00159 20.3256 2.52888 21.5964 3.46622 22.5338C4.40356 23.4711 5.67441 23.9984 7 24H17C18.3256 23.9984 19.5964 23.4711 20.5338 22.5338C21.4711 21.5964 21.9984 20.3256 22 19V10.485C22 10.322 21.987 10.161 21.976 10Z" fill="black" fill-opacity="0.4" />
+                                    </svg>
+
+                                </span>
+                                Report
+                            </a>
+                            <div class="dropdown-menu margin-neg2 p-0" aria-labelledby="dropdownMenuLink">
+                                <a class="dropdown-item p-2" href="~/backoffice/Report/AccountLedgerReport">
+                                    Account Ledger Report
+                                </a>
+                                <a class="dropdown-item p-2" href="~/backoffice/Report/TrialBalanceReport">
+                                    Trail Balance Report
+                                </a>
+                            </div>
+                        </div>
+                    </li>
+                    <span>|</span>
+                    <li>
+                        <div class="dropdown show">
+                            <a class="@(controllerName == "expensemanagement" ? "menu-link active btn dropdown-toggle" : "menu-link btn dropdown-toggle")" role="button" id="dropdownMenuLink" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                <span class="menu-bullet">
+                                    <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <g clip-path="url(#clip0)">
+                                            <path d="M1.25 4.48565V11.875C1.25099 12.7035 1.58055 13.4978 2.16639 14.0836C2.75222 14.6695 3.5465 14.999 4.375 15H10.625C11.4535 14.999 12.2478 14.6695 12.8336 14.0836C13.4195 13.4978 13.749 12.7035 13.75 11.875V4.48565C13.75 4.15133 13.6605 3.8231 13.491 3.53496C13.3214 3.24683 13.0779 3.00927 12.7856 2.8469L7.80375 0.0787757C7.71085 0.0271131 7.6063 0 7.5 0C7.3937 0 7.28915 0.0271131 7.19625 0.0787757L2.21438 2.8469C1.92213 3.00927 1.67861 3.24683 1.50905 3.53496C1.33949 3.8231 1.25005 4.15133 1.25 4.48565V4.48565ZM7.5 3.43753C7.68542 3.43753 7.86668 3.49251 8.02085 3.59552C8.17502 3.69854 8.29518 3.84495 8.36614 4.01626C8.43709 4.18757 8.45566 4.37607 8.41949 4.55792C8.38331 4.73978 8.29403 4.90683 8.16291 5.03794C8.0318 5.16905 7.86476 5.25834 7.6829 5.29451C7.50104 5.33069 7.31254 5.31212 7.14123 5.24116C6.96993 5.17021 6.82351 5.05004 6.7205 4.89587C6.61748 4.7417 6.5625 4.56045 6.5625 4.37503C6.5625 4.12639 6.66127 3.88793 6.83709 3.71211C7.0129 3.5363 7.25136 3.43753 7.5 3.43753V3.43753Z" fill="#8A8B91" />
+                                        </g>
+                                        <defs>
+                                            <clipPath id="clip0">
+                                                <rect width="15" height="15" fill="white" />
+                                            </clipPath>
+                                        </defs>
+                                    </svg>
+
+                                </span>
+                                Expense
+                            </a>
+                            <div class="dropdown-menu margin-neg2 p-0" aria-labelledby="dropdownMenuLink">
+                                <a class="dropdown-item p-2" href="~/backoffice/expensemanagement/VendorList">
+                                    Vendor
+                                </a>
+                                <a class="dropdown-item p-2" href="~/backoffice/expensemanagement/GereralBillList">
+                                    General Billing
+                                </a>
+                                <a class="dropdown-item p-2" href="~/backoffice/ExpenseManagement/PurchaseorderList">
+                                    Purchase Order
+                                </a>
+                                <a class="dropdown-item p-2" href="javascript:" onclick="openGoodsreceivedModel(true)">
+                                    GoodsreceivedList
+                                </a>
+                            </div>
+                        </div>
+                    </li>
+                    <span>|</span>
+                    <li>
+                        <div class="dropdown show">
+                            <a class="@(controllerName == "ticketingsystem" ? "btn dropdown-toggle menu-link active" : "btn dropdown-toggle menu-link")" href="#" role="button" id="dropdownMenuLink" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                <span class="menu-bullet">
+                                    <svg width="13" height="15" viewBox="0 0 13 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M4 0C3.1715 0.000992411 2.37722 0.330551 1.79139 0.916387C1.20555 1.50222 0.875992 2.2965 0.875 3.125V14.375C0.875088 14.4887 0.906179 14.6002 0.964926 14.6975C1.02367 14.7948 1.10785 14.8743 1.2084 14.9273C1.30895 14.9804 1.42206 15.005 1.53555 14.9985C1.64904 14.992 1.75863 14.9547 1.8525 14.8906L3.16875 13.9913L4.485 14.8906C4.58899 14.9618 4.71209 14.9999 4.83812 14.9999C4.96416 14.9999 5.08726 14.9618 5.19125 14.8906L6.50375 13.9913L7.81625 14.8906C7.92031 14.962 8.04352 15.0002 8.16969 15.0002C8.29586 15.0002 8.41907 14.962 8.52313 14.8906L9.83562 13.9919L11.1481 14.89C11.2419 14.9539 11.3514 14.9911 11.4648 14.9975C11.5781 15.0039 11.691 14.9793 11.7915 14.9263C11.8919 14.8734 11.976 14.7941 12.0348 14.697C12.0935 14.5998 12.1247 14.4885 12.125 14.375V3.125C12.124 2.2965 11.7944 1.50222 11.2086 0.916387C10.6228 0.330551 9.8285 0.000992411 9 0L4 0ZM7.75 8.75H4C3.83424 8.75 3.67527 8.68415 3.55806 8.56694C3.44085 8.44973 3.375 8.29076 3.375 8.125C3.375 7.95924 3.44085 7.80027 3.55806 7.68306C3.67527 7.56585 3.83424 7.5 4 7.5H7.75C7.91576 7.5 8.07473 7.56585 8.19194 7.68306C8.30915 7.80027 8.375 7.95924 8.375 8.125C8.375 8.29076 8.30915 8.44973 8.19194 8.56694C8.07473 8.68415 7.91576 8.75 7.75 8.75ZM9.625 5.625C9.625 5.79076 9.55915 5.94973 9.44194 6.06694C9.32473 6.18415 9.16576 6.25 9 6.25H4C3.83424 6.25 3.67527 6.18415 3.55806 6.06694C3.44085 5.94973 3.375 5.79076 3.375 5.625C3.375 5.45924 3.44085 5.30027 3.55806 5.18306C3.67527 5.06585 3.83424 5 4 5H9C9.16576 5 9.32473 5.06585 9.44194 5.18306C9.55915 5.30027 9.625 5.45924 9.625 5.625Z" fill="black" fill-opacity="0.4" />
+                                    </svg>
+                                </span>
+                                Ticketing System
+                            </a>
+                            <div class="dropdown-menu margin-neg2 p-0" aria-labelledby="dropdownMenuLink">
+                                <a class="dropdown-item p-2" href="~/backoffice/TicketingSystem/List">
+                                    Ticket
+                                </a>
+                            </div>
+                        </div>
+                    </li>
+                    <span>|</span>
+                    <li>
+                        <div class="dropdown show">
+                            <a class="@(controllerName == "warehouse" ? "btn dropdown-toggle menu-link active" : "btn dropdown-toggle menu-link")" href="#" role="button" id="dropdownMenuLink" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                <span class="menu-bullet">
+                                    <svg width="24" height="22" viewBox="0 0 24 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M4.00001 5.99999C3.60576 6.00103 3.21522 5.92387 2.85098 5.77299C2.48674 5.62212 2.15604 5.40051 1.87801 5.12099L0.334006 3.74699C0.135889 3.57036 0.0160541 3.32226 0.000863621 3.05727C-0.0143268 2.79228 0.0763713 2.53211 0.253006 2.33399C0.42964 2.13588 0.677741 2.01604 0.94273 2.00085C1.20772 1.98566 1.46789 2.07636 1.66601 2.25299L3.25101 3.66699C3.34174 3.76889 3.45237 3.85114 3.57608 3.90868C3.69979 3.96623 3.83397 3.99784 3.97036 4.00159C4.10675 4.00534 4.24246 3.98113 4.36915 3.93047C4.49583 3.87981 4.61081 3.80375 4.70701 3.70699L8.31101 0.275994C8.5048 0.103464 8.75807 0.0130128 9.01731 0.0237448C9.27655 0.0344768 9.52148 0.145552 9.70035 0.333509C9.87922 0.521466 9.97803 0.771588 9.97591 1.03105C9.9738 1.2905 9.87092 1.53898 9.68901 1.72399L6.10001 5.13799C5.82378 5.41261 5.49613 5.63009 5.1358 5.778C4.77546 5.92591 4.38951 6.00134 4.00001 5.99999ZM24 3.99999C24 3.73478 23.8946 3.48042 23.7071 3.29289C23.5196 3.10535 23.2652 2.99999 23 2.99999H13C12.7348 2.99999 12.4804 3.10535 12.2929 3.29289C12.1054 3.48042 12 3.73478 12 3.99999C12 4.26521 12.1054 4.51956 12.2929 4.7071C12.4804 4.89464 12.7348 4.99999 13 4.99999H23C23.2652 4.99999 23.5196 4.89464 23.7071 4.7071C23.8946 4.51956 24 4.26521 24 3.99999ZM6.10001 13.138L9.68901 9.72399C9.78918 9.63481 9.87039 9.52639 9.9278 9.40519C9.98521 9.28398 10.0177 9.15246 10.0232 9.01846C10.0288 8.88446 10.0073 8.75071 9.96009 8.62517C9.91289 8.49963 9.84092 8.38487 9.74846 8.28772C9.65601 8.19056 9.54495 8.113 9.4219 8.05964C9.29886 8.00629 9.16633 7.97823 9.03222 7.97713C8.89811 7.97604 8.76514 8.00193 8.64124 8.05328C8.51734 8.10462 8.40504 8.18036 8.31101 8.27599L4.71101 11.707C4.52064 11.889 4.2674 11.9906 4.00401 11.9906C3.74061 11.9906 3.48737 11.889 3.29701 11.707L1.70701 10.122C1.5184 9.93983 1.2658 9.83904 1.0036 9.84132C0.741408 9.8436 0.490595 9.94877 0.305187 10.1342C0.119779 10.3196 0.0146099 10.5704 0.0123315 10.8326C0.010053 11.0948 0.110847 11.3474 0.293006 11.536L1.87801 13.121C2.43768 13.6808 3.19592 13.9967 3.9875 13.9999C4.77909 14.0031 5.53985 13.6933 6.10401 13.138H6.10001ZM24 12C24 11.7348 23.8946 11.4804 23.7071 11.2929C23.5196 11.1054 23.2652 11 23 11H13C12.7348 11 12.4804 11.1054 12.2929 11.2929C12.1054 11.4804 12 11.7348 12 12C12 12.2652 12.1054 12.5196 12.2929 12.7071C12.4804 12.8946 12.7348 13 13 13H23C23.2652 13 23.5196 12.8946 23.7071 12.7071C23.8946 12.5196 24 12.2652 24 12ZM6.10001 21.138L9.68501 17.724C9.78518 17.6348 9.86639 17.5264 9.9238 17.4052C9.98121 17.284 10.0137 17.1525 10.0192 17.0185C10.0248 16.8845 10.0033 16.7507 9.95609 16.6252C9.90889 16.4996 9.83692 16.3849 9.74446 16.2877C9.65201 16.1906 9.54095 16.113 9.4179 16.0596C9.29486 16.0063 9.16233 15.9782 9.02822 15.9771C8.89411 15.976 8.76114 16.0019 8.63724 16.0533C8.51334 16.1046 8.40104 16.1804 8.30701 16.276L4.70701 19.707C4.61081 19.8038 4.49583 19.8798 4.36915 19.9305C4.24246 19.9811 4.10675 20.0053 3.97036 20.0016C3.83397 19.9978 3.69979 19.9662 3.57608 19.9087C3.45237 19.8511 3.34174 19.7689 3.25101 19.667L1.66601 18.253C1.46789 18.0764 1.20772 17.9857 0.94273 18.0009C0.677741 18.016 0.42964 18.1359 0.253006 18.334C0.0763713 18.5321 -0.0143268 18.7923 0.000863621 19.0573C0.0160541 19.3223 0.135889 19.5704 0.334006 19.747L1.87801 21.121C2.43768 21.6808 3.19592 21.9967 3.9875 21.9999C4.77909 22.0031 5.53985 21.6933 6.10401 21.138H6.10001ZM24 20C24 19.7348 23.8946 19.4804 23.7071 19.2929C23.5196 19.1054 23.2652 19 23 19H13C12.7348 19 12.4804 19.1054 12.2929 19.2929C12.1054 19.4804 12 19.7348 12 20C12 20.2652 12.1054 20.5196 12.2929 20.7071C12.4804 20.8946 12.7348 21 13 21H23C23.2652 21 23.5196 20.8946 23.7071 20.7071C23.8946 20.5196 24 20.2652 24 20Z" fill="black" />
+                                    </svg>
+                                </span>
+                                Inventory
+                            </a>
+                            <div class="dropdown-menu margin-neg2 p-0" aria-labelledby="dropdownMenuLink">
+                                <a class="dropdown-item p-2" href="~/backoffice/Warehouse/WarehouseList">
+                                    Warehouse List
+                                </a>
+                                <a class="dropdown-item p-2" href="~/backoffice/Warehouse/LocationsList">
+                                    locations List
+                                </a>
+                            </div>
+                        </div>
+                    </li>
+                    <span>|</span>
+                    <li>
+                        <div class="dropdown show">
+                            <a class="btn dropdown-toggle" href="#" role="button" id="dropdownMenuLink" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                <span class="menu-bullet">
+                                    <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <g clip-path="url(#clip0)">
+                                            <path d="M5 0C4.1715 0.000992411 3.37722 0.330551 2.79139 0.916387C2.20555 1.50222 1.87599 2.2965 1.875 3.125V14.375C1.87509 14.4887 1.90618 14.6002 1.96493 14.6975C2.02367 14.7948 2.10785 14.8743 2.2084 14.9273C2.30895 14.9804 2.42206 15.005 2.53555 14.9985C2.64904 14.992 2.75863 14.9547 2.8525 14.8906L4.16875 13.9912L5.485 14.8906C5.58899 14.9618 5.71209 14.9999 5.83812 14.9999C5.96416 14.9999 6.08726 14.9618 6.19125 14.8906L7.50375 13.9912L8.81625 14.8906C8.92031 14.962 9.04352 15.0002 9.16969 15.0002C9.29586 15.0002 9.41907 14.962 9.52313 14.8906L10.8356 13.9919L12.1481 14.89C12.2419 14.9539 12.3514 14.9911 12.4648 14.9975C12.5781 15.0039 12.691 14.9793 12.7915 14.9263C12.8919 14.8734 12.976 14.7941 13.0348 14.697C13.0935 14.5998 13.1247 14.4885 13.125 14.375V3.125C13.124 2.2965 12.7944 1.50222 12.2086 0.916387C11.6228 0.330551 10.8285 0.000992411 10 0L5 0ZM8.75 8.75H5C4.83424 8.75 4.67527 8.68415 4.55806 8.56694C4.44085 8.44973 4.375 8.29076 4.375 8.125C4.375 7.95924 4.44085 7.80027 4.55806 7.68306C4.67527 7.56585 4.83424 7.5 5 7.5H8.75C8.91576 7.5 9.07473 7.56585 9.19194 7.68306C9.30915 7.80027 9.375 7.95924 9.375 8.125C9.375 8.29076 9.30915 8.44973 9.19194 8.56694C9.07473 8.68415 8.91576 8.75 8.75 8.75ZM10.625 5.625C10.625 5.79076 10.5592 5.94973 10.4419 6.06694C10.3247 6.18415 10.1658 6.25 10 6.25H5C4.83424 6.25 4.67527 6.18415 4.55806 6.06694C4.44085 5.94973 4.375 5.79076 4.375 5.625C4.375 5.45924 4.44085 5.30027 4.55806 5.18306C4.67527 5.06585 4.83424 5 5 5H10C10.1658 5 10.3247 5.06585 10.4419 5.18306C10.5592 5.30027 10.625 5.45924 10.625 5.625Z" fill="black" fill-opacity="0.4" />
+                                        </g>
+                                        <defs>
+                                            <clipPath id="clip0">
+                                                <rect width="15" height="15" fill="white" />
+                                            </clipPath>
+                                        </defs>
+                                    </svg>
+
+                                </span>
+                                Night Audit
+                            </a>
+                            <div class="dropdown-menu margin-neg2 p-0" aria-labelledby="dropdownMenuLink">
+                                <a class="dropdown-item p-2 cursor-pointer" onclick="openCounterClose()">
+                                    Close Counter
+                                </a>
+                            </div>
+                        </div>
+                    </li>
+
+                </ul>
+            </div>
+
+        </div>
+    </header>
+
+    <div class="d-flex flex-column flex-root">
+        <div class="page d-flex flex-row flex-column-fluid">
+
+            <div class="wrapper d-flex flex-column flex-row-fluid notsidebar" id="kt_wrapper">
+
+                <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+
+                @*<script src="~/css/plugins/global/plugins.bundle.js"></script>*@
+                <script src="~/js/scripts.bundle.js"></script>
+                <script src="https://cdn.jsdelivr.net/npm/chart.js@3.4.1/dist/chart.min.js"></script>
+                <script src="https://ajax.aspnetcdn.com/ajax/jquery.validate/1.16.0/jquery.validate.min.js"></script>
+                <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation-unobtrusive/3.2.12/jquery.validate.unobtrusive.min.js"></script>
+
+                <script src="https://cdn.datatables.net/1.10.24/js/jquery.dataTables.min.js"></script>
+                <script src="https://cdn.datatables.net/buttons/1.7.0/js/dataTables.buttons.min.js"></script>
+                <script src="https://cdn.datatables.net/fixedcolumns/3.3.2/js/dataTables.fixedColumns.min.js"></script>
+                <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.1.3/jszip.min.js"></script>
+                <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/pdfmake.min.js"></script>
+                <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/vfs_fonts.js"></script>
+                <script src="https://cdn.datatables.net/buttons/1.7.0/js/buttons.html5.min.js"></script>
+                <script src="https://cdn.datatables.net/buttons/1.7.0/js/buttons.print.min.js"></script>
+                <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+                <script src="https://cdn.jsdelivr.net/npm/table-to-json@1.0.0/lib/jquery.tabletojson.min.js" integrity="sha256-H8xrCe0tZFi/C2CgxkmiGksqVaxhW0PFcUKZJZo1yNU=" crossorigin="anonymous"></script>
+
+                <script src="~/js/bootstrap.bundle.min.js"></script>
+                <script src="~/js/bootstrap-select.min.js"></script>
+                <script src="~/js/sweetalert2.all.min.js"></script>
+                <script src="~/js/moment.min.js"></script>
+                <script src="~/js/moment/bootstrap-datepicker.min.js"></script>
+                <script src="~/js/moment/bootstrap-datetimepicker.js"></script>
+                <script src="~/js/aes.js"></script>
+                <script src="~/view_Js/LocalStorage.js"></script>
+                <script src="~/view_Js/Common.js"></script>
+                <script src="~/js/bootstrap3-typeahead.min.js"></script>
+                <script src="~/view_Js/Goodsreceived.js"></script>
+                <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
+                @RenderBody()
+
+                <footer class="d-flex justify-content-between align-items-center px-4 reservation-footer">
+
+                    <div class="footer-btns left-side">
+                        <button class="btn btn-footer">Counter# &nbsp;&nbsp;<span id="footer-labels-counter" class="footer-counterNo-label"></span></button>
+                    </div>
+
+                    <div class="copyright-text right-side">
+                        <p class="m-0" id="footer-labels"></p>
+                    </div>
+                </footer>
+                <div class="modal" id="openGoodsreceivedeorder" role="dialog" data-backdrop="false" data-keyboard="false"></div>
+                @*<div class="footer-status-dropdown footer-menu-popup" id="Status-popup-box">
+
+        </div>*@
+                @*@Html.Partial("~/Areas/frontdesk/Views/Dashboard/_Statuspopupbox.cshtml")*@
+                @*@Html.Partial("~/Areas/frontdesk/Views/Dashboard/_roombox.cshtml")*@
+                @*@Html.Partial("~/Areas/frontdesk/Views/Dashboard/_arrivaldeparturepopup.cshtml")*@
+
+            </div>
+            <div class="modal" id="CloseCounter"></div>
+
+        </div>
+    </div>
+    <div class="modal" id="modalTicket" role="dialog" data-backdrop="false" data-keyboard="false">
+    </div>
+    <div class="modal" id="modalTicketStatus" role="dialog" data-backdrop="false" data-keyboard="false">
+    </div>
+
+    <!--end::Main-->
+    <!--begin::Javascript-->
+    <!--end::Javascript-->
+    @RenderSection("Scripts", required: false)
+    @*<script src="~/view_Js/Sharedfooter.js"></script>*@
+    <script src="~/view_Js/Ticket.js"></script>
+    <script type="text/javascript">
+        $("#footer-labels").text("Copyright © " + new Date().getFullYear() + "- All Rights Reserved.");
+
+        let counterValue = getCounterNo();
+        if (getCounterID() == '' || getCounterID() == null) {
+            $("#footer-labels-counter").text("No Counter");
+        }
+        else {
+            $("#footer-labels-counter").text(counterValue);
+        }
+
+        function redirectpropertylist() {
+            clearPropertyCookie();
+            //window.location.href = `/Property/SelectProperty`;
+        }
+
+        function openCounterClose() {
+
+            if (getCounterID() == '' || getCounterID() == null) {
+                notify("error", "Error", "Please Login With Counter");
+                return false;
+            }
+
+            showLoader();
+
+            $.ajax({
+                type: "POST",
+                url: `/home/CloseCounter?${$.param({ "counterId": getCounterID() })}`,
+                enctype: 'multipart/form-data',
+                processData: false,
+                contentType: false,
+                cache: false,
+                success: function (data) {
+                    $('#CloseCounter').html(data);
+                    $("#CloseCounter").modal({
+                        backdrop: 'static',
+                        keyboard: true,
+                        show: true
+                    });
+                    hideLoader();
+                },
+                error: function () {
+                    notify("error", "Error", "Content Load Fail");
+                    hideLoader();
+
+                    return false;
+                }
+            });
+        }
+        function closeCounterCloseModal() {
+            $('#CloseCounter').html('');
+            $('#CloseCounter').modal('hide');
+        }
+
+        function logout() {
+            $.ajax({
+                url: "/Login/logout",
+                type: "get",
+                dataType: 'json',
+                contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+                success: function (res) {
+                    localStorage.clear();
+                    window.location.href = "../../Login";
+                    setCookie('LayoutName', '~/Views/Shared/_Layout.cshtml');
+
+                },
+                error: function (err) {
+
+                }
+            });
+        }
+
+        window.addEventListener("storage", function (e) {
+            if (e.key == 'defaultPropertyID' && (e.newValue == null || e.newValue == '')) {
+                var url = window.location.origin + `/Property/Index`;
+                window.location.href = url;
+            }
+
+        });
+
+        $(window).on('load', function () {
+            setSession();
+        });
+
+        function setSession() {
+            if ($("#token").val() == "") {
+                let tokenvalue = getToken();
+                $("#token").val(tokenvalue);
+            }
+
+            if ($("#companyid").val() == "") {
+                let companyID = getEncryptedCompanyID();
+                $("#companyid").val(companyID);
+            }
+
+            if ($("#propertyid").val() == "") {
+                let propertyID = gePropertyID();
+                $("#propertyid").val(propertyID);
+            }
+
+            if ($("#emailid").val() == "") {
+                let emailid = getUserEmail();
+                $("#emailid").val(emailid);
+            }
+
+            if ($("#userid").val() == "") {
+                let userid = getUserID();
+                $("#userid").val(userid);
+                $("#sessionUserID").val(userid);
+            }
+
+            if ($("#userdisplayname").val() == "") {
+                let userdisplayname = getUserDisplayName();
+                $("#userdisplayname").val(userdisplayname);
+            }
+
+            if ($("#dateformat").val() == "") {
+                let dateFormat = getDateFormat();
+                $("#dateformat").val(dateFormat);
+            }
+
+            if ($("#timeFormat").val() == "") {
+                let timeFormat = getTimeformat();
+                $("#timeFormat").val(timeFormat);
+            }
+
+            if ($("#currencyformat").val() == "") {
+                let currencyformat = getCurrency();
+                $("#currencyformat").val(currencyformat);
+            }
+
+        }
+    </script>
+</body>
+</html>

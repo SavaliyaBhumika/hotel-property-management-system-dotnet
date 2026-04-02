@@ -1,0 +1,306 @@
+﻿@model DBconnection.Model.ViewModel.MiscExpenseBillViewModel
+
+
+<link href="~/css/bootstrap-datepicker.min.css" rel="stylesheet" />
+<link href="~/css/bootstrap-datetimepicker.min.css" rel="stylesheet" />
+
+<script src="~/js/moment/bootstrap-datepicker.min.js"></script>
+<script src="~/js/moment/bootstrap-datetimepicker.js"></script>
+
+<div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content">
+
+        <form id="frmGeneralBil">
+            @Html.HiddenFor(m => m.misGeneralBil.MiscExpenseBillID)
+            @Html.HiddenFor(m => m.misGeneralBil.CompanyID)
+            @Html.HiddenFor(m => m.misGeneralBil.PropertyID)
+            @Html.HiddenFor(m => m.misGeneralBil.UpdateLog)
+            @Html.HiddenFor(m => m.expensebillpaymen.MiscExpenseBillPaymentID)
+            @Html.HiddenFor(m => m.GeneraExpensebillDetail)
+            @Html.HiddenFor(m => m.expensebillpaymen.PaymentAcctID)
+            @Html.HiddenFor(m => m.expensebillpaymen.SettleAmt)
+
+            <!-- Modal Header -->
+            <div class="modal-header">
+                <h2 id="Add" class="modal-heading"><span>Add</span> | General Expense  Bill</h2>
+                <h2 id="Edit" class="modal-heading"><span>Edit</span> | General Expense  Bill</h2>
+
+                <div class="btn btn-sm btn-icon btn-active-color-primary popup-close-img">
+                    <span class="svg-icon svg-icon-1 " onclick="closeMiscExpenseBillModal()">
+                        <img src="~/media/local-images/icons/cancel_black.png" />
+                    </span>
+                </div>
+            </div>
+            <div class="modal-body">
+
+                <div class="row mt-3">
+                    <div class="col-6">
+                        <div class="row mb-3">
+                            <div class="col-3">Supplier/Vendor</div>
+                            <div class="col-9">
+                                @Html.DropDownListFor(c => c.misGeneralBil.VendorID, new SelectList(Model.VendorsNameList.Select(x => new { Value = x.VendorID, Text = x.CompanyName }), "Value", "Text"), "Select Vendor Name", new { @id = "termName", @class = "select-menu" })
+
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-3">Name</div>
+                            <div class="col-9">
+                                <div class="row">
+                                    <div class="col-9 pr-2">
+                                        @Html.TextBoxFor(c => c.misGeneralBil.VendorName, new { @class = "input-field-custom", @required = "required" })
+                                        @Html.ValidationMessageFor(c => c.misGeneralBil.VendorName, "", new { @class = "text-danger" })
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="row">
+                            <div class="col-3 mb-3"></div>
+                            <div class="col-9 mb-3">
+                                <div class="row">
+                                    <div class="col-4">
+                                        <label class="label-custom" for="">Bill Date</label>
+                                    </div>
+                                    <div class="col-8">
+                                        @Html.TextBoxFor(c => c.misGeneralBil.DateOfBill, new { @class = "input-field-listing-date datepicker", type = "text", @placeholder = "start", @name = "hkpCheckInDate", @required = "required" })
+                                        @Html.ValidationMessageFor(c => c.misGeneralBil.DateOfBill, "", new { @class = "text-danger" })
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-3 mb-3"></div>
+                            <div class="col-9 mb-3">
+                                <div class="row">
+                                    <div class="col-4">
+                                        <label class="label-custom" for="">Bill Due Date</label>
+                                    </div>
+                                    <div class="col-8">
+                                        @Html.TextBoxFor(c => c.misGeneralBil.DueDate, new { @class = "input-field-listing-date datepicker", type = "text", @placeholder = "start", @name = "CheckInDate", @required = "required" })
+                                        @Html.ValidationMessageFor(c => c.misGeneralBil.DueDate, "", new { @class = "text-danger" })
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-3 mb-3"></div>
+                            <div class="col-9 mb-3">
+                                <div class="row">
+                                    <div class="col-4">
+                                        <label class="label-custom" for="">REF#<span class="text-danger font-weight-bold">*</span></label>
+                                    </div>
+                                    <div class="col-8">
+                                        @Html.TextBoxFor(c => c.misGeneralBil.ReferenceNo, new { @class = "input-field-custom", type = "text", @placeholder = "start", @name = "RefNo", @required = "required" })
+                                        @Html.ValidationMessageFor(c => c.misGeneralBil.ReferenceNo, "", new { @class = "text-danger" })
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-3 mb-3"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                    <div class="row mb-3">
+                        <div class="col-2">
+                            <label class="label-custom" for="">Item Description</label>
+                        </div>
+                        <div class="col-2">
+                            <label class="label-custom" for="">Qty</label>
+                        </div>
+                        <div class="col-2">
+                            <label class="label-custom" for="">Rate</label>
+                        </div>
+                        <div class="col-2">
+                            <label class="label-custom" for="">Gross</label>
+                        </div>
+                        <div class="col-2">
+                            <label class="label-custom" for="">Taxes</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                    <div class="row mb-3">
+                        @*<div class="col-2">
+                        <select id="ddlAcclist" class="select-menu">
+                            <option value="">Select Account</option>
+                            @foreach (var item in Model.AccounteList)
+                            {
+                                <option value="@item.AcctID" amount="0.00" qty="1">@item.AccountName</option>
+                            }
+                        </select>
+
+                    </div>*@
+                        <div class="col-2">
+                            <input type="text" id="Description" name="Description" class="input-field-custom">
+                        </div>
+                        <div class="col-2">
+                            <input type="number" id="qty" name="qty" class="input-field-custom text-right" value="1">
+                        </div>
+                        <div class="col-2">
+                            <input type="number" id="rate" name="rate" class="input-field-custom text-right">
+                        </div>
+
+                        <div class="col-2">
+                            <input type="number" id="Gross" name="Gross" class="input-field-custom text-right">
+                        </div>
+                        <div class="col-2">
+                            <input type="number" id="taxes" name="taxes" class="input-field-custom text-right">
+                        </div>
+                        @if (Model.misGeneralBil.MiscExpenseBillID == null)
+                        {
+                            <div class="col-2">
+                                <button type="button" class="btn btn-primary" onclick="addNewRecord()">Add</button>
+                            </div>
+                        }
+
+
+
+                    </div>
+                </div>
+
+
+                <div class="row mt-3">
+                    <div class="table-responsive table-height-250px">
+                        <table id="accbillTable" class="table table-dashboard dt-responsive nowrap">
+                            <thead>
+                                <tr>
+                                    @*<th>Account</th>*@
+                                    <th>Item Description </th>
+                                    <th>Qty</th>
+                                    <th>Rate</th>
+                                    <th>Gross</th>
+                                    <th>Taxes</th>
+                                    <th>Total</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+
+                                @{int iteration1 = 0; }
+                                @foreach (var BillItem in Model.GeneraExpensebillDetail)
+                                {
+                                    <tr id="RowId_@iteration1">
+                                        <td id="Description_@iteration1">@BillItem.ItemNarration</td>
+                                        <td id="qty_@iteration1">@BillItem.Qty</td>
+                                        <td id="rate_@iteration1">@BillItem.Rate</td>
+                                        <td id="Gross_@iteration1">@BillItem.GrossAmt</td>
+                                        <td id="taxes_@iteration1">@BillItem.TAX</td>
+                                        <td id="total_@iteration1">@BillItem.Total</td>
+                                        <td>
+                                            @*<a class="btn table-btns table-delete-button" onclick="deleteRaw(@iteration1)"></a>*@
+                                        </td>
+                                    </tr>
+
+                                    iteration1 = iteration1 + 1;
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                    <div class="row mb-3">
+                        <div class="col-9">
+
+                            <label class="label-custom float-end" for="">Total</label>
+                        </div>
+                        <div class="col-2 conte">
+                            <span id="total"> @Model.ItemTotal.ToString("0.00") </span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row mt-3">
+                    <div class="col-5">
+                        <div class="row mt-3">
+                            <div class="col-2">
+                                <label class="label-custom width-100px" for="">Notes</label>
+                            </div>
+                            <div class="col-8">
+                                @Html.TextAreaFor(c => c.misGeneralBil.BillNots, new { @class = "expense-textarea w-100", @rows = "4" })
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-7">
+                        <div class="row">
+
+                            <h2 class="header-with-bg">
+                                @Html.CheckBoxFor(c => c.expensebillpaymen.IsPaymentTrue, new { id = "IsPaymentTrue", @onchange = "isBilpaymentChanged(this)" })
+
+                                @*<input type="checkbox" class="mr-2" id="texInvoiceCheckbox" name="" />*@
+                                Payment
+                            </h2>
+
+                            @if (Model.expensebillpaymen.IsPaymentTrue == true)
+                            {
+                                <div class="row" id="systemUserInfo">
+                                    <div class="col-2 my-3">
+                                        <label class="label-custom width-100px" for="">Amount</label>
+                                    </div>
+                                    <div class="col-10 my-3">
+                                        <div class="row">
+                                            <div class="col-6 pr-2">
+                                                @Html.TextBoxFor(c => c.misGeneralBil.PaidAmt, new { @class = "input-field-custom", type = "number", @placeholder = "start", @onkeyup = "changevalues(this)" })
+
+                                            </div>
+                                            <div class="col-6 pl-2">
+                                                @Html.DropDownListFor(c => c.expensebillpaymen.MOP_Term, new SelectList(ViewBag.lstMOP, "TermName", "TermName"), "MOP", new { @onchange = "fnddlPaymentMOPChange();" })
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-2 mb-3">
+                                        <label class="label-custom width-100px" for="">Payment Account</label>
+                                    </div>
+                                    <div class="col-10 mb-3">
+                                        <div class="row">
+                                            <div class="col-7 pr-2">
+                                                <select name="ddlPaymentPaymentAcct" id="ddlPaymentPaymentAcct">
+                                                    <option value="">Payment Acct</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="row hide" id="systemUserInfo">
+                                    <div class="col-2 my-3">
+                                        <label class="label-custom width-100px" for="">Amount</label>
+                                    </div>
+                                    <div class="col-10 my-3">
+                                        <div class="row">
+                                            <div class="col-6 pr-2">
+                                                @Html.TextBoxFor(c => c.misGeneralBil.PaidAmt, new { @class = "input-field-custom", type = "number", @placeholder = "start", @onkeyup = "changevalues()" })
+                                            </div>
+                                            <div class="col-6 pl-2">
+                                                @Html.DropDownListFor(c => c.expensebillpaymen.MOP_Term, new SelectList(ViewBag.lstMOP, "TermName", "TermName"), "MOP", new { @onchange = "fnddlPaymentMOPChange();" })
+
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-2 mb-3">
+                                        <label class="label-custom width-100px" for="">Payment Account</label>
+                                    </div>
+                                    <div class="col-10 mb-3">
+                                        <div class="row">
+                                            <div class="col-7 pr-2">
+                                                <select name="ddlPaymentPaymentAcct" id="ddlPaymentPaymentAcct">
+                                                    <option value="">Payment Acct</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </form>
+        <!-- Modal footer -->
+        <div class="modal-footer">
+            <p class="amount-for-deposit m-0 mx-3">₹ <span id="totalPayment">@Model.ItemTotal</span></p>
+            <button id="btn_save" type="button" class="btn btn-primary" onclick="SubmitForm();">Save</button>
+        </div>
+
+    </div>
+</div>

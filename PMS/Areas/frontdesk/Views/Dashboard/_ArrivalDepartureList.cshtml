@@ -1,0 +1,68 @@
+﻿<div class="row header-with-bg">
+    <div class="col-6 p-0"><h3 class="arrival-text green-color">Arrival</h3></div>
+    <div class="col-6 p-0"><h3 class="arrival-text red-color">Departure</h3></div>
+</div>
+<div class="row">
+    <div class="col-6 pr-2">
+
+        <div class="table-responsive table-height-330px">
+
+            <table id="arrivalTable" class="table table-dashboard dt-responsive nowrap arrivalTable">
+                <thead>
+                    <tr>
+                        <th id="rm">RES#</th>
+                        <th class="pr-0">Guest</th>
+                        <th>Room#</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+            </table>
+        </div>
+    </div>
+    <div class="col-6 pl-2">
+
+        <div class="table-responsive table-height-330px">
+            <table id="departureSellTable" class="table table-dashboard dt-responsive nowrap departureSellTable">
+                <thead>
+                    <tr>
+                        <th id="rm1">RES#</th>
+                        <th class="pr-0">Guest</th>
+                        <th>Room#</th>
+                        <th>Payment</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="modal" id="modalCheckInReservation" role="dialog" data-backdrop="false">
+</div>
+
+<div class="modal" id="myModal"></div>
+
+<div class="modal" id="modalCheckOutReservation" role="dialog" data-backdrop="false">
+</div>
+
+<div class="modal" id="modalCancelReservation" role="dialog" data-backdrop="false">
+
+</div>
+
+<div class="modal" id="modalRoomAvailabilityMoveRoom" role="dialog" data-backdrop="false">
+
+</div>
+
+<div class="modal" id="modalDashboardSearchExtendReservation" role="dialog" data-backdrop="false" data-keyboard="false">
+
+</div>
+
+<div class="modal" id="modalRoomCharges" role="dialog" data-backdrop="false">
+
+</div>
+
+<div class="modal" id="modalMemberBankDetails" role="dialog" data-backdrop="false"></div>
+
+<script src="~/view_Js/ArrivalDepartureList.js"></script>
+<script src="~/view_Js/MemberDetail.js"></script>

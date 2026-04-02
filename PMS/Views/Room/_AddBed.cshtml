@@ -1,0 +1,66 @@
+﻿@model List<DBconnection.Model.RoomsModel>
+<div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content" id="myModalContent">
+        <div class="modal-header p-3">
+            <h2 id="Add" class="modal-heading"><span>Add</span> | Beds</h2>
+            <div class="btn btn-sm btn-icon btn-active-color-primary popup-close-img">
+                <span class="svg-icon svg-icon-1 " onclick="closeModal()">
+                    <img src="~/media/local-images/icons/cancel_black.png" />
+
+                </span>
+            </div>
+        </div>
+        <div class="modal-body m-0 p-3 pl-4">
+            <form id="frmBed">
+                <div class="row">
+                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                        <div class="row mb-3">
+                            <div class="col-12">
+                                <div class="table-responsive">
+                                    <table id="AddBedDatatable" class="table table-dashboard dt-responsive nowrap" width="100%" cellspacing="0">
+                                        <thead>
+                                            <tr>
+                                                <th>#</th>
+                                                <th>Bed#</th>
+                                                <th class="action-width">Action</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @if (Model != null)
+                                            {
+                                                int iteration = 1;
+
+                                                foreach (var item in Model)
+                                                {
+                                                    <tr>
+                                                        <td>@iteration</td>
+                                                        <td>@item.RoomNo</td>
+                                                        <td>
+                                                            @if (item.RoomID != item.RefRoomID)
+                                                            {
+                                                                <a class='btn table-btns table-delete-button' onclick="DeleteBed('@item.RoomID','@item.UpdateLog')"></a>
+                                                            }
+                                                        </td>
+                                                    </tr>
+                                                    iteration = iteration + 1;
+
+                                                }
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer m-0 p-3">
+            <a class="btn cstm-primary" onclick="closeModal()">Cancel</a>
+            <a class="btn cstm-primary" onclick="AddNewBed()">Add New Bed</a>
+        </div>
+
+
+    </div>
+
+</div>

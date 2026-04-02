@@ -1,0 +1,105 @@
+﻿@model List<dynamic>
+
+<div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content">
+        <!-- Modal Header -->
+        <div class="modal-header">
+            <h4 class="modal-title">Guest History</h4>
+            <div class="btn btn-sm btn-icon btn-active-color-primary popup-close-img">
+                <span class="svg-icon svg-icon-1 " onclick="closeHistoryModal()">
+                    <img src="~/media/local-images/icons/cancel_black.png" />
+
+                </span>
+            </div>
+        </div>
+
+        <!-- Modal body -->
+        <div class="modal-body">
+            <div class="heading-popup d-flex align-items-center justify-content-between">
+                <div class="font-18px">
+                    <label class="label-custom">@ViewBag.FirstName @ViewBag.LastName</label>
+                </div>
+                @if (!string.IsNullOrEmpty(@ViewBag.ContactNo))
+                {
+                    <div class="font-18px">
+                        <label class="label-custom opacity-50">Contact#: </label>
+                        <span class="font-weight-500">@ViewBag.ContactNo</span>
+                    </div>
+                }
+
+            </div>
+
+            <div class="table-responsive mt-4">
+                <table id="viewGuestHistoryListTable" class="table table-dashboard dt-responsive nowrap">
+                    <thead>
+                        <tr>
+                            <th>RES#</th>
+                            <th>Room#</th>
+                            <th>Arrival - Departure</th>
+                            <th>Nights</th>
+                            <th>RateCard</th>
+                            <th class="text-align-right pr-4">Invoice AMT</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody></tbody>
+                </table>
+                <div class="no-reocrd-img hide" id="norecoadpage">
+                    <img src="~/media/Error-images/no-record-found.svg" />
+                </div>
+            </div>
+            
+        </div>
+
+    </div>
+</div>
+
+
+<script>
+
+    function closeHistoryModal() {
+        $('#memberHistoryModal').html('');
+        $("#memberHistoryModal").modal('hide');
+    }
+
+    $(document).ready(function () {
+        let dataArray = @Html.Raw(Json.Serialize(Model)) || [];
+        var guestHistory = [];
+        if (dataArray != null && dataArray.length > 0) {
+            for (key in dataArray) {
+
+                var ArrivalDepartureDate = $.fn.datepicker.DPGlobal.formatDate(new Date(dataArray[key].CheckInDate.split("T")[0]), getDateFormat(), "en") + " - " + $.fn.datepicker.DPGlobal.formatDate(new Date(dataArray[key].CheckOutDate.split("T")[0]), getDateFormat(), "en");
+
+                guestHistory.push({
+                    "ReservationNo": dataArray[key].ReservationNo, "RoomNo": dataArray[key].RoomNo, "ArrivalDepartureDate": ArrivalDepartureDate, "NoOfStay": dataArray[key].NoOfStay, "RateName": dataArray[key].RateName,
+                    "TotalCharges": dataArray[key].TotalCharges == null ? dataArray[key].TotalCharges : dataArray[key].TotalCharges.toFixed(2), "Status_Term": dataArray[key].Status_Term
+                });
+            }
+
+            $('#viewGuestHistoryListTable').DataTable({
+                data: guestHistory,
+                columns: [
+                    { "data": "ReservationNo" },
+                    { "data": "RoomNo" },
+                    { "data": "ArrivalDepartureDate" },
+                    { "data": "NoOfStay" },
+                    { "data": "RateName" },
+                    {
+                        "data": "TotalCharges",
+                        "className": "text-align-right"
+                    },
+                    { "data": "Status_Term" },
+                ],
+                order: [[0, "desc"]],
+                retrieve: true
+
+            });
+        }
+        else {
+            $('#viewGuestHistoryListTable').hide();
+            $('#norecoadpage').removeClass('hide');
+        }
+        
+    });
+</script>

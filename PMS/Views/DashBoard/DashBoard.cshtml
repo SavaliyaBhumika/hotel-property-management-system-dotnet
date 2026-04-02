@@ -1,0 +1,39 @@
+﻿
+@{
+    ViewData["Title"] = "DashBoard";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item">
+            <a class="cursor-pointer" href="javascript:" onclick="clearPropertyCookie()">Properties</a>
+        </li>
+        <li class="breadcrumb-item">
+            <a class="cursor-pointer" onclick="SWitchDashbord()">Switchboard</a>
+        </li>
+        <li class="breadcrumb-item">
+            <a href="#">Dashboard</a>
+        </li>
+    </ol>
+</nav>
+
+<div class="content d-flex flex-column flex-column-fluid"
+     id="kt_content">
+    <div class="container-fluid">
+        <div class="caption font-dark pull-left d-flex">
+            <h1 class="main-page-header">Welcome to Dashboard</h1>
+        </div>
+    </div>
+</div>
+@section scripts
+    {
+    <script type="text/Javascript">
+        function SWitchDashbord() {
+            let companyID = getEncryptedCompanyID();
+            let propertyID = gePropertyID(); 
+            let url = `../Home/SwitchboardLayout?companyID=${companyID}&propertyID=${propertyID}`;
+            window.location.href = url;
+        }
+    </script>
+}

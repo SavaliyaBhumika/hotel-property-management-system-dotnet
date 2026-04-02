@@ -1,0 +1,114 @@
+﻿@model List<DBconnection.Model.AccountLedgerReportModel>
+
+@{
+    ViewData["Title"] = "AccountWiseReport";
+    Layout = "~/Views/Shared/_BackOfficeHeaderMenu.cshtml";
+}
+
+<div class="content d-flex flex-column flex-column-fluid"
+     id="kt_content">
+    <div class="container-fluid">
+        <div class="caption font-dark pull-left d-flex">
+            <h1 class="main-header-name">Account Report</h1>
+        </div>
+        <div class="table-responsive">
+            <table id="AccountLedgerDatatable" class="table table-dashboard dt-responsive nowrap" width="100%" cellspacing="0">
+                <thead>
+                    <tr>
+                        <th>Property Name</th>
+                        <th>Book#</th>
+                        <th>Entry Date</th>
+                        <th class="width-60px">Narration</th>
+                        <th>Account Name</th>
+                        <th>Debit</th>
+                        <th>Credit</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @{int iteration1 = 0;}
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>
+                                @Model[iteration1].PropertyName
+                            </td>
+                            <td>@Model[iteration1].BookNo</td>
+                            <td>
+                                <span data-convert-date="@Model[iteration1].EntryDate">@Model[iteration1].EntryDate</span>
+                            </td>
+                            <td>
+                                @Model[iteration1].Narration
+                            </td>
+                            <td>
+                                @Model[iteration1].AccountName
+                            </td>
+                            <td>
+                                @Model[iteration1].DB
+                            </td>
+                            <td>
+                                @Model[iteration1].CR
+                            </td>
+                        </tr>
+                        iteration1 = iteration1 + 1;
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="no-reocrd-img hide" id="norecoadpage">
+            <img src="~/media/Error-images/no-record-found.svg" />
+        </div>
+    </div>
+</div>
+@section scripts
+    {
+    <script src="~/view_Js/Account.js"></script>
+    <script type="text/Javascript">
+        $(window).on('load', function () {
+            $("[data-convert-date]").each(function () {
+                if ($(this).attr("data-convert-date") != "") {
+                    $(this).text($.fn.datepicker.DPGlobal.formatDate(new Date($(this).attr("data-convert-date")), getDateFormat(), "en"))
+                }
+            });
+        });
+
+        $('#AccountLedgerDatatable').DataTable({
+            dom: "Blfrtip",
+            buttons: [
+                {
+                    extend: 'copy',
+                    className: 'copyButton',
+                },
+                {
+                    extend: 'csv',
+                    className: 'csvButton',
+                    exportOptions: {
+                        columns: [0,1, 2, 3, 4, 5,6]
+                    }
+                },
+                {
+                    extend: 'excel',
+                    className: 'excelButton',
+                },
+                {
+                    extend: 'pdf',
+                    className: 'pdfButton',
+                    footer: true,
+                },
+                {
+                    extend: 'print',
+                    className: 'printButton',
+                },
+            ],
+            columnDefs: [
+                { orderable: false, targets: -2 },
+                { orderable: false, targets: -1 },
+                { render: $.fn.dataTable.render.number('', '.', 2, ''), targets: -2 },
+                { render: $.fn.dataTable.render.number('', '.', 2, ''), targets: -1 },
+                { className: "text-align-right", targets: -2 },
+                { className: "text-align-right", targets: -1 }
+            ],
+        });
+    </script>
+
+
+}

@@ -1,0 +1,197 @@
+﻿
+@model List<DBconnection.Model.PropertyResultVM>
+@{
+    ViewData["Title"] = "SelectProperty";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+@inject Microsoft.AspNetCore.Http.IHttpContextAccessor HttpContextAccessor
+@using DBconnection.Helpers
+@using System.Security.Claims
+@using Common.Helpers
+
+@{
+    var allCookie = HttpContextAccessor.HttpContext.Request.Cookies;
+    var userCompanyAdmin = allCookie["IsCompanyAdmin"];
+}
+@if (userCompanyAdmin.ToUpper() != "TRUE")
+{
+    <style>
+        .aside-enabled.aside-fixed .wrapper {
+            padding-left: 0px;
+        }
+    </style>
+}
+
+
+<div class="content d-flex flex-column flex-column-fluid">
+    <div class="container-fluid">
+        <div>
+            <div class="caption font-dark pull-left d-flex">
+                <h1 class="main-header-name">Properties</h1>
+            </div>
+
+            @if (Model != null && Model.Count > 0)
+            {
+                int iteration = 1;
+                <div class="row responsive-grid m-0">
+
+                    @foreach (var item in Model)
+                    {
+                        <div class="card-for-grid cursor_pointer">
+                            <div class="card bg-purple">
+                                <div class="card-body" onclick="setPropertyRightWithRegenerateToken('@item.CompanyID', '@item.PropertyID', '@item.DisplayName')">
+                                    <div class="upper-area">
+                                        <h1>@item.DisplayName</h1>
+                                        <img src="~/media/local-images/pms-card-image.svg"
+                                             alt="" />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        iteration = iteration + 1;
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="img-no-access">
+                    <img src="~/media/Error-images/no-access-img.svg" alt="" />
+                </div>
+            }
+        </div>
+    </div>
+</div>
+@*<script src="~/view_Js/Property.js"></script>*@
+<script>
+    let tokenvalue = getToken();
+    let baseURL = getBaseURL();
+
+    $(document).ready(function () {
+        showLoader();
+        getPropertiesRightWithRefreshToken();
+        clearPropertyId();
+    });
+
+    function getPropertiesRightWithRefreshToken() {
+        let selectedProperty = gePropertyID();
+        if (selectedProperty != "" && selectedProperty != undefined && selectedProperty != null) {
+
+            let input = getSession();
+            input.defaultPropertyID = null;
+            input.propertyName = '';
+            $.ajax({
+                url: `../LOGIN/GetRegenerateToken`,
+                type: "POST",
+                dataType: 'json',
+                contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+                data: input,
+                cache: false,
+                headers: {
+                    'Authorization': 'Bearer ' + tokenvalue
+                },
+                beforeSend: function () {
+                    showLoader();
+                },
+                success: function (res) {
+                    if (res.success) {
+                        clearPropertyId();
+                        setRefreshTokenWithData(res.data.response);
+                        setReservationConfigData(res.data.configuration);
+                        //getUserRightWisePropertyList(undefined, undefined);
+                        hideLoader();
+                    }
+                    else {
+                        hideLoader();
+                        notify("error", "Error", res.message);
+                    }
+                },
+                error: function (err) {
+                    hideLoader();
+                    notify("error", "Error", err.responseText);
+                }
+            });
+        }
+        else {
+            hideLoader();
+            //getUserRightWisePropertyList(undefined, undefined);
+        }
+    }
+    //function getUserRightWisePropertyList(isSuccess, message) {
+    //    let tokenValue = getToken();
+    //    let url = `../Property/SelectProperty?token=${tokenValue}`;
+    //    showLoader();
+    //    $.get(url, function (res) {
+    //        if (res.statusCode == 401) {
+    //            UnAuthorized();
+    //        }
+    //        else {
+    //            //$("#propertyListMain").html(res);
+    //            hideLoader();
+    //            if (isSuccess != undefined) {
+    //                if (isSuccess) {
+    //                    notify("success", "Success", message);
+    //                }
+    //                else if (isSucess == false) {
+    //                    notify("error", "Error", message);
+    //                }
+    //            }
+    //            let actionLogData = {
+    //                CompanyID: getEncryptedCompanyID(),
+    //                PropertyID: gePropertyID(),
+    //                UserID: getUserID(),
+    //                PageURL: window.location.href,
+    //                AssociationType_Term: 'Property',
+    //                OperationType_Term: 'SELECT',
+    //                EntityName: 'pro_property',
+    //                APIName: `${baseURL}/Property/PropertyList`,
+    //                MethodName: 'pro_Property_GetList',
+    //                Narration: 'Get List of Property'
+    //            }
+    //            actionLog(actionLogData);
+    //        }
+
+    //    });
+    //}
+
+    function setPropertyRightWithRegenerateToken(companyID, propertyID, propertyName) {
+
+        let input = getSession();
+        input.defaultPropertyID = propertyID;
+        input.propertyName = propertyName;
+
+        $.ajax({
+            url: `../LOGIN/GetRegenerateToken`,
+            type: "POST",
+            dataType: 'json',
+            contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+            data: input,
+            cache: false,
+            headers: {
+                'Authorization': 'Bearer ' + getToken()
+            },
+            beforeSend: function () {
+                showLoader();
+            },
+            success: function (res) {
+                if (res.success) {
+                    setPropertyID(propertyID);
+                    setRefreshTokenWithData(res.data.response);
+                    setReservationConfigData(res.data.configuration);
+                    let tokenvalue = getToken();
+                    window.location.href = `../Home/SwitchboardLayout?companyID=${companyID}&propertyID=${propertyID}&data=${tokenvalue}`;
+                }
+                else {
+                    hideLoader();
+                    notify("error", "Error", res.message);
+                }
+            },
+            error: function (err) {
+                hideLoader();
+                notify("error", "Error", err.responseText);
+            }
+        });
+
+
+    }
+</script>
+

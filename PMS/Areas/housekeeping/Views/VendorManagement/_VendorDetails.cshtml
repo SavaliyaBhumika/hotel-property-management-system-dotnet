@@ -1,0 +1,145 @@
+﻿@model DBconnection.Model.ViewModel.VendorViewModel;
+@using Newtonsoft.Json;
+
+@if (Model != null)
+{
+    if (Model.Vendor != null)
+    {
+        if (!string.IsNullOrEmpty(Model.Vendor.VendorID))
+        {
+            @Html.Hidden("jsonOldData", JsonConvert.SerializeObject(Model))
+        }
+        else
+        {
+            @Html.Hidden("jsonOldData", "")
+        }
+    }
+    else
+    {
+        @Html.Hidden("jsonOldData", "")
+    }
+}
+else
+{
+    @Html.Hidden("jsonOldData", "")
+}
+
+<div class="modal-dialog modal-lg modal-dialog-centered">
+
+    <div class="modal-content">
+        <!-- Modal Header -->
+        <div class="modal-header">
+            <h2 id="Add" class="modal-heading"><span>Add</span> | Vendor</h2>
+            <h2 id="Edit" class="modal-heading"><span>Edit</span> | Vendor</h2>
+            <div class="btn btn-sm btn-icon btn-active-color-primary popup-close-img">
+                <span class="svg-icon svg-icon-1 " onclick="closeVendorModal()">
+                    <img src="~/media/local-images/icons/cancel_black.png" />
+
+                </span>
+            </div>
+        </div>
+
+        <form action="javascript:;" method="post" name="frmVendor" id="frmVendor">
+
+            <div class="modal-body">
+                @Html.HiddenFor(c => c.Vendor.VendorID)
+                @Html.HiddenFor(c => c.Vendor.UpdateLog)
+                @Html.HiddenFor(c => c.Vendor.IsActive)
+
+                <div class="row">
+                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+
+                        <div class="row">
+                            <div class="col-2 mb-3">
+                                <label class="label-custom">Company Name<span class="text-danger font-weight-bold">*</span></label>
+                            </div>
+                            <div class="col-4 mb-3">
+                                @Html.TextBoxFor(c => c.Vendor.CompanyName, new { @class = "input-field-custom", @tabindex = "1" })
+                                @Html.ValidationMessageFor(c => c.Vendor.CompanyName, "", new { @class = "text-danger" })
+                            </div>
+                            <div class="col-2 mb-3">
+                                <label class="label-custom">Contact Name<span class="text-danger font-weight-bold">*</span></label>
+                            </div>
+                            <div class="col-4 mb-3">
+                                @Html.TextBoxFor(c => c.Vendor.ContactName, new { @class = "input-field-custom", @tabindex = "2" })
+                                @Html.ValidationMessageFor(c => c.Vendor.ContactName, "", new { @class = "text-danger" })
+                            </div>
+                            <div class="col-2 mb-3">
+                                <label class="label-custom">Contact#<span class="text-danger font-weight-bold">*</span></label>
+                            </div>
+                            <div class="col-4 mb-3">
+                                @Html.TextBoxFor(c => c.Vendor.MobileNo, new { @class = "input-field-custom", @type = "text", @tabindex = "3" })
+                                @Html.ValidationMessageFor(c => c.Vendor.MobileNo, "", new { @class = "text-danger" })
+                            </div>
+                            <div class="col-2 mb-3">
+                                <label class="label-custom">Email<span class="text-danger font-weight-bold">*</span></label>
+                            </div>
+                            <div class="col-4 mb-3">
+                                @Html.TextBoxFor(c => c.Vendor.EMail, new { @class = "input-field-custom", @tabindex = "4" })
+                                @Html.ValidationMessageFor(c => c.Vendor.EMail, "", new { @class = "text-danger" })
+                            </div>
+                            <div class="col-2 mb-3">
+                                <label class="label-custom">Grade<span class="text-danger font-weight-bold">*</span></label>
+                            </div>
+                            <div class="col-4 mb-3">
+                                @Html.DropDownListFor(c => c.Vendor.VendorType_Term, new SelectList(ViewBag.lstVendorTypeTerm, "Text", "Value"), "Select Grade", new { @tabindex = "5" })
+                                @Html.ValidationMessageFor(c => c.Vendor.VendorType_Term, "", new { @class = "text-danger" })
+                            </div>
+                            <div class="col-2 mb-3">
+                                <label class="label-custom">Business Domain<span class="text-danger font-weight-bold">*</span></label>
+                            </div>
+                            <div class="col-4 mb-3">
+                                @Html.DropDownListFor(c => c.Vendor.BusinessDomain_Term, new SelectList(ViewBag.lstVendorBusinessDomainTerm, "Text", "Value"), "Select Domain", new { @tabindex = "6" })
+                                @Html.ValidationMessageFor(c => c.Vendor.BusinessDomain_Term, "", new { @class = "text-danger" })
+                            </div>
+                            <div class="col-2 mb-3">
+                                <label class="label-custom">Vendor Status<span class="text-danger font-weight-bold">*</span></label>
+                            </div>
+                            <div class="col-4 mb-3">
+                                @Html.DropDownListFor(c => c.Vendor.Status_Term, new SelectList(ViewBag.lstVendorStatus, "Text", "Value"), "Select Status", new { @tabindex = "7" })
+                                @Html.ValidationMessageFor(c => c.Vendor.Status_Term, "", new { @class = "text-danger" })
+                            </div>
+                            <div class="col-2 mb-3">
+                                <label class="label-custom">Payable Account<span class="text-danger font-weight-bold">*</span></label>
+                            </div>
+                            <div class="col-4 mb-3">
+                                @Html.DropDownListFor(c => c.Vendor.PayableAcctID, new SelectList(ViewBag.PayableAcct, "AcctID", "AccountName"), "Select Account", new { @tabindex = "8" })
+                                @Html.ValidationMessageFor(c => c.Vendor.PayableAcctID, "", new { @class = "text-danger" })
+                            </div>
+
+                            <div class="col-2">
+                                <label class="label-custom">Vendor Detail</label>
+                            </div>
+                            <div class="col-4">
+                                @Html.TextAreaFor(c => c.Vendor.VendorDetail, new { @class = "input-field-custom-textarea", @rows = "2", @tabindex = "9" })
+                            </div>
+
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn cstm-secondary" onclick="closeVendorModal()">Cancel</button>
+                <button id="btn_vendor_save" class="btn cstm-primary" onclick="saveVendorModal()">
+                    Save
+                </button>
+            </div>
+        </form>
+    </div>
+
+</div>
+
+<script>
+    $("#Vendor_MobileNo").keypress(function (e) {
+        var a = [];
+        var k = e.which;
+
+        for (i = 48; i < 58; i++)
+            a.push(i);
+
+        if (!(a.indexOf(k) >= 0))
+            e.preventDefault();
+    });
+</script>

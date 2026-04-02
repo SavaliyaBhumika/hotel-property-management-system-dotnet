@@ -1,0 +1,1096 @@
+﻿@model DBconnection.Model.ViewModel.CheckOutReservationViewModel;
+@using Newtonsoft.Json;
+<script>
+    var MOP = [];
+</script>
+@{
+    bool IsAccommodationChargesPosted = true;
+    bool IsServiceChargesPosted = true;
+    bool IsDepositRefunded = true;
+    bool IsPaymentDone = true;
+    bool IsReservationNoticeDate = false;
+
+    if (ViewBag.lstMOP != null)
+    {
+        foreach (dynamic obj in ViewBag.lstMOP)
+        {
+            <script>
+        MOP.push("@obj.TermName");
+            </script>
+        }
+
+    }
+
+    if (Model.UnPostedAccommodationCharges != null)
+    {
+        if (Model.UnPostedAccommodationCharges.Count != 0)
+        {
+            IsAccommodationChargesPosted = false;
+        }
+    }
+
+    if (Model.UnPostedServiceCharges != null)
+    {
+        if (Model.UnPostedServiceCharges.Count != 0)
+        {
+            IsServiceChargesPosted = false;
+        }
+    }
+
+    if (Model.DepositList != null)
+    {
+        if (Model.DepositList.Count != 0)
+        {
+            decimal TotalAMT = Model.DepositList.Sum(item => item.Amt);
+            decimal TotalTransferred = Model.DepositList.Sum(item => item.Transferred);
+            decimal TotalRefund = Model.DepositList.Sum(item => item.Refund);
+
+            if (TotalAMT - (TotalTransferred + TotalRefund) > 0)
+            {
+                IsDepositRefunded = false;
+            }
+        }
+    }
+
+    if (Model.Reservation != null)
+    {
+        if (Model.Reservation.FolioBalance != null && Model.Reservation.FolioBalance != 0)
+        {
+            IsPaymentDone = false;
+        }
+    }
+
+    if (ViewBag.lstNoticeTypeList != null)
+    {
+        if (ViewBag.lstNoticeTypeList.Count != 0)
+        {
+            IsReservationNoticeDate = true;
+        }
+
+    }
+}
+<div class="modal-dialog modal-dialog-centered modal-xl" id="divCheckOutReservationContainer">
+    @Html.HiddenFor(c => c.Reservation.ReservationID)
+    @Html.HiddenFor(c => c.Reservation.MemberID)
+    @Html.HiddenFor(c => c.Reservation.MemberFolioID)
+    @Html.HiddenFor(c => c.Reservation.UpdateLog)
+    @Html.HiddenFor(c => c.Reservation.ReservationStatus_Term)
+    @Html.HiddenFor(c => c.Reservation.MemberName)
+    @Html.HiddenFor(c => c.Reservation.RoomTypeName)
+    @Html.HiddenFor(c => c.Reservation.RoomNo)
+    @Html.HiddenFor(c => c.Reservation.NoOfAdults)
+    @Html.HiddenFor(c => c.Reservation.RoomTypeID)
+    @Html.HiddenFor(c => c.Reservation.CheckInDate)
+    @Html.HiddenFor(c => c.Reservation.CheckOutDate)
+    @Html.HiddenFor(c => c.Reservation.ReservationNo)
+
+
+    @if (Model != null)
+    {
+        if (Model.Reservation != null)
+        {
+            if (!string.IsNullOrEmpty(Model.Reservation.ReservationID))
+            {
+                @Html.Hidden("jsonOldData", JsonConvert.SerializeObject(Model.Reservation))
+            }
+            else
+            {
+                @Html.Hidden("jsonOldData", "")
+            }
+        }
+        else
+        {
+            @Html.Hidden("jsonOldData", "")
+        }
+    }
+    else
+    {
+        @Html.Hidden("jsonOldData", "")
+    }
+    <div class="modal-content">
+        <div class="modal-header">
+            <h4 class="modal-title">Check Out Reservation <b>#@Model.Reservation.ReservationNo</b></h4>
+            @if (Model.Reservation.ReservationStatus_Term.ToUpper() == "CHECKIN")
+            {
+
+            }
+            else
+            {
+                <label class="error">Invalid checkout opration</label>
+            }
+            @if (!IsReservationNoticeDate)
+            {
+                <label class="error">Not able to checkout reservation before notice period OR Checkout reservation notice is not given</label>
+            }
+            <div class="btn btn-sm btn-icon btn-active-color-primary popup-close-img">
+                <span class="svg-icon svg-icon-1 " onclick="$('#divCheckOutReservationContainer').parent('div.modal').modal('hide'); $('#divCheckOutReservationContainer').parent('div.modal').html('');">
+                    <img src="~/media/local-images/icons/cancel_black.png" />
+                </span>
+            </div>
+        </div>
+        <div class="modal-body">
+            <div class="heading-popup">
+                <div class="row mb-3">
+                    <div class="col-6">
+                        <b>Guest Name</b> : @Model.Reservation.MemberName
+                    </div>
+                    <div class="col-6">
+                        <b>Room Type</b> : @Model.Reservation.RoomTypeName
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-6">
+                        <b>Stay Type</b> : @Model.Reservation.StayType_Term
+                    </div>
+
+                    <div class="col-6">
+                        <b>Status</b> : @Model.Reservation.ReservationStatus_Term
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-6">
+                        <b>Arrival / Departure</b> : <span id="dspReservationCheckInDate">@Model.Reservation.CheckInDate</span> To <span id="dspReservationCheckOutDate">@Model.Reservation.CheckOutDate</span>
+                    </div>
+                    <div class="col-6">
+                        <b>Room#</b> : @Model.Reservation.RoomNo
+                    </div>
+                </div>
+            </div>
+            <div class="border-div">
+                <div class="row mb-3">
+                    <div class="col-3">
+                        <div class="row mb-3" id="CheckOutReservationAccommodationChargesPostedValidation">
+                            @if (IsAccommodationChargesPosted)
+                            {
+                                <div>
+                                    <img data-valid="true" src="../../media/local-images/icons/status-confirm.svg">
+                                    Accommodation charges posting done
+                                </div>
+                            }
+                            else
+                            {
+                                <div>
+                                    <img data-valid="false" src="../../media/local-images/icons/status-unConfirm.svg">
+                                    Accommodation charges no posted
+                                </div>
+                            }
+                        </div>
+                        <div class="row mb-3" id="CheckOutReservationServiceChargesPostedValidation">
+                            @if (IsServiceChargesPosted)
+                            {
+                                <div>
+                                    <img data-valid="true" src="../../media/local-images/icons/status-confirm.svg">
+                                    Service charges posting done
+                                </div>
+                            }
+                            else
+                            {
+                                <div>
+                                    <img data-valid="false" src="../../media/local-images/icons/status-unConfirm.svg">
+                                    Service charges no posted
+                                </div>
+                            }
+                        </div>
+                        <div class="row mb-3" id="CheckOutReservationFolioBalanceValidation">
+                            @if (IsPaymentDone)
+                            {
+                                <div>
+                                    <img data-valid="true" src="../../media/local-images/icons/status-confirm.svg">
+                                    Payment clear is done
+                                </div>
+                            }
+                            else
+                            {
+                                <div>
+                                    <img data-valid="false" src="../../media/local-images/icons/status-unConfirm.svg">
+                                    Payment clear is not done
+                                </div>
+                            }
+                        </div>
+                        <div class="row mb-3" id="CheckOutReservationDepositRefundedValidation">
+                            @if (IsDepositRefunded)
+                            {
+                                <div>
+                                    <img data-valid="true" src="../../media/local-images/icons/status-confirm.svg">
+                                    Refund deposit is done
+                                </div>
+                            }
+                            else
+                            {
+                                <div>
+                                    <img data-valid="false" src="../../media/local-images/icons/status-unConfirm.svg">
+                                    Refund deposit is no done
+                                </div>
+                            }
+                        </div>
+                    </div>
+                    <div class="col-9">
+                        @*@if (IsReservationNoticeDate)
+                        {*@
+                            <div class="row mb-3">
+                                <h2 class="header-with-bg mb-3">Un-posted accommodation charges <a href="javascript:;" class="float-lg-right" onclick="fnCheckOutReservationPostAllAccommodation();">Post All Accommodation</a></h2>
+                                <table id="tblCheckOutUnPostedAccommodationCharges" class="table table-dashboard dt-responsive nowrap">
+                                    <thead>
+                                        <tr>
+                                            <th>Date</th>
+                                            <th class='text-align-right'>Rate</th>
+                                            <th class='text-align-right'>Tax</th>
+                                            <th class='text-align-right'>Discount</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @if (Model.UnPostedAccommodationCharges != null)
+                                        {
+                                            if (Model.UnPostedAccommodationCharges.Count != 0)
+                                            {
+                                                foreach (dynamic obj in Model.UnPostedAccommodationCharges)
+                                                {
+                                                    <tr id="@obj.ResBlockDateRateID">
+                                                        <td data-convert-date="@obj.BlockDate">@obj.BlockDate</td>
+                                                        <td class='text-align-right'>@obj.RoomRate</td>
+                                                        <td class='text-align-right'>@obj.TAX</td>
+                                                        <td class='text-align-right'>@obj.DiscountAmt</td>
+                                                    </tr>
+                                                }
+                                            }
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="row mb-3">
+                                <h2 class="header-with-bg mb-3">Un-posted service charges <a href="javascript:;" class="float-lg-right" onclick="fnCheckOutReservationPostAllService();">Post All Service</a></h2>
+                                <table id="tblCheckOutUnPostedServiceCharges" class="table table-dashboard dt-responsive nowrap">
+                                    <thead>
+                                        <tr>
+                                            <th>Date</th>
+                                            <th>Item</th>
+                                            <th class='text-align-center'>QTY</th>
+                                            <th class='text-align-right'>Amount</th>
+                                            <th class='text-align-right'>Tax</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @if (Model.UnPostedServiceCharges != null)
+                                        {
+                                            if (Model.UnPostedServiceCharges.Count != 0)
+                                            {
+                                                foreach (dynamic obj in Model.UnPostedServiceCharges)
+                                                {
+                                                    <tr id="@obj.ResServiceID">
+                                                        <td data-convert-date="@obj.ServiceDate">@obj.ServiceDate</td>
+                                                        <td>@obj.ItemName</td>
+                                                        <td class='text-align-center'>@obj.Qty</td>
+                                                        <td class='text-align-right'>@obj.Amt</td>
+                                                        <td class='text-align-right'>@obj.TAX</td>
+                                                    </tr>
+                                                }
+                                            }
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="row mb-3">
+                                <h2 class="header-with-bg mb-3">Payment</h2>
+                                <table id="tblCheckOutPaymentList" class="table table-dashboard dt-responsive nowrap">
+                                    <thead>
+                                        <tr>
+                                            <th class='text-align-right' width="200">Amount</th>
+                                            <th>MOP</th>
+                                            <th>Acct</th>
+                                            <th class='text-align-center'>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @if (!IsPaymentDone)
+                                        {
+                                            decimal FolioBalance = Model.Reservation.FolioBalance.Value;
+
+                                            if (FolioBalance < 0)
+                                            {
+                                                FolioBalance = FolioBalance * -1;
+                                            }
+                                            <tr id="CheckOutPayment_@Model.Reservation.MemberFolioID">
+                                                <td class='text-align-right'><input class="text-align-right input-field-custom required" name="txtPaymentAmt_@Model.Reservation.MemberFolioID" id="txtPaymentAmt_@Model.Reservation.MemberFolioID" type="number" required value="@FolioBalance" /></td>
+                                                <td>@Html.DropDownList("ddlCheckOutPaymentMOP_" + Model.Reservation.MemberFolioID, new SelectList(ViewBag.lstMOP, "TermName", "TermName"), "MOP", new { @onchange = "CheckOutReservationPaymentMOPChange('" + Model.Reservation.MemberFolioID + "');", @required = "required", @class = "required" })</td>
+                                                <td>
+                                                    <select name="ddlCheckOutPaymentAcct_@Model.Reservation.MemberFolioID" id="ddlCheckOutPaymentAcct_@Model.Reservation.MemberFolioID" class="required" required><option value="">Payment Acct</option></select>
+                                                </td>
+                                                <td class='text-align-center'>
+                                                    @if (Model.Reservation.FolioBalance < 0)
+                                                    {
+                                                        <a href="javascript:;" onclick="fnCheckOutReservationPaymentAndRefund(true,'@Model.Reservation.MemberFolioID')">Payment</a>
+                                                    }
+                                                    else if (Model.Reservation.FolioBalance > 0)
+                                                    {
+                                                        <a href="javascript:;" onclick="fnCheckOutReservationPaymentAndRefund(false,'@Model.Reservation.MemberFolioID')">Refund Payment</a>
+                                                    }
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="row mb-3">
+                                <h2 class="header-with-bg mb-3">Refund deposit</h2>
+                                <table id="tblCheckOutRefendebleDepositList" class="table table-dashboard dt-responsive nowrap">
+                                    <thead>
+                                        <tr>
+                                            <th class="width-40px">REC#</th>
+                                            <th>Date</th>
+                                            <th>Deposit Account</th>
+                                            <th class='text-align-right'>Amount</th>
+                                            <th>MOP</th>
+                                            <th>Acct</th>
+                                            <th class='text-align-center w-150px'>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @if (Model.DepositList != null)
+                                        {
+                                            if (Model.DepositList.Count != 0)
+                                            {
+                                                foreach (dynamic obj in Model.DepositList)
+                                                {
+                                                    @if (obj.Amt - (obj.Transferred + obj.Refund) > 0)
+                                                    {
+                                                        <tr id="@obj.BookID">
+                                                            <td class="width-40px">@obj.ReceiptNo</td>
+                                                            <td data-convert-date="@obj.EntryDate">@obj.EntryDate</td>
+                                                            <td>@obj.AccountName</td>
+                                                            <td class='text-align-right'><input class="text-align-right input-field-custom required" name="txtRefundDepositAmt_@obj.BookID" id="txtRefundDepositAmt_@obj.BookID" type="number" required value="@(obj.Amt - (obj.Transferred + obj.Refund))" /></td>
+                                                            <td>@Html.DropDownList("ddlCheckOutDepositMOP_" + obj.BookID, new SelectList(ViewBag.lstMOP, "TermName", "TermName"), "MOP", new { @onchange = "CheckOutReservationDepositMOPChange('" + obj.BookID + "');", @required = "required", @class = "required" })</td>
+                                                            <td>
+                                                                <select name="ddlCheckOutDepositAcct_@obj.BookID" id="ddlCheckOutDepositAcct_@obj.BookID" class="required" required><option value="">Payment Acct</option></select>
+                                                            </td>
+                                                            <td class='text-align-center w-150px'>
+                                                                @if (obj.Amt - (obj.Transferred + obj.Refund) > 0)
+                                                                {
+                                                                    <a href="javascript:;" class="mr-3" onclick="fnCheckOutReservationDepositRefund('@obj.BookID', '@Model.Reservation.ReservationID', '@Model.Reservation.MemberID', '@Model.Reservation.MemberFolioID')">Refund</a>
+                                                                    <a href="javascript:;" onclick="fnCheckoutReservationDepositTransfer('@obj.BookID', '@Model.Reservation.ReservationID', '@Model.Reservation.MemberID', '@Model.Reservation.MemberFolioID')">Transfer</a>
+                                                                }
+                                                            </td>
+                                                        </tr>
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        @*}*@
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            @*            @if (Model.Reservation.ReservationStatus_Term.ToUpper() == "CHECKIN" && IsReservationNoticeDate)*@
+            @if (Model.Reservation.ReservationStatus_Term.ToUpper() == "CHECKIN")
+            {
+                <button id="btn_res_checkout" type="button" class="btn btn-primary" onclick="fnSaveAndCheckOutReservation();">Check Out Reservation</button>
+            }
+            else
+            {
+                <button id="btn_res_checkout" type="button" class="btn btn-primary disabled">Check Out Reservation</button>
+            }
+        </div>
+    </div>
+</div>
+<script>
+    if ($("#dspReservationCheckInDate").text() != "") {
+        $("#dspReservationCheckInDate").text($.fn.datepicker.DPGlobal.formatDate(new Date($("#dspReservationCheckInDate").text()), getDateFormat(), "en"))
+    }
+
+    if ($("#dspReservationCheckOutDate").text() != "") {
+        $("#dspReservationCheckOutDate").text($.fn.datepicker.DPGlobal.formatDate(new Date($("#dspReservationCheckOutDate").text()), getDateFormat(), "en"))
+    }
+
+    $("[data-convert-date]").each(function () {
+        if ($(this).attr("data-convert-date") != "") {
+            $(this).text($.fn.datepicker.DPGlobal.formatDate(new Date($(this).attr("data-convert-date")), getDateFormat(), "en"))
+        }
+    });
+
+    function fnSaveAndCheckOutReservation() {
+
+        if (getCounterID() == '' || getCounterID() == null) {
+            notify("error", "Error", "Please Login With Counter");
+            return false;
+        }
+
+        var CheckOutReservationDepositRefundedValidation = $("#CheckOutReservationDepositRefundedValidation img").attr("data-valid");
+        var CheckOutReservationServiceChargesPostedValidation = $("#CheckOutReservationServiceChargesPostedValidation img").attr("data-valid");
+        var CheckOutReservationAccommodationChargesPostedValidation = $("#CheckOutReservationAccommodationChargesPostedValidation img").attr("data-valid");
+        var CheckOutReservationFolioBalanceValidation = $("#CheckOutReservationFolioBalanceValidation img").attr("data-valid");
+
+        if (
+            CheckOutReservationDepositRefundedValidation.toUpperCase() === "TRUE" &&
+            CheckOutReservationServiceChargesPostedValidation.toUpperCase() === "TRUE" &&
+            CheckOutReservationAccommodationChargesPostedValidation.toUpperCase() === "TRUE" &&
+            CheckOutReservationFolioBalanceValidation.toUpperCase() === "TRUE" &&
+            $("#CheckOutReservationDepositRefundedValidation tbody tr").length == 0 &&
+            $("#tblCheckOutUnPostedAccommodationCharges tbody tr").length == 0 &&
+            $("#tblCheckOutUnPostedServiceCharges tbody tr").length == 0 &&
+            $("#tblCheckOutPaymentList tbody tr").length == 0 &&
+            $("#Reservation_ReservationID").val() !== "" &&
+            $("#Reservation_UpdateLog").val() !== "" &&
+            $("#Reservation_MemberID").val() !== "" &&
+            $("#Reservation_MemberFolioID").val() !== ""
+        ) {
+            var input = {
+                ReservationID: $("#Reservation_ReservationID").val(),
+                UpdateLog: $("#Reservation_UpdateLog").val(),
+                CounterID: getCounterID(),
+                FolioID: $("#Reservation_MemberFolioID").val(),
+                MemberID: $("#Reservation_MemberID").val(),
+            }
+
+            BindSkeleton('line', $("#divCheckOutReservationContainer"));
+            var json = JSON.stringify(input, 0, 4);
+            $.ajax({
+                type: "POST",
+                data: JSON.stringify(input),
+                url: `${getBaseURL()}/Reservation/CheckOutReservation`,
+                contentType: "application/json;charset=utf-8",
+                dataType: "json",
+                headers: {
+                    'Authorization': 'Bearer ' + getToken()
+                },
+                beforeSend: function () {
+                    showSwitchDashboardSpinner('#btn_res_checkout');
+                },
+                success: function (data) {
+                    if (data.statusCode === 401) {
+                        UnAuthorized();
+                    }
+                    else if (data.success) {
+                        hideSpinner('#btn_res_checkout');
+                        notify("success", "Success", data.message);
+                        var byteCharacters = atob(data.data);
+                        var byteNumbers = new Array(byteCharacters.length);
+                        for (var i = 0; i < byteCharacters.length; i++) {
+                            byteNumbers[i] = byteCharacters.charCodeAt(i);
+                        }
+                        var byteArray = new Uint8Array(byteNumbers);
+                        var blob = new Blob([byteArray], {
+                            type: 'application/pdf'
+                        });
+                        var url = window.URL.createObjectURL(blob);
+                        const downloadLink = document.createElement("a");
+                        downloadLink.href = url;
+                        downloadLink.target = "_blank";
+                        downloadLink.click();
+
+                        if (window.location.pathname.toUpperCase() === "/FRONTDESK/RESERVATION/LIST") {
+                            fnSearch();
+                        }
+                        else if (window.location.pathname.toUpperCase() === "/FRONTDESK/RESERVATION/ROOMAVAILABILITY") {
+                            fnSearch();
+                        }
+                        else if (window.location.pathname.toUpperCase() === "/FRONTDESK/DASHBOARD/INDEX") {
+                            var todayDate = $.fn.datepicker.DPGlobal.formatDate(new Date(), getDateFormat(), "en")
+                            DepartureList(todayDate, "");
+                            DepartureList($("#datesValue").val(), "#arrival-departure-popup");
+                            NoticeManagementList();
+                        }
+                        else if (window.location.pathname.toUpperCase() === "/FRONTDESK/CHECKOUT/LIST") {
+                            var todayNewDate = $.fn.datepicker.DPGlobal.formatDate(new Date(), getDateFormat(), "en")
+                            checkOutDepartureList(todayNewDate);
+                        }
+                        else if (window.location.pathname.toUpperCase() === "/FRONTDESK/FOLIO/VIEWFOLIO") {
+                            GetFolioDetail();
+                        }
+
+                        if ($("#divReservationSearchReservation").length > 0) {
+                            fnReservationSearchSearch()
+                        }
+
+                        $('#divCheckOutReservationContainer').parent('div.modal').modal('hide');
+                        $('#divCheckOutReservationContainer').parent('div.modal').html('');
+
+                        let actionData = {
+                            CompanyID: getEncryptedCompanyID(),
+                            PropertyID: gePropertyID(),
+                            AssociationID: $("#Reservation_ReservationID").val(),
+                            UserID: getUserID(),
+                            PageURL: window.location.href,
+                            AssociationType_Term: 'RESERVATION',
+                            OperationType_Term: "CHECKOUT",
+                            EntityName: 'res_reservation',
+                            APIName: `${getBaseURL()}/Reservation/CheckOutReservation`,
+                            MethodName: 'res_reservation_CheckOutReservation',
+                            NewJSON: json,
+                            OldJSON: "",
+                            Narration: 'Reservation ' + $("#Reservation_ReservationNo").val() + ' is checkout'
+                        }
+                        actionLog(actionData);
+                    }
+                    else {
+                        notify("error", "Error", data.message);
+                        hideSpinner('#btn_res_checkout');
+                    }
+                    RemoveSkeleton($("#divCheckOutReservationContainer"));
+                },
+                error: function (response) {
+                    notify("error", "Error", response.message);
+                    RemoveSkeleton($("#divCheckOutReservationContainer"));
+                    hideSpinner('#btn_res_checkout');
+                }
+            });
+        }
+        else {
+            notify("error", "Error", "Verify all details are valid for checkout reservation ?");
+        }
+    }
+
+    function fnCheckOutReservationDepositRefund(BID, RID, MID, MFID) {
+        if (getCounterID() == '' || getCounterID() == null) {
+            notify("error", "Error", "Please Login With Counter");
+            return false;
+        }
+
+        if ($("#txtRefundDepositAmt_" + BID).val() != "" && $("#ddlCheckOutDepositAcct_" + BID).val() && $("#ddlCheckOutDepositMOP_" + BID).val() != "") {
+            if (BID != "" && RID != "" && MID != "" && MFID != "" && $("#txtRefundDepositAmt_" + BID).val() != "" && $("#ddlCheckOutDepositAcct_" + BID).val() != "" && $("#ddlCheckOutDepositMOP_" + BID).val() != "") {
+                BindSkeleton('line', $("#tblCheckOutRefendebleDepositList").parent());
+                var input = {
+                    DepositBookID: BID,
+                    ReservationID: RID,
+                    FolioID: MFID,
+                    MemberID: MID,
+                    CounterID: getCounterID(),
+                    Amt: parseFloat($("#txtRefundDepositAmt_" + BID).val()),
+                    PaymentAcctID: $("#ddlCheckOutDepositAcct_" + BID).val(),
+                    MOP_Term: $("#ddlCheckOutDepositMOP_" + BID).val(),
+                }
+                $.ajax({
+                    type: "POST",
+                    data: JSON.stringify(input),
+                    url: `${getBaseURL()}/ReservationTransaction/DepositRefund`,
+                    contentType: "application/json;charset=utf-8",
+                    dataType: "json",
+                    headers: {
+                        'Authorization': 'Bearer ' + getToken()
+                    },
+                    success: function (data) {
+                        if (data.statusCode == 401) {
+                            UnAuthorized();
+                        }
+                        else if (data.success) {
+                            $("#" + BID).remove();
+                            if ($("#tblCheckOutRefendebleDepositList tbody tr").length == 0) {
+                                $("#CheckOutReservationDepositRefundedValidation").html('<div><img data-valid="true" src="../../media/local-images/icons/status-confirm.svg"> Refund deposit is done</div>');
+                            }
+                            notify("success", "Success", data.message);
+                            actionLogData = {
+                                CompanyID: getEncryptedCompanyID(),
+                                PropertyID: gePropertyID(),
+                                AssociationID: BID,
+                                UserID: getUserID(),
+                                PageURL: window.location.href,
+                                AssociationType_Term: 'REFUND',
+                                OperationType_Term: 'UPDATE',
+                                EntityName: 'acct_DepositRefund',
+                                APIName: `${getBaseURL()}/ReservationTransaction/DepositRefund`,
+                                MethodName: 'acct_DepositRefund',
+                                NewJSON: JSON.stringify(input),
+                                Narration: 'Reservation ' + $("#Reservation_ReservationNo").val() + ' deposit refund'
+                            }
+                            actionLog(actionLogData);
+                        }
+                        else {
+                            notify("error", "Error", data.message);
+                        }
+                        RemoveSkeleton($("#tblCheckOutRefendebleDepositList").parent());
+                    },
+                    error: function (res) {
+                        notify("error", "Error", res.message);
+                        RemoveSkeleton($("#tblCheckOutRefendebleDepositList").parent());
+                    }
+                });
+            }
+        }
+        else {
+            notify("error", "Error", "Amount , MOP and Account can not be blank");
+        }
+    }
+
+    function CheckOutReservationDepositMOPChange(id) {
+        $("#ddlCheckOutDepositAcct_" + id).empty();
+        $("#ddlCheckOutDepositAcct_" + id).append("<option value=''>Payment Acct</option>");
+        if ($("#ddlCheckOutDepositMOP_" + id).val() !== "") {
+            let input = {
+                MOP_Term: $("#ddlCheckOutDepositMOP_" + id).val(),
+                CompanyID: ""
+            }
+            $.ajax({
+                type: "POST",
+                data: JSON.stringify(input),
+                url: `${getBaseURL()}/Account/GetListByMOP`,
+                contentType: "application/json;charset=utf-8",
+                dataType: "json",
+                headers: {
+                    'Authorization': 'Bearer ' + getToken()
+                },
+                success: function (data) {
+                    if (data.statusCode === 401) {
+                        UnAuthorized();
+                    }
+                    else if (data.success) {
+                        if (data.data.length > 0) {
+                            for (key in data.data) {
+                                $("#ddlCheckOutDepositAcct_" + id).append("<option value='" + data.data[key].acctID + "'>" + data.data[key].accountName + "</option>");
+                            }
+                        }
+                    }
+                },
+                error: function (response) {
+                    notify("error", "Error", response.message);
+                }
+            });
+        }
+    }
+
+    function CheckOutReservationPaymentMOPChange(id) {
+        $("#ddlCheckOutPaymentAcct_" + id).empty();
+        $("#ddlCheckOutPaymentAcct_" + id).append("<option value=''>Payment Acct</option>");
+        if ($("#ddlCheckOutPaymentMOP_" + id).val() !== "") {
+            let input = {
+                MOP_Term: $("#ddlCheckOutPaymentMOP_" + id).val(),
+                CompanyID: ""
+            }
+            $.ajax({
+                type: "POST",
+                data: JSON.stringify(input),
+                url: `${getBaseURL()}/Account/GetListByMOP`,
+                contentType: "application/json;charset=utf-8",
+                dataType: "json",
+                headers: {
+                    'Authorization': 'Bearer ' + getToken()
+                },
+                success: function (data) {
+                    if (data.statusCode === 401) {
+                        UnAuthorized();
+                    }
+                    else if (data.success) {
+                        if (data.data.length > 0) {
+                            for (key in data.data) {
+                                $("#ddlCheckOutPaymentAcct_" + id).append("<option value='" + data.data[key].acctID + "'>" + data.data[key].accountName + "</option>");
+                            }
+                        }
+                    }
+                },
+                error: function (response) {
+                    notify("error", "Error", response.message);
+                }
+            });
+        }
+    }
+
+    function fnCheckOutReservationPostAllAccommodation() {
+        if (getCounterID() == '' || getCounterID() == null) {
+            notify("error", "Error", "Please Login With Counter");
+            return false;
+        }
+        var ResBlockDateRate = [];
+        $("#tblCheckOutUnPostedAccommodationCharges tbody tr").each(function (i) {
+            if ($(this).attr("id") != "") {
+                ResBlockDateRate.push({
+                    ReservationID: $("#Reservation_ReservationID").val(),
+                    CounterID: getCounterID(),
+                    ResBlockDateRateID: $(this).attr("id")
+                });
+            }
+        });
+
+        if (ResBlockDateRate != 0) {
+            BindSkeleton('line', $("#tblCheckOutUnPostedAccommodationCharges").parent());
+            var json = JSON.stringify(ResBlockDateRate, 0, 4);
+            $.ajax({
+                type: "POST",
+                data: JSON.stringify(ResBlockDateRate),
+                url: `${getBaseURL()}/Reservation/ReservationPostAllAccommodation`,
+                contentType: "application/json;charset=utf-8",
+                dataType: "json",
+                headers: {
+                    'Authorization': 'Bearer ' + getToken()
+                },
+                success: function (data) {
+                    if (data.statusCode === 401) {
+                        UnAuthorized();
+                    }
+                    else if (data.success) {
+
+                        notify("success", "Success", data.message);
+                        if (data.data.length != 0) {
+                            for (key in data.data) {
+                                $("#" + data.data[key]).remove();
+                            }
+                        }
+
+                        fnCheckOutReservationGetReservationNewDetails();
+
+                        if ($("#tblCheckOutUnPostedAccommodationCharges tbody tr").length == 0) {
+                            $("#CheckOutReservationAccommodationChargesPostedValidation").html('<div><img data-valid="true" src="../../media/local-images/icons/status-confirm.svg"> Accommodation charges posting done</div>');
+                        }
+
+                        let actionData = {
+                            CompanyID: getEncryptedCompanyID(),
+                            PropertyID: gePropertyID(),
+                            AssociationID: $("#Reservation_ReservationID").val(),
+                            UserID: getUserID(),
+                            PageURL: window.location.href,
+                            AssociationType_Term: 'RESERVATION',
+                            OperationType_Term: "POST ALL ACCOMMODATION",
+                            EntityName: 'res_reservation',
+                            APIName: `${getBaseURL()}/Reservation/ReservationPostAllAccommodation`,
+                            MethodName: 'acct_PostAccommodationCharge',
+                            NewJSON: json,
+                            OldJSON: "",
+                            Narration: 'Reservation ' + $("#Reservation_ReservationNo").val() + 'all accommodation posting'
+                        }
+                        actionLog(actionData);
+                    }
+                    else {
+                        notify("error", "Error", data.message);
+                    }
+                    RemoveSkeleton($("#tblCheckOutUnPostedAccommodationCharges").parent());
+                },
+                error: function (response) {
+                    notify("error", "Error", response.message);
+                    RemoveSkeleton($("#tblCheckOutUnPostedAccommodationCharges").parent());
+                }
+            });
+        }
+    }
+
+    function fnCheckOutReservationPostAllService() {
+        if (getCounterID() == '' || getCounterID() == null) {
+            notify("error", "Error", "Please Login With Counter");
+            return false;
+        }
+        var ResService = [];
+        $("#tblCheckOutUnPostedServiceCharges tbody tr").each(function (i) {
+            if ($(this).attr("id") != "") {
+                ResService.push({
+                    ReservationID: $("#Reservation_ReservationID").val(),
+                    CounterID: getCounterID(),
+                    ResServiceID: $(this).attr("id")
+                });
+            }
+        });
+
+        if (ResService.length != 0) {
+            BindSkeleton('line', $("#tblCheckOutUnPostedServiceCharges").parent());
+            var json = JSON.stringify(ResService, 0, 4);
+            $.ajax({
+                type: "POST",
+                data: JSON.stringify(ResService),
+                url: `${getBaseURL()}/Reservation/ReservationPostAllService`,
+                contentType: "application/json;charset=utf-8",
+                dataType: "json",
+                headers: {
+                    'Authorization': 'Bearer ' + getToken()
+                },
+                success: function (data) {
+                    if (data.statusCode === 401) {
+                        UnAuthorized();
+                    }
+                    else if (data.success) {
+                        notify("success", "Success", data.message);
+                        if (data.data.length != 0) {
+                            for (key in data.data) {
+                                $("#" + data.data[key]).remove();
+                            }
+                        }
+
+                        fnCheckOutReservationGetReservationNewDetails();
+
+                        if ($("#tblCheckOutUnPostedServiceCharges tbody tr").length == 0) {
+                            $("#CheckOutReservationServiceChargesPostedValidation").html('<div><img data-valid="true" src="../../media/local-images/icons/status-confirm.svg"> Service charges posting done</div>');
+                        }
+
+                        let actionData = {
+                            CompanyID: getEncryptedCompanyID(),
+                            PropertyID: gePropertyID(),
+                            AssociationID: $("#Reservation_ReservationID").val(),
+                            UserID: getUserID(),
+                            PageURL: window.location.href,
+                            AssociationType_Term: 'RESERVATION',
+                            OperationType_Term: "POST ALL SERVICE",
+                            EntityName: 'res_reservation',
+                            APIName: `${getBaseURL()}/Reservation/ReservationPostAllService`,
+                            MethodName: 'acct_PostServiceCharge',
+                            NewJSON: json,
+                            OldJSON: "",
+                            Narration: 'Reservation ' + $("#Reservation_ReservationNo").val() + 'all service posting'
+                        }
+                        actionLog(actionData);
+                    }
+                    else {
+                        notify("error", "Error", data.message);
+                    }
+                    RemoveSkeleton($("#tblCheckOutUnPostedServiceCharges").parent());
+                },
+                error: function (response) {
+                    notify("error", "Error", response.message);
+                    RemoveSkeleton($("#tblCheckOutUnPostedServiceCharges").parent());
+                }
+            });
+        }
+    }
+
+    function fnCheckOutReservationGetReservationNewDetails() {
+        $("#tblCheckOutPaymentList tbody").empty();
+        if ($("#Reservation_ReservationID").val() != "") {
+            var input = {
+                ReservationID: $("#Reservation_ReservationID").val()
+            }
+            $.ajax({
+                type: "POST",
+                data: JSON.stringify(input),
+                url: `${getBaseURL()}/Reservation/GetByID`,
+                contentType: "application/json;charset=utf-8",
+                dataType: "json",
+                headers: {
+                    'Authorization': 'Bearer ' + getToken()
+                },
+                success: function (data) {
+                    if (data.statusCode === 401) {
+                        UnAuthorized();
+                    }
+                    else if (data.success) {
+
+                        if (data.data.folioBalance != null && data.data.folioBalance != typeof (undefined)) {
+
+                            var FolioBalance = parseFloat(data.data.folioBalance)
+
+                            if (FolioBalance == 0) {
+                                $("#CheckOutReservationFolioBalanceValidation").html('<div><img data-valid="true" src="../../media/local-images/icons/status-confirm.svg"> Payment clear is done</div>');
+                            }
+                            else if (FolioBalance > 0) {
+                                $("#CheckOutReservationFolioBalanceValidation").html('<div><img data-valid="true" src="../../media/local-images/icons/status-unConfirm.svg"> Payment clear is not done</div>');
+                            }
+                            else if (FolioBalance < 0) {
+                                $("#CheckOutReservationFolioBalanceValidation").html('<div><img data-valid="true" src="../../media/local-images/icons/status-unConfirm.svg"> Payment clear is not done</div>');
+                            }
+
+                            if (FolioBalance < 0) {
+                                FolioBalance = FolioBalance * -1;
+                            }
+                            if (FolioBalance != 0) {
+                                var tr = "";
+                                tr += '<tr id="CheckOutPayment_' + data.data.memberFolioID + '">';
+                                tr += '<td class="text-align-right"><input class="text-align-right input-field-custom required" name="txtPaymentAmt_' + data.data.memberFolioID + '" id="txtPaymentAmt_' + data.data.memberFolioID + '" type="number" required value="' + FolioBalance + '" /></td>';
+                                tr += '<td><select name="ddlCheckOutPaymentMOP_' + data.data.memberFolioID + '" id="ddlCheckOutPaymentMOP_' + data.data.memberFolioID + '" class="required" required onchange=CheckOutReservationPaymentMOPChange("' + data.data.memberFolioID + '");><option value="">MOP</option>';
+                                for (key in MOP) {
+                                    tr += '<option value="' + MOP[key] + '">' + MOP[key] + '</option>'
+                                }
+                                tr += '</select></td>'
+                                tr += '<td><select name="ddlCheckOutPaymentAcct_' + data.data.memberFolioID + '" id="ddlCheckOutPaymentAcct_' + data.data.memberFolioID + '" class="required" required><option value="">Payment Acct</option></select></td>';
+                                tr += '<td class="text-align-center">';
+                                if (parseFloat(data.data.folioBalance) < 0) {
+                                    tr += '<a href="javascript:;" onclick=fnCheckOutReservationPaymentAndRefund(true,"' + data.data.memberFolioID + '")>Payment</a>';
+                                }
+                                else if (parseFloat(data.data.folioBalance) > 0) {
+                                    tr += '<a href="javascript:;" onclick=fnCheckOutReservationPaymentAndRefund(false,"' + data.data.memberFolioID + '")>Refund Payment</a>';
+                                }
+                                tr += '</td>';
+                                tr += '</tr>';
+                                $("#tblCheckOutPaymentList tbody").append(tr);
+                            }
+                        }
+                    }
+                },
+                error: function (response) {
+                    notify("error", "Error", response.message);
+                }
+            });
+        }
+
+    }
+
+    function fnCheckOutReservationPaymentAndRefund(IsPayment, MFID) {
+        if (getCounterID() == '' || getCounterID() == null) {
+            notify("error", "Error", "Please Login With Counter");
+            return false;
+        }
+
+        if ($("#ddlCheckOutPaymentAcct_" + MFID).val() != "" && $("#ddlCheckOutPaymentMOP_" + MFID).val() && $("#txtPaymentAmt_" + MFID).val() != "") {
+            if ($("#ddlCheckOutPaymentAcct_" + MFID).val() != "" && $("#ddlCheckOutPaymentMOP_" + MFID).val() && $("#txtPaymentAmt_" + MFID).val() != "" && $("#Reservation_ReservationID").val() && $("#Reservation_MemberFolioID").val() && $("#Reservation_MemberID").val()) {
+                var input = {
+                    ReservationID: $("#Reservation_ReservationID").val(),
+                    PaymentAcctID: $("#ddlCheckOutPaymentAcct_" + MFID).val(),
+                    MOP_Term: $("#ddlCheckOutPaymentMOP_" + MFID).val(),
+                    FolioID: $("#Reservation_MemberFolioID").val(),
+                    MemberID: $("#Reservation_MemberID").val(),
+                    CounterID: getCounterID(),
+                    Amt: parseFloat($("#txtPaymentAmt_" + MFID).val())
+                };
+                var json = JSON.stringify(input, 0, 4);
+                if (IsPayment) {
+                    $.ajax({
+                        type: "POST",
+                        data: JSON.stringify(input),
+                        url: `${getBaseURL()}/ReservationTransaction/PaymentReceived`,
+                        contentType: "application/json;charset=utf-8",
+                        dataType: "json",
+                        headers: {
+                            'Authorization': 'Bearer ' + getToken()
+                        },
+                        success: function (data) {
+                            if (data.statusCode == 401) {
+                                UnAuthorized();
+                            }
+                            else if (data.success) {
+                                $("#CheckOutPayment_" + MFID).remove();
+                                if ($("#tblCheckOutPaymentList tbody tr").length == 0) {
+                                    $("#CheckOutReservationFolioBalanceValidation").html('<div><img data-valid="true" src="../../media/local-images/icons/status-confirm.svg"> Payment clear is done</div>');
+                                }
+                                fnCheckOutReservationGetReservationNewDetails();
+                                notify("success", "Success", data.message);
+                                let actionData = {
+                                    CompanyID: getEncryptedCompanyID(),
+                                    PropertyID: gePropertyID(),
+                                    AssociationID: $("#Reservation_ReservationID").val(),
+                                    UserID: getUserID(),
+                                    PageURL: window.location.href,
+                                    AssociationType_Term: 'RESERVATION',
+                                    OperationType_Term: "PAYMENT RECEIVED",
+                                    EntityName: 'res_reservation',
+                                    APIName: `${getBaseURL()}/ReservationTransaction/PaymentReceived`,
+                                    MethodName: 'acct_PaymentReceived',
+                                    NewJSON: json,
+                                    OldJSON: "",
+                                    Narration: 'Reservation ' + $("#Reservation_ReservationNo").val() + ' payment received'
+                                }
+                                actionLog(actionData);
+                            }
+                            else {
+                                notify("error", "Error", data.message);
+                            }
+                            RemoveSkeleton($("#tblCheckOutRefendebleDepositList").parent());
+                        },
+                        error: function (res) {
+                            notify("error", "Error", res.message);
+                            RemoveSkeleton($("#tblCheckOutRefendebleDepositList").parent());
+                        }
+                    });
+                }
+                else {
+                    $.ajax({
+                        type: "POST",
+                        data: JSON.stringify(input),
+                        url: `${getBaseURL()}/ReservationTransaction/RefundPayment`,
+                        contentType: "application/json;charset=utf-8",
+                        dataType: "json",
+                        headers: {
+                            'Authorization': 'Bearer ' + getToken()
+                        },
+                        success: function (data) {
+                            if (data.statusCode == 401) {
+                                UnAuthorized();
+                            }
+                            else if (data.success) {
+                                $("#CheckOutPayment_" + MFID).remove();
+                                if ($("#tblCheckOutPaymentList tbody tr").length == 0) {
+                                    $("#CheckOutReservationFolioBalanceValidation").html('<div><img data-valid="true" src="../../media/local-images/icons/status-confirm.svg"> Payment clear is done</div>');
+                                }
+                                fnCheckOutReservationGetReservationNewDetails();
+                                notify("success", "Success", data.message);
+                                let actionData = {
+                                    CompanyID: getEncryptedCompanyID(),
+                                    PropertyID: gePropertyID(),
+                                    AssociationID: $("#Reservation_ReservationID").val(),
+                                    UserID: getUserID(),
+                                    PageURL: window.location.href,
+                                    AssociationType_Term: 'RESERVATION',
+                                    OperationType_Term: "PAYMENT REFUND",
+                                    EntityName: 'res_reservation',
+                                    APIName: `${getBaseURL()}/ReservationTransaction/RefundPayment`,
+                                    MethodName: 'acct_RefundPayment',
+                                    NewJSON: json,
+                                    OldJSON: "",
+                                    Narration: 'Reservation ' + $("#Reservation_ReservationNo").val() + ' payment refund'
+                                }
+                                actionLog(actionData);
+                            }
+                            else {
+                                notify("error", "Error", data.message);
+                            }
+                            RemoveSkeleton($("#tblCheckOutRefendebleDepositList").parent());
+                        },
+                        error: function (res) {
+                            notify("error", "Error", res.message);
+                            RemoveSkeleton($("#tblCheckOutRefendebleDepositList").parent());
+                        }
+                    });
+                }
+            }
+        }
+        else {
+            notify("error", "Error", "Amount , MOP and Account can not be blank");
+        }
+    }
+
+    function fnCheckoutReservationDepositTransfer(BID, RID, MID, MFID) {
+        if (getCounterID() == '' || getCounterID() == null) {
+            notify("error", "Error", "Please Login With Counter");
+            return false;
+        }
+        if (BID != "" && RID != "" && MID != "" && MFID != "" && $("#txtRefundDepositAmt_" + BID).val() != "") {
+            BindSkeleton('line', $("#tblCheckOutRefendebleDepositList").parent());
+            let data = {
+                DepositBookID: BID,
+                CompanyID: getCompanyID(),
+                PropertyID: gePropertyID(),
+                ReservationID: RID,
+                FolioID: MFID,
+                MemberID: MID,
+                CounterID: getCounterID(),
+                Amt: parseFloat($("#txtRefundDepositAmt_" + BID).val()),
+                UserID: getUserID(),
+            }
+            $.ajax({
+                type: "POST",
+                data: JSON.stringify(data),
+                url: `${getBaseURL()}/ReservationTransaction/DepositTransferred`,
+                contentType: "application/json;charset=utf-8",
+                dataType: "json",
+                headers: {
+                    'Authorization': 'Bearer ' + getToken()
+                },
+                success: function (data) {
+                    if (data.statusCode == 401) {
+                        UnAuthorized();
+                    }
+                    else if (data.success) {
+                        notify("success", "Success", data.message);
+                        actionLogData = {
+                            CompanyID: getEncryptedCompanyID(),
+                            PropertyID: gePropertyID(),
+                            AssociationID: BID,
+                            UserID: getUserID(),
+                            PageURL: window.location.href,
+                            AssociationType_Term: 'TRANSFER',
+                            OperationType_Term: 'UPDATE',
+                            EntityName: 'acct_DepositTransferred',
+                            APIName: `${getBaseURL()}/ReservationTransaction/DepositTransferred`,
+                            MethodName: 'acct_DepositTransferred',
+                            NewJSON: JSON.stringify(data),
+                            Narration: 'Deposit Transfer for Reservation ' + $("#Reservation_ReservationNo").val() + ''
+                        }
+                        actionLog(actionLogData);
+                        RemoveSkeleton($("#tblCheckOutRefendebleDepositList").parent());
+                    }
+                    else {
+                        notify("error", "Error", data.message);
+                        RemoveSkeleton($("#tblCheckOutRefendebleDepositList").parent());
+                    }
+                },
+                error: function (res) {
+                    notify("error", "Error", res.message);
+                    RemoveSkeleton($("#tblCheckOutRefendebleDepositList").parent());
+                }
+            });
+        }
+    }
+</script>

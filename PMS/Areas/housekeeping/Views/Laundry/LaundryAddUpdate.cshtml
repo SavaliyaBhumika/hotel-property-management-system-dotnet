@@ -1,0 +1,161 @@
+﻿@model DBconnection.Model.ViewModel.LaundryViewModel;
+@{
+    ViewData["Title"] = "LaundryAddUpdate";
+    Layout = "~/Views/Shared/_HousekeepingHeaderMenu.cshtml";
+}
+
+<div class="content content-less-height d-flex flex-column flex-column-fluid">
+    <div class="container-fluid">
+        <div class="caption font-dark pull-left d-flex header-with-selections">
+            <div class="d-flex">
+                <h1 class="main-header-name">Laundry</h1>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                <div class="border-div">
+                    <h2 class="header-with-bg">Laundry details</h2>
+
+                    <div class="row mb-3">
+                        <div class="col-2">
+                            <label class="label-custom">RES#</label>
+                        </div>
+                        <div class="col-2">
+                            @Html.DropDownListFor(c => c.laundry.ReservationID, new SelectList(ViewBag.CheckInMemberVM, "ReservationID", "ReservationNo"), "Select Reservation", new { @tabindex = "8" })
+                            @*@Html.ValidationMessageFor(c => c.Reservation.CheckInDate, "", new { @class = "text-danger" })*@
+                        </div>
+                        <div class="col-2">
+                            <label class="label-custom">Date Of Laundry</label>
+                        </div>
+                        <div class="col-2">
+                            @Html.TextBoxFor(c => c.laundry.DateOfLaundry, new { @class = "input-field-custom datetimepicker", @tabindex = "1" })
+                            @*@Html.ValidationMessageFor(c => c.Reservation.RateID, "", new { @class = "text-danger" })*@
+                        </div>
+                        <div class="col-2">
+                            <label class="label-custom">Date Of Return</label>
+                        </div>
+                        <div class="col-2">
+                            @Html.TextBoxFor(c => c.laundry.DateOfReturn, new { @class = "input-field-custom datetimepicker", @tabindex = "1" })
+                            @*@Html.ValidationMessageFor(c => c.Reservation.CheckInDate, "", new { @class = "text-danger" })*@
+                        </div>
+
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-2">
+                            <label class="label-custom">Status</label>
+                        </div>
+                        <div class="col-2">
+                            @Html.DropDownListFor(c => c.laundry.Status_Term, new SelectList(ViewBag.lstLaundryStatusList, "Value", "Text"), "Select Status", new { @tabindex = "1" })
+                            @*@Html.ValidationMessageFor(c => c.Reservation.RateID, "", new { @class = "text-danger" })*@
+                        </div>
+                        <div class="col-2">
+                            <label class="label-custom">Monthly Balance</label>
+                        </div>
+                        <div class="col-2">
+                            <label class="fw-boldest">100</label>
+                            @*@Html.TextBoxFor(c => c.laundry.MonthlyBalanceDue, new { @class = "input-field-custom", @tabindex = "1" })*@
+                            @*@Html.ValidationMessageFor(c => c.Reservation.RateID, "", new { @class = "text-danger" })*@
+                        </div>
+                    </div>
+
+                    <h2 class="header-with-bg">Laundry Item</h2>
+
+                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                        <div class="row mb-3 mt-3">
+                            <div class="col-2">
+                                <label class="label-custom" for="">Item</label>
+                            </div>
+                            <div class="col-2">
+                                <label class="label-custom" for="">Amount</label>
+                            </div>
+                            <div class="col-2">
+                                <label class="label-custom" for="">Tax</label>
+                            </div>
+                            <div class="col-2">
+                                <label class="label-custom" for="">Qty</label>
+                            </div>
+
+                        </div>
+                    </div>
+                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                        <div class="row mb-3">
+                            <div class="col-2">
+                                <select id="itemId" onChange="getTax()" class="select-menu">
+                                    <option value="">Select Item</option>
+                                    @{int iteration = 0;}
+                                    @foreach (var item in ViewBag.ItemList)
+                                    {
+                                        <option value=@ViewBag.ItemList[iteration].ItemID Tax=@ViewBag.ItemList[iteration].TAX amount=@ViewBag.ItemList[iteration].SalesPrice itemName=@ViewBag.ItemList[iteration].ItemName>@ViewBag.ItemList[iteration].ItemName</option>
+                                        iteration = iteration + 1;
+                                    }
+                                </select>
+
+                            </div>
+                            <div class="col-2">
+                                <input type="number" id="amount" name="amount" class="input-field-custom text-right">
+                            </div>
+                            <div class="col-2">
+                                <input type="number" id="tax" name="tax" class="input-field-custom text-right" readonly>
+                            </div>
+                            <div class="col-2">
+                                <input type="number" id="qty" name="qty" class="input-field-custom text-right">
+                            </div>
+                            <div class="col-2">
+                                <button type="button" class="btn btn-primary" onclick="addNewRecord()">Add</button>
+                            </div>
+
+                        </div>
+                    </div>
+                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                        <div class="row mb-3">
+                            <div class="col-12">
+                                <div class="table-responsive mt-3">
+                                    <table id="tblrateservices" class="table table-dashboard service-package-last-center">
+                                        <thead>
+                                            <tr>
+                                                <th class="hide">Itemid</th>
+                                                <th>Items</th>
+                                                <th>Amt</th>
+                                                <th>GST</th>
+                                                <th>Qty</th>
+                                                <th>Total</th>
+                                                <th class="action-width">Action</th>
+                                            </tr>
+                                        </thead>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                        <div class="row mb-3">
+                            <div class="col-9">
+                                <label class="label-custom float-end" for="">Total</label>
+                            </div>
+                            <div class="col-2 conte">
+                                <label id="total" class="label-custom" for=""></label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                        <div class="row mb-3">
+                            <div class="col-12">
+                                <button type="button" id="saveLaundry" class="btn btn-primary m-3 float-right" onclick="cancelLaundryForm()">Save</button>
+                                &nbsp;
+                                <a onclick="cancelLaundryForm()" class="btn cstm-secondary m-3 float-right">Cancel</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+
+<script src="~/view_Js/LaundryDetails.js"></script>
+

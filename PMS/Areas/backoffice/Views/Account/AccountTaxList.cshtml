@@ -1,0 +1,409 @@
+﻿@model DBconnection.Model.AccountTaxViewModel
+@{
+    ViewData["Title"] = "InfillSetupList";
+    Layout = "~/Views/Shared/_BackOfficeHeaderMenu.cshtml";
+}
+<!--begin::Content-->
+<div class="content d-flex flex-column flex-column-fluid"
+     id="kt_content">
+    <div class="container-fluid">
+        <div class="caption font-dark pull-left d-flex">
+            <h1 class="main-header-name">Account Tax List</h1>
+            <a class="btn btn-circle btn-icon-only btn-default" onclick="openModal(null, true)"><i class="fas fa-plus-circle"></i></a>
+        </div>
+        <div class="row">
+            <div class="col-4 table-small-scroll">
+                <div class="table-responsive">
+                    <table id="Taxtable" class="table table-dashboard dt-responsive nowrap" width="100%" cellspacing="0">
+                        <thead>
+                            <tr>
+                                <th></th>
+                                <th>Tax</th>
+                                <th>Amount</th>
+                                <th class="width-50px"></th>
+                            </tr>
+                        </thead>
+                    </table>
+                </div>
+            </div>
+            <div class="col-8" id="Partialviewbind">
+                @if (Model != null && Model.account != null)
+
+                {
+                    @Html.Partial("~/Areas/backoffice/Views/Account/_AccountTaxView.cshtml", Model)
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div class="modal fade" id="myModal" role="dialog" data-backdrop="false">
+</div>
+<div class="no-reocrd-img hide" id="norecoadpage">
+    <img src="~/media/Error-images/no-record-found.svg" />
+</div>
+
+
+<!--end::Content-->
+@section scripts
+    {
+
+    <script type="text/Javascript">
+        let baseURL = getBaseURL();
+        let tokenvalue = getToken();
+        BindSkeleton('line', $("#Taxtable").parent());
+
+        $(document).ready(function () {
+            getAccountList();
+
+        });
+        function getAccountList() {
+            let input = {
+                companyId: getEncryptedCompanyID(),
+                PageNum: 1,
+                PageSize: 100
+            }
+            $.ajax({
+                type: "POST",
+                data: JSON.stringify(input),
+                url: `${baseURL}/Account/GetAccountTaxList`,
+                contentType: "application/json;charset=utf-8",
+                dataType: "json",
+                headers: {
+                    'Authorization': 'Bearer ' + tokenvalue
+                },
+                success: function (data) {
+                    if (data.statusCode == 401) {
+                        UnAuthorized();
+                    }
+                    else {
+
+                        RemoveSkeleton($("#Taxtable").parent());
+
+                        if (data != null) {
+                            var dataArray = [];
+                            for (key in data.data) {
+                                var ActionToAppend = "";
+                                ActionToAppend += '<a class="btn table-btns table-update-button" onclick="openModal(\'' + data.data[key].acctID + '\',\'' + false + '\')"></a> <a class="btn table-btns table-delete-button" id="itemObject_' + key + '" data-itemObject=' + JSON.stringify(data.data[key]) + '  onclick="DeleteAccount( event  ,\'' + data.data[key].companyID + '\',\'' + data.data[key].acctID + '\',\'' + data.data[key].accountName + '\',\'' + data.data[key].updateLog + '\',\'' + key + '\')"></a>';
+
+
+
+
+                                dataArray.push({ "acctID": data.data[key].acctID, "taxName": data.data[key].accountName, "taxRate": data.data[key].taxRate, "Action": ActionToAppend });
+
+                            }
+
+                            $('#Taxtable').DataTable({
+                                data: dataArray,
+                                columns: [
+                                    {
+                                        "data": "acctID",
+                                        visible: false
+                                    },
+                                    { "data": "taxName" },
+                                    { "data": "taxRate" },
+                                    //{ "data": "termName" },
+                                    {
+                                        "data": "Action",
+                                        orderable: false
+                                    }
+                                ],
+                                "bDestroy": true,
+                                "paging": false,
+                                "searching": true,
+                                "bPaginate": false
+                            });
+                        }
+                        else {
+                            $('#categorytable').hide();
+
+                            $('#norecoadpage').removeClass('hide');
+                        }
+                        let actionLogData = {
+                            CompanyID: getEncryptedCompanyID(),
+                            PropertyID: gePropertyID(),
+                            UserID: getUserID(),
+                            PageURL: window.location.href,
+                            AssociationType_Term: 'AccountTax',
+                            OperationType_Term: 'SELECT',
+                            EntityName: 'acc_accounttax',
+                            APIName: `${baseURL}/Account/GetAccountTaxList`,
+                            MethodName: 'GetAccountTaxList',
+                            Narration: 'Get List of Account Tax'
+                        }
+                        actionLog(actionLogData);
+                    }
+
+
+                },
+                error: function (response) {
+                    notify("error", "Error", response.message);
+                }
+            });
+        }
+        function openModal(acctID, isNew) {
+            let data = {
+                'companyId': getEncryptedCompanyID(),
+                'propertyid': gePropertyID(),
+                'acctID': acctID,
+                'isNew': isNew
+            };
+            showLoader();
+
+            $.ajax({
+                type: "POST",
+                url: '/BackOffice/Account/AccountTaxCreate',
+                //contentType: "application/json;charset=utf-8",
+                data: data,
+                //datatype: "json",
+                success: function (data) {
+                    $("#Partialviewbind").html('');
+                    $("#Partialviewbind").html(data);
+                    //$('#myModal').html(data);
+                    //$("#myModal").modal('show');
+                    $("#frmAccount").removeData('validator');
+                    $("#frmAccount").removeData('unobtrusiveValidation');
+                    $.validator.unobtrusive.parse("#frmAccount");
+                    if (isNew == true) {
+                        $("#Edit").addClass('hide');
+                        $("#Add").removeClass('hide');
+                    }
+                    else {
+                        $("#Add").addClass('hide');
+                        $("#Edit").removeClass('hide');
+                    }
+                    hideLoader();
+                },
+                error: function () {
+                    notify("error", "Error", "Content Load Fail");
+                    hideLoader();
+                }
+            });
+        }
+
+        function submitAccountTax(isSaveNew) {
+            var form = $("#frmAccount")[0];
+
+            var newjsonobj = [].reduce.call(document.forms['frmAccount'].elements, (a, b) => (a[b.name] = b.value, a), {});
+            delete newjsonobj.jsonOldData;
+            var json = JSON.stringify(newjsonobj, 0, 4);
+            var input = new FormData(form);
+            let acctTaxId = $("#account_AcctID").val();
+            //data.push('CompanyID': getEncryptedCompanyID());
+            if ($("#frmAccount").valid()) {
+                if (acctTaxId == null || acctTaxId == '') {
+                    showLoader();
+                    $.ajax({
+                        type: "POST",
+                        url: `${baseURL}/Account/InsertAccountTax`,
+                        //dataType: 'json',
+                        // contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+                        processData: false,
+                        //dataType: 'json',
+                        contentType: false,
+                        cache: false,
+                        data: input,
+                        headers: {
+                            'Authorization': 'Bearer ' + tokenvalue
+                        },
+                        beforeSend: function () {
+                            showSwitchDashboardSpinner("#btn_save");
+                        },
+                        success: function (data) {
+                            if (data.statusCode == 401) {
+                                UnAuthorized();
+                            }
+                            else if (data.success) {
+                                let actionData = {
+                                    CompanyID: getEncryptedCompanyID(),
+                                    PropertyID: gePropertyID(),
+                                    AssociationID: acctTaxId,
+                                    UserID: getUserID(),
+                                    PageURL: window.location.href,
+                                    AssociationType_Term: 'AccountTax',
+                                    OperationType_Term: 'INSERT',
+                                    EntityName: 'acc_accounttax',
+                                    APIName: `${baseURL}/account/InsertAccountTax`,
+                                    MethodName: 'acc_account_Insert',
+                                    NewJSON: json,
+                                    Narration: 'Account ' + $("#account_AccountName").val() + ' is Inserted'
+                                }
+                                actionLog(actionData);
+                                if (isSaveNew) {
+                                    hideSpinner("#btn_save");
+                                    $("#frmAccount").trigger("reset");
+                                    getAccountList();
+                                }
+                                else {
+                                    hideSpinner("#btn_save");
+                                    $("#frmAccount").trigger("reset");
+                                    getAccountList();
+                                    // window.location.reload();
+                                }
+                                hideLoader();
+                                hideSpinner("#btn_save");
+                                notify("success", "Success", data.message);
+                            }
+                            else {
+                                hideLoader();
+                                hideSpinner("#btn_save");
+                                notify("error", "Error", data.message);
+                            }
+                        },
+                        error: function (err) {
+                            hideLoader();
+                            notify("error", "Error", err.message);
+
+                        }
+                    });
+
+                }
+                else {
+                    showLoader();
+                    $.ajax({
+                        type: "POST",
+                        url: `${baseURL}/Account/UpdateAccountTax`,
+                        //dataType: 'json',
+                        //contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+                        processData: false,
+                        contentType: false,
+                        cache: false,
+                        data: input,
+                        headers: {
+                            'Authorization': 'Bearer ' + tokenvalue
+                        },
+                        beforeSend: function () {
+                            showSwitchDashboardSpinner("#btn_save");
+                        },
+                        success: function (data) {
+                            if (data.statusCode == 401) {
+                                UnAuthorized();
+                            }
+                            else if (data.success) {
+                                let actionData = {
+                                    CompanyID: getEncryptedCompanyID(),
+                                    PropertyID: gePropertyID(),
+                                    AssociationID: acctTaxId,
+                                    UserID: getUserID(),
+                                    PageURL: window.location.href,
+                                    AssociationType_Term: 'account',
+                                    OperationType_Term: 'UPDATE',
+                                    EntityName: 'acc_account',
+                                    APIName: `${baseURL}/Account/UpdateAccountTax`,
+                                    MethodName: 'pro_wing_Update',
+                                    NewJSON: json,
+                                    OldJSON: $("#jsonOldData").val(),
+                                    Narration: 'account ' + $("#account_AccountName").val() + ' is Updated'
+                                }
+                                actionLog(actionData);
+                                if (isSaveNew) {
+                                    $("#frmAccount").trigger("reset");
+                                    getAccountList();
+                                }
+                                else {
+                                    // closeModal();
+                                    window.location.reload();
+                                    //$("#frmAccount").trigger("reset");
+                                    //getAccountList();
+                                }
+                                hideLoader();
+                                notify("success", "Success", data.message);
+                            }
+                            else {
+                                hideLoader();
+                                hideSpinner("#btn_save");
+                                notify("error", "Error", data.message);
+                            }
+                        },
+                        error: function (err) {
+                            hideLoader();
+                            hideSpinner("#btn_save");
+                            notify("error", "Error", err.message);
+
+                        }
+                    });
+
+                }
+            }
+
+        }
+
+        function DeleteAccount(e, companyID, acctID, acctName, updateLog, rowID) {
+            let item = $("#itemObject_" + rowID).data("itemobject");
+            e.preventDefault();
+            Swal.fire({
+                title: "<strong> Confirm ?  </strong>",
+                icon: "question",
+                html:
+                    "Are you sure want to delete  <b>" + acctName + "</b> ?",
+                showCloseButton: true,
+                showCancelButton: true,
+                focusConfirm: false,
+                confirmButtonText: "Yes",
+                confirmButtonAriaLabel: "Thumbs up, great!",
+                cancelButtonText: "Cancel",
+                cancelButtonAriaLabel: "No",
+                iconColor: '#eb090b',
+                customClass: {
+                    confirmButton: 'swal2-deny' //insert class here
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    if (acctID != null && acctID != undefined && acctID != "") {
+                        $.ajax({
+                            type: "GET",
+                            url: `${baseURL}/Account/DeleteAccount?${$.param({ "AccountId": acctID, "updateLog": updateLog })}`,
+                            contentType: "application/json;charset=utf-8",
+                            dataType: "json",
+                            cache: false,
+                            beforeSend: function () {
+                                showLoader();
+                            },
+                            headers: {
+                                'Authorization': 'Bearer ' + tokenvalue
+                            },
+                            success: function (res) {
+                                if (res.statusCode == 401) {
+                                    UnAuthorized();
+                                }
+                                else {
+                                    if (res.success) {
+                                        notify("success", "Success", res.message);
+                                        let actionLogData = {
+                                            CompanyID: getEncryptedCompanyID(),
+                                            PropertyID: gePropertyID(),
+                                            AssociationID: acctID,
+                                            UserID: getUserID(),
+                                            PageURL: window.location.href,
+                                            AssociationType_Term: 'Account',
+                                            OperationType_Term: 'DELETE',
+                                            EntityName: 'acc_account',
+                                            APIName: `${baseURL}/Account/DeleteAccount`,
+                                            MethodName: 'Account/DeleteAccount',
+                                            OldJSON: JSON.stringify(item),
+                                            Narration: 'accountname ' + acctName + ' is Deleted'
+                                        }
+                                        actionLog(actionLogData);
+                                        window.location.reload();
+                                    }
+
+                                    else {
+                                        hideLoader();
+                                        notify("error", "Error", res.message);
+                                    }
+                                }
+
+                            },
+                            error: function (err) {
+                                hideLoader();
+                                notify("error", "Error", err.responseText);
+                            }
+                        });
+                    }
+                }
+            });
+        }
+    </script>
+}
+

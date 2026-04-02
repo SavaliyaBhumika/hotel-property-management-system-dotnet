@@ -1,0 +1,273 @@
+﻿
+@{
+    ViewData["Title"] = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item">
+            <a href="javascript:" onclick="clearPropertyCookie()">Properties</a>
+        </li>
+        <li class="breadcrumb-item">
+            <a class="cursor-pointer" onclick="SWitchDashbord()">Switchboard</a>
+        </li>
+        <li class="breadcrumb-item">Services</li>
+    </ol>
+</nav>
+
+<div class="content d-flex flex-column flex-column-fluid"
+     id="kt_content">
+    <div class="container-fluid">
+        <div class="caption font-dark pull-left d-flex">
+            <h1 class="main-header-name">Service Package List</h1>
+            <a class="btn btn-circle btn-icon-only btn-default" onclick="serviceCreate()"><i class="fas fa-plus-circle"></i></a>
+            @*<a class="btn btn-circle btn-icon-only btn-default" href="/EmailConfig/EmailConfigCreate/"><i class="fa fa-plus"></i></a>*@
+        </div>
+        <div class="table-responsive">
+            <table id="ServicePackageDatatable" class="table table-dashboard dt-responsive nowrap" width="100%" cellspacing="0">
+                <thead>
+                    <tr>
+                        <th>Service Code</th>
+                        <th>Service Name</th>
+                        <th>Start Date</th>
+                        <th>End Date</th>
+                        <th>Posting Frequncy</th>
+                        <th>Services</th>
+                        <th>Total</th>
+                        <th class="action-width">Action</th>
+                    </tr>
+
+
+                </thead>
+            </table>
+        </div>
+        <div class="no-reocrd-img hide" id="norecoadpage">
+            <img src="~/media/Error-images/no-record-found.svg" />
+        </div>
+    </div>
+</div>
+
+
+@section scripts
+    {
+    <script type="text/Javascript">
+        let baseURL = getBaseURL();
+        let tokenvalue = getToken();
+        $(window).on('load', function () {
+            serviceList();
+        });
+
+        function serviceList() {
+            BindSkeleton('line', $("#ServicePackageDatatable").parent());
+            let data = {
+                CompanyID: getEncryptedCompanyID(),
+                PropertyID: gePropertyID(),
+                RateType_Term: 'Service Package',
+                PageNum: 1,
+                PageSize: 10
+            }
+            $.ajax({
+                type: "POST",
+                data: JSON.stringify(data),
+                url: `${baseURL}/RateCard/GetRateCardList`,
+                contentType: "application/json;charset=utf-8",
+                dataType: "json",
+                headers: {
+                    'Authorization': 'Bearer ' + tokenvalue
+                },
+                success: function (data) {
+                    if (data.statusCode == 401) {
+                        UnAuthorized();
+                    }
+                    else {
+                        RemoveSkeleton($("#ServicePackageDatatable").parent());
+                        if (data != null && data.data.length > 0) {
+                            var dataArray = [];
+                            for (key in data.data) {
+
+                                var ActionToAppend = "";
+
+                                var startDate = $.fn.datepicker.DPGlobal.formatDate(new Date(data.data[key].startDate.split("T")[0]), getDateFormat(), "en")
+                                var endDate = $.fn.datepicker.DPGlobal.formatDate(new Date(data.data[key].endDate.split("T")[0]), getDateFormat(), "en")
+
+                                ActionToAppend += '<a class="btn table-btns table-update-button" onclick="serviceEdit(\'' + data.data[key].companyID + '\',\'' + data.data[key].propertyID + '\',\'' + data.data[key].rateID + '\')"></a>';
+                                ActionToAppend += '<a class="btn table-btns table-delete-button" id ="itemObject_' + key + '"  data-itemObject=' + JSON.stringify(data.data[key]).replace(/<(?:.|\n)*?>/gm, '') + '   onclick = "DeleteServicePackage(event,\'' + data.data[key].rateID + '\',\'' + data.data[key].rateName + '\',\'' + data.data[key].updateLog + '\',\'' + key + '\')" ></a > ';
+                                dataArray.push({
+                                    "RateCode": data.data[key].rateCode, "RateName": data.data[key].rateName,
+                                    "StartDate": startDate, "EndDate": endDate,
+                                    "PostingFrequency_Term": data.data[key].postingFrequency_Term, "TotalService": data.data[key].totalService,
+                                    "TotalAmount": data.data[key].totalAmount.toFixed(2), "Action": ActionToAppend
+                                });
+                            }
+
+
+                            $('#ServicePackageDatatable').DataTable({
+                                data: dataArray,
+                                columns: [
+                                    {
+                                        "data": "RateCode",
+                                        className: "type-width",
+                                    },
+                                    { "data": "RateName" },
+                                    { "data": "StartDate" },
+                                    { "data": "EndDate" },
+                                    { "data": "PostingFrequency_Term" },
+                                    { "data": "TotalService" },
+                                    { "data": "TotalAmount" },
+                                    {
+                                        "data": "Action",
+                                        className: "text-align-right",
+                                        //defaultContent: '<a class="btn btn-primary pull-right" onclick = openModal("' + data.companyID + '","' + data.eMailTemplateID +'")>Update</a> <a class="btn btn-danger pull-right">Delete</a> ',
+                                        orderable: false
+                                    }
+                                ],
+                                retrieve:true
+                            });
+                        }
+                        else {
+                            $('#ServicePackageDatatable').hide();
+
+                            $('#norecoadpage').removeClass('hide');
+                        }
+                        let actionLogData = {
+                            CompanyID: getEncryptedCompanyID(),
+                            PropertyID: gePropertyID(),
+                            UserID: getUserID(),
+                            PageURL: window.location.href,
+                            AssociationType_Term: 'ServicePackag',
+                            OperationType_Term: 'SELECT',
+                            EntityName: 'pro_ratecard',
+                            APIName: `${baseURL}/RateCard/GetRateCardList`,
+                            MethodName: 'pro_ratecard_GetList',
+                            Narration: 'Get List of ServicePackag'
+                        }
+                        actionLog(actionLogData);
+                    }
+                },
+                error: function (response) {
+                    //toastr.error('Error', response);
+                    alert("Error Occure");
+                }
+            });
+        }
+        function serviceCreate() {
+            var base_url = window.location.origin;
+            var url = base_url + '/Service/ServicePackageCreate';
+            showLoader();
+            window.location.href = url;
+
+        }
+        function serviceEdit(companyID, propertyID, RatecardID) {
+            var url = `/Service/ServicePackageEdit?${$.param({ "companyID": companyID, "propertyID": propertyID, "RatecardID": RatecardID })}`;
+            showLoader();
+            window.location.href = url;
+
+        }
+
+        //function DeleteServicePackage(rateId, updateLog) {
+
+        //    $.ajax({
+        //        type: "GET",
+        //        url: `${baseURL}/RateCard/DeleteServiceRateCard?${$.param({ "RateCardId": rateId, "updateLog": updateLog })}`,
+        //        contentType: "application/json;charset=utf-8",
+        //        dataType: "json",
+        //        headers: {
+        //            'Authorization': 'Bearer ' + tokenvalue
+        //        },
+        //        success: function (data) {
+        //            notify("success", "Success", data.message);
+        //            window.location.reload();
+        //        },
+        //        error: function (response) {
+        //            notify("error", "Error", response.message);
+        //        }
+        //    });
+        //}
+
+
+        function DeleteServicePackage(e, rateId, rateName, updateLog, rowID) {
+            let item = $("#itemObject_" + rowID).data("itemobject");
+            e.preventDefault();
+            Swal.fire({
+                title: "<strong> Confirm ?  </strong>",
+                icon: "question",
+                html:
+                    "Are you sure want to delete  <b>" + rateName + "</b> ?",
+                showCloseButton: true,
+                showCancelButton: true,
+                focusConfirm: false,
+                confirmButtonText: "Yes",
+                confirmButtonAriaLabel: "Thumbs up, great!",
+                cancelButtonText: "Cancel",
+                cancelButtonAriaLabel: "No",
+                iconColor: '#eb090b',
+                customClass: {
+                    confirmButton: 'swal2-deny' //insert class here
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    if (rateId != null && rateId != undefined && rateId != "") {
+                        $.ajax({
+                            type: "GET",
+                            url: `${baseURL}/RateCard/DeleteServiceRateCard?${$.param({ "RateCardId": rateId, "updateLog": updateLog })}`,
+                            contentType: "application/json;charset=utf-8",
+                            dataType: "json",
+                            cache: false,
+                            beforeSend: function () {
+                                showLoader();
+                            },
+                            headers: {
+                                'Authorization': 'Bearer ' + tokenvalue
+                            },
+                            success: function (res) {
+                                if (res.statusCode == 401) {
+                                    UnAuthorized();
+                                }
+                                else {
+                                    if (res.success) {
+
+                                        notify("success", "Success", res.message);
+                                        let actionLogData = {
+                                            CompanyID: getEncryptedCompanyID(),
+                                            PropertyID: gePropertyID(),
+                                            AssociationID: rateId,
+                                            UserID: getUserID(),
+                                            PageURL: window.location.href,
+                                            AssociationType_Term: 'ServicePackag',
+                                            OperationType_Term: 'DELETE',
+                                            EntityName: 'pro_ratecard',
+                                            APIName: `${baseURL}/RateCard/DeleteServiceRateCard`,
+                                            MethodName: 'pro_ratecard_Delete',
+                                            OldJSON: JSON.stringify(item),
+                                            Narration: 'ServicePackag ' + rateName + ' is Deleted'
+                                        }
+                                        actionLog(actionLogData);
+                                        //window.location.reload();
+                                        RemoveSkeleton($("#ServicePackageDatatable").parent());
+                                        $('#ServicePackageDatatable').DataTable().clear().destroy();
+                                        serviceList();
+                                    }
+                                    else {
+                                        //hideLoader();
+                                        RemoveSkeleton($("#ServicePackageDatatable").parent());
+                                        notify("error", "Error", res.message);
+                                    }
+                                }
+                               
+                            },
+                            error: function (err) {
+                                //hideLoader();
+                                RemoveSkeleton($("#ServicePackageDatatable").parent());
+                                notify("error", "Error", err.responseText);
+                            }
+                        });
+                    }
+                }
+            });
+        }
+
+    </script>
+}
+
+

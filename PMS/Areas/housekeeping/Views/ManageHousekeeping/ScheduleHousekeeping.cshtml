@@ -1,0 +1,145 @@
+﻿@model DBconnection.Model.ViewModel.ManageHousekeepingViewModel
+@{
+    ViewData["Title"] = "ScheduleHousekeeping";
+    Layout = "~/Views/Shared/_HousekeepingHeaderMenu.cshtml";
+}
+
+
+
+<div class="content d-flex flex-column flex-column-fluid">
+    <div class="container-fluid">
+        <div class="caption font-dark pull-left d-flex  justify-content-between">
+            <h1 class="main-header-name">Manage Housekeeping</h1>
+            <div>
+                @*<input type="text" class="input-field-custom width-250px" name="datetimes" id="dateRangePicker" />*@
+                <input class="input-field-listing-date datepicker width-200px" type="text" placeholder="start Date" name="txtCheckInDate" id="txtCheckInDate">
+                @*<input class="input-field-listing-date datetimepicker width-200px" type="text" placeholder="End Date" name="txtCheckOutDate" id="txtCheckOutDate">*@
+            </div>
+        </div>
+    </div>
+
+    <div class="container-fluid">
+        <div class="row mb-3">
+            <div class="col-2 pr-2 d-flex align-items-center">
+                <label class="label-custom mr-2" for="">Wing</label>
+                @Html.DropDownListFor(c => c.WingList, new SelectList(Model.WingList.Select(x => new { Value = x.WingID, Text = x.WingName }), "Value", "Text"), "Select  Wing", new { @class = "select-menu", id = "SeleteWing", @onchange = "chnageWing(this)", @required = "required" })
+
+            </div>
+            <div class="col-2 px-2 d-flex align-items-center">
+                <label class="label-custom mr-2" for="">Floor</label>
+                @Html.DropDownListFor(c => c.WingFloorList, new SelectList(Model.WingFloorList.Select(x => new { Value = x.FloorID, Text = x.FloorNo }), "Value", "Text"), "Select  Floor", new { @class = "select-menu", id = "appendFloor", @required = "required" })
+
+            </div>
+            <div class="col-2 px-2 d-flex align-items-center">
+                <label class="label-custom mr-2 white-space" for="">Room Type</label>
+                @Html.DropDownListFor(c => c.RoomTypeList, new SelectList(Model.RoomTypeList.Select(x => new { Value = x.RoomTypeID, Text = x.RoomTypeName }), "Value", "Text"), "Select  Room Type Name", new { @class = "select-menu", id = "SeleteRoomTypeName", @required = "required" })
+
+            </div>
+            <div class="col-3 px-2 d-flex align-items-center" id="dropdownHolder">
+                <input type="checkbox" name="" id="selectedAssignedHKP">
+                <label class="label-custom mx-2 remove-whiteSpace" for="">Assigned HKP</label>
+                @Html.DropDownListFor(c => c.Assignedhousekeeping, new SelectList(Model.Assignedhousekeeping.Select(x => new { Value = x.UserID, Text = x.DisplayName }), "Value", "Text"), "Select  Assigned housekeeping  Name", new { @class = "select-menu", id = "SeleteAssignedhousekeeping", @required = "required" })
+            </div>
+            <div class="col-2 pl-0 d-flex align-items-center">
+                <button class="btn btn-primary searching-btns" onclick="fnSearch();">
+                    <img src="/media/local-images/icons/search-white-icon.svg">
+                </button>
+                <button class="btn btn-primary searching-btns" onclick="fnClearSearch();">
+                    <img src="/media/local-images/icons/rotate-icon.svg">
+                </button>
+                <button class="btn btn-primary schedule-btn" onclick="ScheduleHkp();">Schedule HKP</button>
+            </div>
+
+        </div>
+
+        <div class="row">
+            <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6 col-12 pr-2">
+                <div class="house-keeping-areas">
+                    <div class="house-keeping-areas-header">
+                        Check In @*<span>(<span id="roomcount"></span>)</span>*@
+                    </div>
+                    <div class="house-keeping-areas-main-body">
+                        <div class="house-keeping-areas-body" id="Checkingroom">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6 col-12 px-2">
+                <div class="house-keeping-areas">
+                    <div class="house-keeping-areas-header">
+                        Default In
+                    </div>
+                    <div class="house-keeping-areas-main-body">
+                        <div class="house-keeping-areas-body" id="Defaultroom">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6 col-12 px-2">
+                <div class="house-keeping-areas">
+                    <div class="house-keeping-areas-header">
+                        Locked
+                    </div>
+                    <div class="house-keeping-areas-main-body">
+                        <div class="house-keeping-areas-body" id="Lockedroom">
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6 col-12 px-xl-2 pl-md-3 px-2 mt-lg-0 mt-md-3">
+                <div class="house-keeping-areas">
+                    <div class="house-keeping-areas-header">
+                        DND
+                    </div>
+                    <div class="house-keeping-areas-main-body">
+                        <div class="house-keeping-areas-body" id="DNDroom">
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6 col-12 px-xl-2 pl-lg-3 px-2 mt-xl-0 mt-lg-3 mt-md-3">
+                <div class="house-keeping-areas">
+                    <div class="house-keeping-areas-header">
+                        Serviced
+                    </div>
+                    <div class="house-keeping-areas-main-body">
+                        <div class="house-keeping-areas-body" id="Servicedroom">
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6 col-12 px-2 mt-xl-0 mt-lg-3 mt-md-3">
+                <div class="house-keeping-areas">
+                    <div class="house-keeping-areas-header">
+                        Inspected In
+                    </div>
+                    <div class="house-keeping-areas-main-body">
+                        <div class="house-keeping-areas-body" id="Inspectedroom">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+        </div>
+    </div>
+</div>
+
+<div class="modal" id="hkpmyModal" data-backdrop="false"></div>
+
+<div class="modal" id="hkpHousekeeperModal" data-backdrop="false"></div>
+
+@section scripts
+    {
+    <script src="~/view_Js/HouseKeepingSchedule.js"></script>
+    <script type="text/Javascript">
+
+    </script>
+}
+
+

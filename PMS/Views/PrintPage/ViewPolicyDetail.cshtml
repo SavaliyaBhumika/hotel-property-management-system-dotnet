@@ -1,0 +1,29 @@
+﻿@model DBconnection.Model.SOPViewModel
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+
+<html>
+<head>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/css/bootstrap.min.css">
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <title>ViewPolicyDetail</title>
+    <script>
+        $(document).ready(function () {
+            window.print();
+        });
+    </script>
+</head>
+<body>
+    <div>
+        @Html.Raw(Model.SOPDetail)
+        @*<p><strong>Release Date: 17/12/2020 </strong></p> <p><strong>Doc. Ref: clspl/bld/Cancellation/1.0 </strong></p> <p><strong>Objective:</strong> This policy applies in the event of cancellation of room due to any avoidable/unavoidable reason. Cancellation charges will be effective from the date we receive the advice.</p> <p>1.1 If cancellation happens between 1-7 days prior to date of arrival &ndash; 100% of deposit is forfeited. Rent will be paid back 100%</p> <p>1.2 If cancellation happens 8 days and above prior to the date of arrival &ndash; 50% of deposit is forfeited.</p> <table border="1" cellpadding="1" cellspacing="1" style="width:500px"> <tbody> <tr> <td>Name (Designation)</td> <td>Date</td> <td>Signature</td> </tr> <tr> <td> <p>Mr. Michael Fredrick (VP Operation)</p> </td> <td>&nbsp;</td> <td>&nbsp;</td> </tr> <tr> <td> <p>Mr. Jai Challa (CEO)</p> </td> <td>&nbsp;</td> <td>&nbsp;</td> </tr> </tbody> </table> <p>&nbsp;</p>*@
+    </div>
+</body>
+</html>

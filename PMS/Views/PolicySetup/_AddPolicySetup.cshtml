@@ -1,0 +1,92 @@
+﻿
+@model DBconnection.Model.SOPViewModel
+
+<div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content" id="myModalContent">
+        <div class="modal-header p-3">
+            <h2 id="Add" class="modal-heading"><span>Add</span> | Policy </h2>
+            <h2 id="Edit" class="modal-heading"><span>Edit</span> | Policy </h2>
+            <div class="btn btn-sm btn-icon btn-active-color-primary popup-close-img">
+                <span class="svg-icon svg-icon-1 " onclick="closeModal()">
+                    <img src="~/media/local-images/icons/cancel_black.png" />
+
+                </span>
+            </div>
+        </div>
+        <div class="modal-body m-0 p-3 pl-4">
+
+            <form id="frmScript" class="">
+                <div class="row">
+                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                        <div class="row mb-3">
+                            <div class="col-xl-2 col-lg-2 col-md-2 col-sm-2 col-2">
+                                @Html.HiddenFor(c => c.SOPID)
+                                @Html.HiddenFor(c => c.CompanyID)
+                                @Html.HiddenFor(c => c.UpdateLog)
+                                @Html.HiddenFor(c => c.SOPDetail)
+                                @Html.HiddenFor(c => c.SOPType_Term)
+                                @Html.HiddenFor(c => c.jsonOldData)
+                                <label class="label-custom" for="">Name</label>
+                            </div>
+                            <div class="col-xl-8 col-lg-10 col-md-10 col-sm-10 col-10">
+                                @Html.TextBoxFor(c => c.SOPName, new { @class = "input-field-custom", @required = "required" })
+                                <span asp-validation-for="SOPName" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                        <div class="row mb-3">
+                            <div class="col-xl-2 col-lg-2 col-md-2 col-sm-2 col-2">
+                                <label class="label-custom" for="">Module</label>
+                            </div>
+                            <div class="col-xl-8 col-lg-10 col-md-10 col-sm-10 col-10">
+                                @Html.DropDownListFor(c => c.Module_Term, new SelectList(
+            Model.ModuleTerm.Select(x => new { Value = x.ModuleName_Term, Text = x.ModuleName_Term }),"Value", "Text"), "Select Module", new { @class = "select-menu", @onchange = "fillMenuList()", @required = "required" })
+                                <span asp-validation-for="Module_Term" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                        <div class="row mb-3">
+                            <div class="col-xl-2 col-lg-2 col-md-2 col-sm-2 col-2">
+                                <label class="label-custom" for="">Menu Title</label>
+                            </div>
+                            <div class="col-xl-8 col-lg-10 col-md-10 col-sm-10 col-10">
+                                @Html.DropDownListFor(c => c.MenuName, new SelectList(
+     Model.menuNameList.Select(x => new { Value = x.MenuName, Text = x.MenuName }), "Value", "Text"), "Select Menu Title", new { @class = "select-menu", @required = "required" })
+                                <span asp-validation-for="MenuName" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                        <div class="row mb-3">
+                            <div class="col-xl-2 col-lg-2 col-md-2 col-sm-2 col-2">
+                                <label class="label-custom" for="">Description</label>
+                            </div>
+                            <div class="col-xl-8 col-lg-10 col-md-10 col-sm-10 col-10">
+                                @Html.TextAreaFor(model => model.SOPDetail, new { @id = "FullDescription", @class = "form-control", @rows = "200", @required = "required" })
+
+                                <script>
+                                    CKEDITOR.replace("FullDescription");
+                                </script>
+
+                                <span asp-validation-for="SOPDetail" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer m-0 p-3">
+            <a class="btn cstm-secondary" onclick="closeModal()">Cancel</a>
+            <button id="btn_save" class="btn cstm-primary" onclick="submitScript(false)">
+                Save
+            </button>
+            @*<a class="btn cstm-primary" onclick="submitScript(true)">Save&New</a>*@
+        </div>
+
+
+    </div>
+
+</div>

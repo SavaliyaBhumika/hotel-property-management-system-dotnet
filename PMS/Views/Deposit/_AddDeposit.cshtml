@@ -1,0 +1,128 @@
+﻿
+@model DBconnection.Model.DepositViewModel
+@*<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Poppins:300,400,500,600,700" />
+    <link href="~/css/plugins/global/plugins.bundle.css" rel="stylesheet" type="text/css" />
+    <link href="~/css/style.bundle.css" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/css/bootstrap.min.css">
+    <link href="~/css/plugins/global/mycustom.css" rel="stylesheet" type="text/css" />
+    <link href="~/css/plugins/global/common.css" rel="stylesheet" />*@
+
+<div class="modal-dialog mw-650px modal-dialog-centered">
+    <div class="modal-content" id="myModalContent">
+        <div class="modal-header p-3">
+            <h2 id="Add" class="modal-heading"><span>Add</span> |  Deposit</h2>
+            <h2 id="Edit" class="modal-heading"><span>Edit</span> |  Deposit</h2>
+            <div class="btn btn-sm btn-icon btn-active-color-primary popup-close-img">
+                <span class="svg-icon svg-icon-1 " onclick="closeModal()">
+                    <img src="~/media/local-images/icons/cancel_black.png" />
+
+                </span>
+            </div>
+        </div>
+        <div class="modal-body m-0 p-3">
+
+            <form id="frmDeposit" class="">
+                <div class="row">
+                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                        <div class="row mb-3">
+                            <div class="col-3">
+                                @Html.HiddenFor(c => c.DepositID)
+                                @Html.HiddenFor(c => c.CompanyID)
+                                @Html.HiddenFor(c => c.UpdateLog)
+                                @Html.HiddenFor(c => c.PropertyID)
+                                @Html.HiddenFor(c => c.jsonOldData)
+                                <label class="label-custom" for="">Deposit Name</label>
+                            </div>
+                            <div class="col-9">
+                                @Html.TextBoxFor(c => c.DepositName, new { @class = "input-field-custom" , @required = "required" })
+                                <span asp-validation-for="DepositName" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                        <div class="row mb-3">
+                            <div class="col-3">
+                                <label class="label-custom" for="">Mapping</label>
+                            </div>
+                            <div class="col-9">
+                                @Html.DropDownListFor(c => c.MapDepositName_Term, new SelectList(
+  Model.MapDepositName.Select(x => new { Value = x.TermName, Text = x.TermName }),
+  "Value",
+  "Text"
+ ), "Select Mapping", new { @class = "select-menu", @required = "required" })
+                                <span asp-validation-for="MapDepositName_Term" class="text-danger"></span>
+                             
+
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                        <div class="row mb-3">
+                            <div class="col-3">
+                                <label class="label-custom" for="">Amount</label>
+                            </div>
+                            <div class="col-2">
+                                @Html.TextBoxFor(c => c.DepositAmount, new { @class = "input-field-custom text-right", @required = "required" })
+                                <span asp-validation-for="DepositAmount" class="text-danger"></span>
+
+                            </div>
+                            @*<div class="col-7">
+                                @Html.CheckBoxFor(c => c.IsDepositFlat)
+                                <label class="label-custom mx-1" for="">Deposit Flat</label>
+                            </div>*@
+                        </div>
+                    </div>
+
+                    
+                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                        <div class="row mb-3">
+                            <div class="col-3">
+                                <label class="label-custom" for="">Deposit for</label>
+                            </div>
+                            <div class="col-9">
+                                @Html.DropDownListFor(c => c.DepositType_Term, new SelectList(
+ Model.DepositTypeTerm.Select(x => new { Value = x.TermName, Text = x.TermName }),
+ "Value",
+ "Text"
+), "Select Deposit Type", new { @class = "select-menu", @required = "required" })
+                                <span asp-validation-for="DepositType_Term" class="text-danger"></span>
+
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                        <div class="row mb-3">
+                            <div class="col-3">
+                                <label class="label-custom" for="">Account</label>
+                            </div>
+                            <div class="col-9">
+                                @Html.DropDownListFor(c => c.PostingAcctID, new SelectList(
+ Model.Accountgroup.Select(x => new { Value = x.AcctID, Text = x.AccountPurpose_Term }),
+ "Value",
+ "Text"
+), "Select Account", new { @class = "select-menu", @required = "required" })
+                                <span asp-validation-for="PostingAcctID" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer m-0 p-3">
+            <a class="btn cstm-secondary" onclick="closeModal()">Cancel</a>
+
+            @*<a class="btn cstm-primary" onclick="submitDeposit(false)">Save</a>
+            <a class="btn cstm-primary" onclick="submitDeposit(true)">Save & New</a>*@
+            <button id="saveDeposit" href="javascript:" class="btn cstm-primary float-right" onclick="submitDeposit(false)">
+                Save
+            </button>
+            <button id="saveNewDeposit" href="javascript:" class="btn cstm-primary float-right" onclick="submitDeposit(true)">
+                Save & New
+            </button>
+        </div>
+
+
+    </div>
+
+</div>
+

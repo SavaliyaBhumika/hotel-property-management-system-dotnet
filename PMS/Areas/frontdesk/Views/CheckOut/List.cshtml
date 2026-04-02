@@ -1,0 +1,89 @@
+﻿@{
+    ViewData["Title"] = "Departure List";
+    Layout = "~/Views/Shared/_ReservationHeaderMenu.cshtml";
+}
+
+<div class="content d-flex flex-column flex-column-fluid">
+    <div class="container-fluid">
+        <div class="caption font-dark pull-left d-flex">
+            <h1 class="main-header-name">Departure List</h1>
+        </div>
+
+        <div class="container-fluid p-0">
+            <div class="table-responsive overflow-visible">
+                <table id="departureListTable" class="table table-dashboard dt-responsive nowrap">
+                    <thead>
+                        <tr>
+                            <th class="width-100px">RES#</th>
+                            <th>Guest</th>
+                            <th class="width-50px">Room#</th>
+                            <th class="width-60px">Payment</th>
+                            <th class="width-35px">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+                <div class="no-reocrd-img hide" id="norecoadpage">
+                    <img src="~/media/Error-images/no-record-found.svg" />
+                </div>
+            </div>
+           
+        </div>
+    </div>
+</div>
+
+<div class="modal" id="myModal"></div>
+
+<div class="modal" id="modalCheckOutReservation" role="dialog" data-backdrop="false">
+</div>
+
+<div class="modal" id="modalFolioPayment" role="dialog" data-backdrop="false">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form action="javascript:;" id="frmPayment" name="frmPayment">
+
+                <div class="modal-header">
+                    <h4 class="modal-title">Add Payment</h4>
+                    <button type="button" class="close" onclick="$('#modalFolioPayment').modal('hide');">
+                        <img src="/media/local-images/icons/cancel_black.png">
+                    </button>
+                </div>
+
+                <div class="modal-body">
+                    <input id="FolioId" type="hidden">
+                    <input id="ReservationId" type="hidden">
+                    <input id="MemberId" type="hidden">
+                    <input id="CheckInDate" type="hidden">
+                    <input id="ReservationNo" type="hidden">
+
+                    @Html.Partial("~/Areas/frontdesk/Views/Reservation/_ReservationPayment.cshtml")
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="$('#modalFolioPayment').modal('hide');">Cancel</button>
+                    <button id="btn_res_payment_save" type="button" class="btn btn-primary" onclick="fnCallSavePaymentFunctionFromBasePageWithPara();">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal" id="modalRoomAvailabilityMoveRoom" role="dialog" data-backdrop="false">
+
+</div>
+
+<div class="modal" id="modalReservationSearchMoveRoom" role="dialog" data-backdrop="false" data-keyboard="false">
+
+</div>
+
+<div class="modal" id="modalCheckOutSearchExtendReservation" role="dialog" data-backdrop="false" data-keyboard="false">
+
+</div>
+
+<div class="modal" id="modalRoomCharges" role="dialog" data-backdrop="false">
+
+</div>
+
+<div class="modal" id="modalMemberBankDetails" role="dialog" data-backdrop="false"></div>
+<script src="~/view_Js/DepartureList.js"></script>
+<script src="~/view_Js/MemberDetail.js"></script>

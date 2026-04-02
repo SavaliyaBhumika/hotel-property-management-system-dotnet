@@ -1,0 +1,36 @@
+﻿
+@{
+    ViewData["Title"] = "WarehouseList";
+    Layout = "~/Views/Shared/_BackOfficeHeaderMenu.cshtml";
+}
+
+<div class="content d-flex flex-column flex-column-fluid">
+    <div class="container-fluid">
+        <div class="caption font-dark pull-left d-flex">
+            <h1 class="main-header-name">Warehouse List</h1>
+            <a class="btn btn-circle btn-icon-only btn-default" href="javascript:" onclick="openWarehouseModel('', true)"><i class="fas fa-plus-circle"></i></a>
+        </div>
+
+        <div class="container-fluid">
+
+            <div class="container-fluid p-0">
+                <div class="table-responsive min-height-for-table-with-actionmenu mt-3">
+                    <table id="WarehouseTable" class="table table-dashboard dt-responsive nowrap tableWithLessHeightForRow">
+                        <thead>
+                            <tr>
+                                <th>Warehouse Name</th>
+                                <th class="action-width">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal" id="modelWarehouse" role="dialog" data-backdrop="false" data-keyboard="false"></div>
+
+<script src="~/view_Js/Warehouse.js"></script>
+

@@ -1,0 +1,91 @@
+﻿
+@{
+    ViewData["Title"] = "AmenitiesList";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item">
+            <a href="javascript:" onclick="clearPropertyCookie()">Properties</a>
+        </li>
+        <li class="breadcrumb-item">
+            <a class="cursor-pointer" onclick="SWitchDashbord()">Switchboard</a>
+        </li>
+        <li class="breadcrumb-item">Amenities List</li>
+    </ol>
+</nav>
+
+
+<div class="content d-flex flex-column flex-column-fluid"
+     id="kt_content">
+    <div class="container-fluid">
+        <div class="caption font-dark pull-left d-flex">
+            <h1 class="main-header-name">AMENITIES LIST</h1>
+        </div>
+        <div class="row m-0">
+            <div class="col-6 p-0">
+                <div class="content d-flex flex-column flex-column-fluid pl-0"
+                     id="ktp_content">
+                    <div>
+                        <div class="caption font-dark pull-left d-flex">
+                            <h1 class="main-header-name">ATTRIBUTE</h1>
+                            <a class="btn btn-circle btn-icon-only btn-default" onclick="openModal('', true)"><i class="fas fa-plus-circle"></i></a>
+                        </div>
+                        <table id="Attributetable" class="table table-dashboard dt-responsive nowrap" width="100%" cellspacing="0">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th class="action-width">Action</th>
+                                </tr>
+                            </thead>
+                        </table>
+                        <div class="no-reocrd-img hide" id="norecoadpage">
+                            <img src="~/media/Error-images/no-record-found.svg" />
+                        </div>
+                    </div>
+                </div>
+
+                
+            </div>
+            <div class="col-6 p-0">
+                <div class="content d-flex flex-column flex-column-fluid pr-0"
+                     id="ktp_content">
+                    <div>
+                        <div class="caption font-dark pull-left d-flex">
+                            <h1 class="main-header-name">FEATURES</h1>
+                            <a class="btn btn-circle btn-icon-only btn-default" onclick="openModal1('', true)"><i class="fas fa-plus-circle"></i></a>
+
+                        </div>
+                        <table id="featurestable" class="table table-dashboard dt-responsive nowrap" width="100%" cellspacing="0">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th class="action-width">Action</th>
+                                </tr>
+                            </thead>
+                        </table>
+                        <div class="no-reocrd-img hide" id="norecoadpage1">
+                            <img src="~/media/Error-images/no-record-found.svg" />
+                        </div>
+                    </div>
+                </div>
+               
+
+            </div>
+
+        </div>
+
+       
+    </div>
+</div>
+
+<div class="modal fade" id="myModal" role="dialog" data-backdrop="false"></div>
+
+<div class="modal fade" id="myModalFeature" role="dialog" data-backdrop="false"></div>
+
+@section scripts
+    {
+    <script src="~/view_Js/Amenities.js"></script>
+}

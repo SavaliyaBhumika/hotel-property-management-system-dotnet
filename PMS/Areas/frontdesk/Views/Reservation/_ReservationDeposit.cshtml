@@ -1,0 +1,310 @@
+﻿
+<div class="row">
+    <div class="col-7">
+        <div class="table-responsive table-with-scroll">
+            <table id="tblReservationPaidDepositList" class="table table-dashboard dt-responsive nowrap">
+                <thead>
+                    <tr>
+                        <th class="width-40px">REC#</th>
+                        <th>Date</th>
+                        <th>Deposit Account</th>
+                        <th class='text-align-right'>Amount</th>
+                        <th class='text-align-right'>Transferred</th>
+                        <th class='text-align-right'>Refund</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+    <div class="col-5">
+        <div class="table-responsive table-with-scroll mb-3">
+            <table id="tblAllDepositList" class="table table-dashboard dt-responsive nowrap">
+                <thead>
+                    <tr>
+                        <th>Deposit Account</th>
+                        <th class='text-align-right'>Amount</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+
+        <div class="row">
+            <div class="col-4 mb-3">
+                <label class="label-custom">MOP</label>
+            </div>
+            <div class="col-8 mb-3">
+                @Html.DropDownList("ddlDepositMOP", new SelectList(ViewBag.lstMOP, "TermName", "TermName"), "MOP", new { @onchange = "fnddlDepositMOPChange();", @required = "required", @class = "required" })
+            </div>
+            <div class="col-4 mb-3">
+                <label class="label-custom">Payment Acct</label>
+            </div>
+            <div class="col-8 mb-3">
+                <select name="ddlDepositPaymentAcct" id="ddlDepositPaymentAcct" class="required" required>
+                    <option value="">Payment Acct</option>
+                </select>
+            </div>
+            <div class="col-4 mb-3">
+                <label class="label-custom">Amount</label>
+            </div>
+            <div class="col-8 mb-3">
+                <input class="input-type-number text-align-right required" required type="number" name="txtDepositAmount" id="txtDepositAmount" value="0" min="0" max="0">
+            </div>
+            <div class="col-4 mb-3">
+                <label class="label-custom">Notes</label>
+            </div>
+            <div class="col-8 mb-3">
+                <textarea class="input-field-custom-textarea" name="txtDepositNotes" id="txtDepositNotes" rows="2"></textarea>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<script>
+    var ReservationDepositID = "";
+    var ReservationDepositAmt = 0;
+    var ReservationDepositTakenAmt = 0;
+
+    var fnGetReservationDepositListInput = {};
+    function fnGetReservationDepositList(input) {
+        $("#tblReservationPaidDepositList tbody").empty();
+        BindSkeleton('line', $("#tblReservationPaidDepositList").parent());
+        fnGetReservationDepositListInput = input;
+        $.ajax({
+            type: "POST",
+            data: JSON.stringify(input),
+            url: `${getBaseURL()}/Deposit/GetReservationDepositList`,
+            contentType: "application/json;charset=utf-8",
+            dataType: "json",
+            headers: {
+                'Authorization': 'Bearer ' + getToken()
+            },
+            success: function (data) {
+                if (data.statusCode === 401) {
+                    UnAuthorized();
+                }
+                else if (data.success) {
+                    if (data.data.length > 0) {
+                        var TotalDepositPost = 0;
+                        for (key in data.data) {
+                            TotalDepositPost = TotalDepositPost + data.data[key].Amt;
+                            /*var date = new Date(data.data[key].EntryDate);*/
+                            var tr = "<tr>";
+                            tr += "<td>" + data.data[key].ReceiptNo + "</td>";
+                            //tr += "<td>" + moment(date).format(getDateFormat().toUpperCase()) + "</td>";
+                            tr += "<td>" + $.fn.datepicker.DPGlobal.formatDate(new Date(data.data[key].EntryDate.split("T")[0]), getDateFormat(), "en") + "</td>";
+                            tr += "<td>" + data.data[key].AccountName + "</td>";
+                            tr += "<td class='text-align-right'>" + data.data[key].Amt.toFixed(2) + "</td>";
+                            tr += "<td class='text-align-right'>" + data.data[key].Transferred.toFixed(2) + "</td>";
+                            tr += "<td class='text-align-right'>" + data.data[key].Refund.toFixed(2) + "</td>";
+                            tr += "</tr>";
+                            $("#tblReservationPaidDepositList tbody").append(tr);
+                        }
+
+                        if (window.location.pathname.toUpperCase() === "/FRONTDESK/RESERVATION/LIST" || window.location.pathname.toUpperCase() === "/FRONTDESK/DASHBOARD/INDEX" || window.location.pathname.toUpperCase() === "/FRONTDESK/CHECKIN/LIST") {
+                            $("#CheckInReservationDepositValidation").html('<div><img data-valid="true" src="../../media/local-images/icons/status-confirm.svg"> Deposits have been taken</div>');
+                            $("#CheckInReservationDeposit").html(TotalDepositPost.toFixed(2));
+                        }
+
+                        ReservationDepositTakenAmt = ReservationDepositTakenAmt + data.data[key].Amt + data.data[key].Transferred + data.data[key].Refund;
+                    }
+                }
+                RemoveSkeleton($("#tblReservationPaidDepositList").parent());
+            },
+            error: function (response) {
+                notify("error", "Error", response.message);
+                RemoveSkeleton($("#tblReservationPaidDepositList").parent());
+            }
+        });
+    }
+
+    function BindAllDepositList(input) {
+        $("#tblAllDepositList tbody").empty();
+        BindSkeleton('line', $("#tblAllDepositList").parent());
+
+        $.ajax({
+            type: "POST",
+            data: JSON.stringify(input),
+            url: `${getBaseURL()}/RateCardDetail/GetRateCardDetailList`,
+            contentType: "application/json;charset=utf-8",
+            dataType: "json",
+            headers: {
+                'Authorization': 'Bearer ' + getToken()
+            },
+            success: function (data) {
+                if (data.statusCode === 401) {
+                    UnAuthorized();
+                }
+                else if (data.success) {
+                    if (data.data.length > 0) {
+                        for (key in data.data) {
+                            var tr = "<tr onclick=fnSelectDeposit('" + data.data[key].depositID + "'," + data.data[key].depositAmt.toFixed(2) + ",this) data-DepositID='" + data.data[key].depositID + "' data-PostingAcctID='" + data.data[key].postingAcctID + "' data-DepositAmount='" + data.data[key].depositAmt.toFixed(2) + "' >";
+                            tr += "<td>" + data.data[key].depositName + "</td>";
+                            tr += "<td class='text-align-right'>" + data.data[key].depositAmt.toFixed(2) + "</td>";
+                            tr += "</tr>";
+                            $("#tblAllDepositList tbody").append(tr);
+                        }
+                    }
+                }
+                RemoveSkeleton($("#tblAllDepositList").parent());
+            },
+            error: function (response) {
+                notify("error", "Error", response.message);
+                RemoveSkeleton($("#tblAllDepositList").parent());
+            }
+        });
+    }
+
+    function fnSelectDeposit(id, atm, obj) {
+        if (ReservationDepositTakenAmt < atm) {
+            let pendingDeosit = atm - ReservationDepositTakenAmt;
+            $("#tblAllDepositList tr").removeClass("selected");
+            $("#txtDepositAmount").val(pendingDeosit);
+            $("#txtDepositAmount").attr("max", pendingDeosit);
+            ReservationDepositID = id;
+            ReservationDepositAmt = pendingDeosit;
+            $(obj).addClass("selected");
+        }
+        else {
+            notify("error", "Error", "Total Deposit Already Taken.");
+        }
+    }
+
+    function fnddlDepositMOPChange() {
+        $("#ddlDepositPaymentAcct").empty();
+        $("#ddlDepositPaymentAcct").append("<option value=''>Payment Acct</option>");
+        if ($("#ddlDepositMOP").val() !== "") {
+            let input = {
+                MOP_Term: $("#ddlDepositMOP").val(),
+                CompanyID: ""
+            }
+            $.ajax({
+                type: "POST",
+                data: JSON.stringify(input),
+                url: `${getBaseURL()}/Account/GetListByMOP`,
+                contentType: "application/json;charset=utf-8",
+                dataType: "json",
+                headers: {
+                    'Authorization': 'Bearer ' + getToken()
+                },
+                success: function (data) {
+                    if (data.statusCode === 401) {
+                        UnAuthorized();
+                    }
+                    else if (data.success) {
+                        if (data.data.length > 0) {
+                            for (key in data.data) {
+                                $("#ddlDepositPaymentAcct").append("<option value='" + data.data[key].acctID + "'>" + data.data[key].accountName + "</option>");
+                            }
+                        }
+                    }
+                },
+                error: function (response) {
+                    notify("error", "Error", response.message);
+                }
+            });
+        }
+    }
+
+    function fnSaveDeposit(ReservationID, FolioID, MemberID, ReservationNo) {
+        if (getCounterID() == '' || getCounterID() == null) {
+            notify("error", "Error", "Please Login With Counter");
+            return false;
+        }
+
+        if (ReservationDepositID !== "" && $("#txtDepositAmount").val() !== "0" && $("#txtDepositAmount").val() !== "" && parseFloat($("#txtDepositAmount").val()) > 0) {
+            if (parseFloat($("#txtDepositAmount").val()) <= ReservationDepositAmt) {
+                $("#frmDeposit").valid();
+                if ($("#frmDeposit").valid() && $("#ddlDepositPaymentAcct").val() !== 0 && $("#ddlDepositPaymentAcct").val() !== "" && $("#ddlDepositMOP").val() !== "" && ReservationDepositID !== "") {
+                    BindSkeleton('line', $("#frmDeposit").parent());
+                    let input = {
+                        ReservationID: ReservationID,
+                        FolioID: FolioID,
+                        MemberID: MemberID,
+                        CounterID: getCounterID(),
+                        PaymentAcctID: $("#ddlDepositPaymentAcct").val(),
+                        MOPType_Term: $("#ddlDepositMOP").val(),
+                        DepositID: ReservationDepositID,
+                        Amt: parseFloat($("#txtDepositAmount").val())
+                    };
+                    var json = JSON.stringify(input, 0, 4);
+                    $.ajax({
+                        type: "POST",
+                        data: JSON.stringify(input),
+                        url: `${getBaseURL()}/ReservationTransaction/DepositReceived`,
+                        contentType: "application/json;charset=utf-8",
+                        dataType: "json",
+                        headers: {
+                            'Authorization': 'Bearer ' + getToken()
+                        },
+                        beforeSend: function () {
+                            showSwitchDashboardSpinner("#btn_res_deposit_save");
+                        },
+                        success: function (data) {
+                            if (data.statusCode === 401) {
+                                UnAuthorized();
+                            }
+                            else if (data.success) {
+                                notify("success", "Success", data.message);
+                                hideSpinner("#btn_res_deposit_save");
+
+                                let actionData = {
+                                    CompanyID: getEncryptedCompanyID(),
+                                    PropertyID: gePropertyID(),
+                                    AssociationID: ReservationID,
+                                    UserID: getUserID(),
+                                    PageURL: window.location.href,
+                                    AssociationType_Term: 'RESERVATION',
+                                    OperationType_Term: "DEPOSIT RECEIVED",
+                                    EntityName: 'res_reservation',
+                                    APIName: `${getBaseURL()}/ReservationTransaction/DepositReceived`,
+                                    MethodName: 'acct_DepositReceived',
+                                    NewJSON: json,
+                                    OldJSON: "",
+                                    Narration: 'Reservation ' + ReservationNo + ' Deposit Received'
+                                }
+                                actionLog(actionData);
+
+
+                                ResetfrmDeposit();
+                                fnGetReservationDepositList(fnGetReservationDepositListInput);
+                                if (window.location.pathname.toUpperCase() === "/FRONTDESK/RESERVATION/DETAILS") {
+                                    ConfirmedReservationStatus();
+                                }
+                                else {
+                                    $("#tblReservationPaidDepositList").parents("div.modal:first").modal('hide');
+                                }
+                            }
+                            RemoveSkeleton($("#frmDeposit").parent());
+                        },
+                        error: function (response) {
+                            notify("error", "Error", response.message);
+                            RemoveSkeleton($("#frmDeposit").parent());
+                            hideSpinner("#btn_res_deposit_save");
+                        }
+                    });
+                }
+            }
+            else {
+                notify("error", "Error", "You can not enter more then actual amount of selected deposit");
+            }
+        }
+        else {
+            notify("error", "Error", "Select deposit from above list");
+        }
+    }
+
+    function ResetfrmDeposit() {
+        $('#frmDeposit')[0].reset();
+        $("#tblAllDepositList tr").removeClass("selected");
+        ReservationDepositID = "";
+        ReservationDepositAmt = 0;
+    }
+
+    if (ResConfig_DefaultMOP_Term() !== "") {
+        $("#ddlDepositMOP").val(ResConfig_DefaultMOP_Term());
+        fnddlDepositMOPChange();
+    }
+</script>

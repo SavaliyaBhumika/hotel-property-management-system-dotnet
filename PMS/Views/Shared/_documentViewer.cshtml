@@ -1,0 +1,24 @@
+﻿@model DBconnection.Model.DocumentModel
+
+<div class="modal-dialog  modal-xl modal-dialog-centered">
+    <div class="modal-content" id="myModalContent">
+        <div class="modal-header p-3">
+            <h2 class="modal-heading">View | @Model.DocumentTitle (@Model.DocumentNo)</h2>
+            <div class="btn btn-sm btn-icon btn-active-color-primary"
+                 style=" width:80px;">
+                <span class="svg-icon svg-icon-1 ">
+                    <img src="~/media/local-images/download-arrow.svg" alt="download" width="25" onclick="downloadDoc('@Model.OriginalDocumentPath.Replace(@"\", @"\\")', '@Model.DocumentType_Term')" >
+                    &nbsp;
+                    <img src="~/media/local-images/icons/cancel_black.png" alt="close" onclick="closeDocumentViewerModal()">
+
+                </span>
+            </div>
+        </div>
+
+        <div class="modal-body scroll-y m-0 p-3" style="height:80vh;">
+            @*<iframe style="width: 100%; height:650px;" src="@(String.Format("http://{0}", Model.OriginalDocumentPath))"></iframe>*@
+            <iframe style="width: 100%; height:650px;" src="@Model.OriginalDocumentPath"></iframe>
+        </div> 
+    </div>
+
+</div>

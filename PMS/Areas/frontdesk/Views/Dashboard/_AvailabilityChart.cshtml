@@ -1,0 +1,129 @@
+﻿<div id="chtAvailabilityData">
+    <h2 class="header-with-bg line-height-collection">Availability Summary</h2>
+    <div class="availability-chart">
+        <canvas id="layanan"></canvas>
+    </div>
+</div>
+
+
+<script>
+    var timezoneOffset = new Date().getTimezoneOffset();
+    timezoneOffset = (timezoneOffset > 0) ? timezoneOffset : (-timezoneOffset);
+    timezoneOffset = timezoneOffset * 60 * 1000;
+
+
+    $(window).on('load', function () {
+        oneMonthDate = $.fn.datepicker.DPGlobal.formatDate(new Date(new Date().getTime() + timezoneOffset), getDateFormat(), "en")
+        AvailabilityChart();
+    });
+
+
+    function AvailabilityChart() {
+        BindSkeleton('line', $("#chtAvailabilityData").parent());
+
+        let data = {
+            CompanyID: getEncryptedCompanyID(),
+            PropertyID: gePropertyID(),
+            MonthDate: oneMonthDate
+        }
+
+        $.ajax({
+            type: "POST",
+            data: JSON.stringify(data),
+            url: `${getBaseURL()}/Widget/AvailabilitySummaryList`,
+            contentType: "application/json;charset=utf-8",
+            dataType: "json",
+            headers: {
+                'Authorization': 'Bearer ' + getToken()
+            },
+            success: function (data) {
+                RemoveSkeleton($("#chtAvailabilityData").parent());
+                if (data.statusCode == 401) {
+                    UnAuthorized();
+                }
+                else if (data.success) {
+                    if (data != null && data != "") {
+                        var ctx = document.getElementById("layanan").getContext("2d");
+
+                        var totalSold = data.data.totalSold;
+                        var totalVacant = data.data.totalVacant;
+                        let total = totalSold + totalVacant;
+                        var data = {
+                            datasets: [{
+                                label: 'My First Dataset',
+                                data: [totalSold, totalVacant],
+                                borderColor: [
+                                    'rgba(2, 62, 247, 1)',
+                                    'rgba(255, 0, 0, 1)',
+                                ],
+                                backgroundColor: [
+                                    'rgba(2, 62, 247, 0.25)',
+                                    'rgba(255, 0, 0, 0.25)',
+                                ],
+                                borderWidth: 2,
+                                hoverOffset: 10
+                            }],
+                            labels: ["Sold - (" + totalSold + ")", "Vacant - (" + totalVacant + ")"],
+                        };
+
+                        //Chart.plugins.register(ChartJsPluginDatalabels);
+                        Chart.register(ChartDataLabels);
+                        var myDoughnutChart = new Chart(ctx, {
+                            type: "doughnut",
+                            data: data,
+                            options: {
+                                responsive: true,
+                                maintainAspectRatio: true,
+                                plugins: {
+                                    datalabels: {
+                                        display: false,
+                                        //formatter: function (value, context) {
+                                        //    return context.chart.data.labels[context.dataIndex] + '-' + value;
+                                        //},
+                                        //rotation: 1 * 45,
+                                    },
+                                },
+                                legend: {
+                                    position: "bottom",
+                                    labels: {
+                                        boxWidth: 12,
+                                    },
+                                },
+                                layout: {
+                                    padding: {
+                                        bottom: 20
+                                    }
+                                },
+                                animation: {
+                                    onComplete: function () {
+                                        var ctx = this.ctx;
+                                        ctx.textAlign = "center";
+                                        ctx.textBaseline = "middle";
+                                        var chart = this;
+                                        var datasets = this.config.data.datasets;
+                                        ctx.font = "12px Arial";
+                                        ctx.fillStyle = "Black";
+                                        ctx.fillText("Total - " + total, chart.getDatasetMeta(0).data[0].x, chart.getDatasetMeta(0).data[0].y);
+                                    }
+                                },
+                            },
+                        });
+                    }
+
+                }
+
+                else {
+                    RemoveSkeleton($("#chtAvailabilityData").parent());
+                    notify("error", "Error", data.message);
+                }
+            },
+            error: function (response) {
+                RemoveSkeleton($("#chtAvailabilityData").parent());
+                notify("error", "Error", response.responseText);
+            }
+        });
+
+    }
+
+</script>
+

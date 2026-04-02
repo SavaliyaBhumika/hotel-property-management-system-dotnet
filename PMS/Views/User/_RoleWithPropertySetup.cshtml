@@ -1,0 +1,79 @@
+﻿@model DBconnection.Model.UserViewModel
+@{
+
+   // Model.PropertyRoleListJSON = Newtonsoft.Json.JsonConvert.SerializeObject(Model.AssignPropertyWithRole.UserRoleList);
+  
+}
+
+
+<div class="table-responsive">
+    <table id="usertable" class="table table-dashboard dt-responsive nowrap" width="100%" cellspacing="0">
+        <thead>
+            <tr>
+                <th>Property Name</th>
+                <th>Role</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model != null)
+            {
+                @*@Html.HiddenFor(c => c.PropertyRoleListJSON, new { @id = "propertyRoleListJsonString" })*@
+                @Html.Hidden("PropertyRoleListJSON", @Model.PropertyRoleListJSON, new { @id = "propertyRoleListJsonString" })
+
+                int iteration = 0;
+                foreach (var usrRoleItem in Model.AssignPropertyWithRole.UserRoleList)
+                {
+
+                    //if (!Model.DeletededProperty.Any(c => c == usrRoleItem.PropertyID && usrRoleItem.IsDeletedUserRole == true))
+                    //{
+                    if (usrRoleItem.IsDeletedUserRole != true)
+                    {
+                        @Html.HiddenFor(c => Model.AssignPropertyWithRole.UserRoleList[iteration].IsDeletedUserRole)
+                        @Html.HiddenFor(c => Model.AssignPropertyWithRole.UserRoleList[iteration].UserID)
+                        @Html.HiddenFor(c => Model.AssignPropertyWithRole.UserRoleList[iteration].CompanyID)
+                        @Html.HiddenFor(c => Model.AssignPropertyWithRole.UserRoleList[iteration].PropertyID)
+                        @Html.HiddenFor(c => Model.AssignPropertyWithRole.UserRoleList[iteration].PropertyName)
+                        @Html.HiddenFor(c => Model.AssignPropertyWithRole.UserRoleList[iteration].UserRoleID)
+                        @Html.HiddenFor(c => Model.AssignPropertyWithRole.UserRoleList[iteration].AssignBy)
+                        @Html.HiddenFor(c => Model.AssignPropertyWithRole.UserRoleList[iteration].UpdateLog)
+                        @Html.HiddenFor(c => Model.AssignPropertyWithRole.UserRoleList[iteration].IsSynch)
+                        @Html.HiddenFor(c => Model.AssignPropertyWithRole.UserRoleList[iteration].AccessRightID)
+                        @Html.HiddenFor(c => Model.AssignPropertyWithRole.UserRoleList[iteration].IsActive)
+
+                        <tr>
+                            <td> @usrRoleItem.PropertyName </td>
+                            <td>
+                                @Html.DropDownListFor(c => Model.AssignPropertyWithRole.UserRoleList[iteration].RoleID, new SelectList(Model.RoleList.Select(x => new { Value = x.RoleID, Text = x.RoleName }), "Value", "Text"),"Select Role",
+              new { @required = "true"})
+                                <span asp-validation-for="@Model.AssignPropertyWithRole.UserRoleList[iteration].RoleID" class="text-danger"></span>
+                            </td>
+                            <td>
+                                <a class='btn table-btns table-delete-button' onclick="deleteUserRole('@Model.AssignPropertyWithRole.UserRoleList[iteration].UserRoleID', '@Model.AssignPropertyWithRole.UserRoleList[iteration].PropertyID', @iteration)"></a>
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+
+                        @Html.HiddenFor(c => Model.AssignPropertyWithRole.UserRoleList[iteration].IsDeletedUserRole)
+                        @Html.HiddenFor(c => Model.AssignPropertyWithRole.UserRoleList[iteration].UserID)
+                        @Html.HiddenFor(c => Model.AssignPropertyWithRole.UserRoleList[iteration].CompanyID)
+                        @Html.HiddenFor(c => Model.AssignPropertyWithRole.UserRoleList[iteration].PropertyID)
+                        @Html.HiddenFor(c => Model.AssignPropertyWithRole.UserRoleList[iteration].PropertyName)
+                        @Html.HiddenFor(c => Model.AssignPropertyWithRole.UserRoleList[iteration].UserRoleID)
+                        @Html.HiddenFor(c => Model.AssignPropertyWithRole.UserRoleList[iteration].AssignBy)
+                        @Html.HiddenFor(c => Model.AssignPropertyWithRole.UserRoleList[iteration].UpdateLog)
+                        @Html.HiddenFor(c => Model.AssignPropertyWithRole.UserRoleList[iteration].IsSynch)
+                        @Html.HiddenFor(c => Model.AssignPropertyWithRole.UserRoleList[iteration].AccessRightID)
+                        @Html.HiddenFor(c => Model.AssignPropertyWithRole.UserRoleList[iteration].IsActive)
+
+                    }
+                    iteration = iteration + 1;
+
+                }
+
+            }
+        </tbody>
+    </table>
+</div>

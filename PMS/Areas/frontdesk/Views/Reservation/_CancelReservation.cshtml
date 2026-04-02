@@ -1,0 +1,640 @@
+﻿@model DBconnection.Model.ViewModel.CancelReservationViewModel;
+@using Newtonsoft.Json;
+<script>
+    var ReservationTransaction_QuickPostInAccount = [];
+    var ReservationTransaction_DepositTransferred = [];
+
+</script>
+@{
+    bool IsDepositCharge = true;
+    bool IsDepositRefund = true;
+
+    if (Model.CancelReservationChargesAndDepositList != null)
+    {
+        if (Model.CancelReservationChargesAndDepositList.DepositCharge > 0)
+        {
+            IsDepositCharge = false;
+        }
+    }
+
+    if (Model.CancelReservationChargesAndDepositList.DepositList != null)
+    {
+        if (Model.CancelReservationChargesAndDepositList.DepositList.Count != 0)
+        {
+            decimal TotalAMT = Model.CancelReservationChargesAndDepositList.DepositList.Sum(item => item.Amt);
+            decimal TotalTransferred = Model.CancelReservationChargesAndDepositList.DepositList.Sum(item => item.Transferred);
+            decimal TotalRefund = Model.CancelReservationChargesAndDepositList.DepositList.Sum(item => item.Refund);
+
+            if (TotalAMT - (TotalTransferred + TotalRefund) > 0)
+            {
+                IsDepositRefund = false;
+            }
+        }
+    }
+}
+<div class="modal-dialog modal-dialog-centered modal-xl" id="divCancelReservationContainer">
+    @Html.HiddenFor(c => c.Reservation.ReservationID)
+    @Html.HiddenFor(c => c.Reservation.MemberID)
+    @Html.HiddenFor(c => c.Reservation.MemberFolioID)
+    @Html.HiddenFor(c => c.Reservation.UpdateLog)
+    @Html.HiddenFor(c => c.Reservation.ReservationStatus_Term)
+    @Html.HiddenFor(c => c.Reservation.MemberName)
+    @Html.HiddenFor(c => c.Reservation.RoomTypeName)
+    @Html.HiddenFor(c => c.Reservation.RoomNo)
+    @Html.HiddenFor(c => c.Reservation.NoOfAdults)
+    @Html.HiddenFor(c => c.Reservation.RoomTypeID)
+    @Html.HiddenFor(c => c.Reservation.CheckInDate)
+    @Html.HiddenFor(c => c.Reservation.CheckOutDate)
+    @Html.HiddenFor(c => c.Reservation.ReservationNo)
+
+
+    @if (Model != null)
+    {
+        if (Model.Reservation != null)
+        {
+            if (!string.IsNullOrEmpty(Model.Reservation.ReservationID))
+            {
+                @Html.Hidden("jsonOldData", JsonConvert.SerializeObject(Model.Reservation))
+            }
+            else
+            {
+                @Html.Hidden("jsonOldData", "")
+            }
+        }
+        else
+        {
+            @Html.Hidden("jsonOldData", "")
+        }
+    }
+    else
+    {
+        @Html.Hidden("jsonOldData", "")
+    }
+    <div class="modal-content">
+        <div class="modal-header">
+            <h4 class="modal-title">Cancel Reservation <b>#@Model.Reservation.ReservationNo</b></h4>
+            @if (Model.Reservation.ReservationStatus_Term.ToUpper() != "CONFIRMED" && Model.Reservation.ReservationStatus_Term.ToUpper() != "NO SHOW" && Model.Reservation.ReservationStatus_Term.ToUpper() != "NON ARRIVAL" && Model.Reservation.ReservationStatus_Term.ToUpper() != "UNCONFIRMED")
+            {
+                <label class="error">Cancellation date is not valid or already cancel</label>
+            }
+            <div class="btn btn-sm btn-icon btn-active-color-primary popup-close-img">
+                <span class="svg-icon svg-icon-1 " onclick="$('#divCancelReservationContainer').parent('div.modal').modal('hide'); $('#divCancelReservationContainer').parent('div.modal').html('');">
+                    <img src="~/media/local-images/icons/cancel_black.png" />
+                </span>
+            </div>
+        </div>
+        <div class="modal-body">
+            <div class="heading-popup">
+                <div class="row mb-3">
+                    <div class="col-6">
+                        <b>Guest Name</b> : @Model.Reservation.MemberName
+                    </div>
+                    <div class="col-6">
+                        <b>Room Type</b> : @Model.Reservation.RoomTypeName
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-6">
+                        <b>Stay Type</b> : @Model.Reservation.StayType_Term
+                    </div>
+
+                    <div class="col-6">
+                        <b>Status</b> : @Model.Reservation.ReservationStatus_Term
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-6">
+                        <b>Arrival / Departure</b> : <span id="dspReservationCheckInDate">@Model.Reservation.CheckInDate</span> To <span id="dspReservationCheckOutDate">@Model.Reservation.CheckOutDate</span>
+                    </div>
+                    <div class="col-6">
+                        <b>Room#</b> : @Model.Reservation.RoomNo
+                    </div>
+                </div>
+            </div>
+            <div class="border-div">
+                <div class="row mb-3">
+                    <div class="col-3">
+                        <div class="row mb-3" id="CancelReservationIsDepositChargeValidation">
+                            @if (IsDepositCharge)
+                            {
+                                <div>
+                                    <img data-valid="true" src="../../media/local-images/icons/status-confirm.svg">
+                                    Deposit charges posting and deposit transfer to folio done
+                                </div>
+                            }
+                            else
+                            {
+                                <div>
+                                    <img data-valid="false" src="../../media/local-images/icons/status-unConfirm.svg">
+                                    Deposit charges posting and deposit transfer to folio not done
+                                </div>
+                            }
+                        </div>
+                        <div class="row mb-3" id="CancelReservationDepositRefundedValidation">
+                            @if (IsDepositRefund)
+                            {
+                                <div>
+                                    <img data-valid="true" src="../../media/local-images/icons/status-confirm.svg">
+                                    Deposit refund is done
+                                </div>
+                            }
+                            else
+                            {
+                                <div>
+                                    <img data-valid="false" src="../../media/local-images/icons/status-unConfirm.svg">
+                                    Deposit refund is not done
+                                </div>
+                            }
+                        </div>
+                    </div>
+                    <div class="col-9">
+                        <div class="row mb-3">
+                            <h2 class="header-with-bg mb-3">Deposit charges and deposit transfer to folio</h2>
+                            <table id="tblCancelReservationDepositCharge" class="table table-dashboard dt-responsive nowrap">
+                                <thead>
+                                    <tr>
+                                        <th>Account</th>
+                                        <th class='text-align-right'>AMT</th>
+                                        <th class='text-align-center'>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if (Model.CancelReservationChargesAndDepositList.DepositCharge > 0)
+                                    {
+                                        <tr id="DepositCharge_@Model.Reservation.ReservationID">
+                                            <td>Cancellation Charges</td>
+                                            <td class='text-align-right'>@Model.CancelReservationChargesAndDepositList.DepositCharge</td>
+                                            <td class='text-align-center'>
+                                                @if (Model.CancelReservationChargesAndDepositList != null)
+                                                {
+                                                    if (Model.CancelReservationChargesAndDepositList.DepositCharge > 0)
+                                                    {
+                                                        <a href="javascript:;" onclick="fnCancelReservationDepositCharge()">Post</a>
+                                                        decimal DepositCharge = Model.CancelReservationChargesAndDepositList.DepositCharge;
+                                                        if (Model.CancelReservationChargesAndDepositList.DepositList != null)
+                                                        {
+                                                            if (Model.CancelReservationChargesAndDepositList.DepositList.Count != 0)
+                                                            {
+                                                                foreach (dynamic obj in Model.CancelReservationChargesAndDepositList.DepositList)
+                                                                {
+                                                                    if (obj.Transferred == null)
+                                                                    {
+                                                                        obj.Transferred = 0;
+                                                                    }
+
+                                                                    if (obj.Refund == null)
+                                                                    {
+                                                                        obj.Refund = 0;
+                                                                    }
+
+                                                                    if (obj.DepositType_Term != null && DepositCharge != 0)
+                                                                    {
+                                                                        if (!string.IsNullOrEmpty(obj.DepositType_Term.ToString()))
+                                                                        {
+                                                                            if (obj.DepositType_Term.ToString().ToUpper() == "ACCOMMODATION")
+                                                                            {
+                                                                                if (obj.Amt != null)
+                                                                                {
+                                                                                    if (DepositCharge <= (Convert.ToDecimal(obj.Amt.ToString()) - (Convert.ToDecimal(obj.Transferred.ToString()) + Convert.ToDecimal(obj.Refund.ToString()))))
+                                                                                    {
+
+
+                                                                                        <script>
+                                                                                        ReservationTransaction_DepositTransferred.push({
+                                                                                            DepositBookID: "@obj.BookID",
+                                                                                            CompanyID: "@Model.Reservation.CompanyID",
+                                                                                            PropertyID: "@Model.Reservation.PropertyID",
+                                                                                            ReservationID: "@Model.Reservation.ReservationID",
+                                                                                            FolioID: "@Model.Reservation.MemberFolioID",
+                                                                                            MemberID: "@Model.Reservation.MemberID",
+                                                                                            UserID: getUserID(),
+                                                                                            CounterID: getCounterID(),
+                                                                                            Amt: @DepositCharge
+                                                                                        });
+                                                                                        </script>
+                                                                                        obj.Transferred = Convert.ToDecimal(obj.Transferred.ToString()) + DepositCharge;
+                                                                                        DepositCharge = 0;
+                                                                                    }
+                                                                                    else
+                                                                                    {
+                                                                                        <script>
+                                                                                        ReservationTransaction_DepositTransferred.push({
+                                                                                            DepositBookID: "@obj.BookID",
+                                                                                            CompanyID: "@Model.Reservation.CompanyID",
+                                                                                            PropertyID: "@Model.Reservation.PropertyID",
+                                                                                            ReservationID: "@Model.Reservation.ReservationID",
+                                                                                            FolioID: "@Model.Reservation.MemberFolioID",
+                                                                                            MemberID: "@Model.Reservation.MemberID",
+                                                                                            UserID: getUserID(),
+                                                                                            CounterID: getCounterID(),
+                                                                                            Amt: @(Convert.ToDecimal(obj.Amt.ToString()) - (Convert.ToDecimal(obj.Transferred.ToString()) + Convert.ToDecimal(obj.Refund.ToString())))
+                                                                                        });
+                                                                                        </script>
+                                                                                        DepositCharge = DepositCharge - (Convert.ToDecimal(obj.Amt.ToString()) - (Convert.ToDecimal(obj.Transferred.ToString()) + Convert.ToDecimal(obj.Refund.ToString())));
+                                                                                        obj.Transferred = Convert.ToDecimal(obj.Transferred.ToString()) + (Convert.ToDecimal(obj.Amt.ToString()) - (Convert.ToDecimal(obj.Transferred.ToString()) + Convert.ToDecimal(obj.Refund.ToString())));
+                                                                                    }
+                                                                                }
+                                                                            }
+                                                                        }
+                                                                    }
+                                                                }
+                                                            }
+                                                        }
+
+                                                        <script>
+                                                        ReservationTransaction_QuickPostInAccount.push({
+                                                            CompanyID: "@Model.Reservation.CompanyID",
+                                                            PropertyID: "@Model.Reservation.PropertyID",
+                                                            ReservationID: "@Model.Reservation.ReservationID",
+                                                            FolioID: "@Model.Reservation.MemberFolioID",
+                                                            UserID: getUserID(),
+                                                            CounterID: getCounterID(),
+                                                            PostingAcctID: "@Model.CancelReservationChargesAndDepositList.CancellationPostAcctID",
+                                                            Amt: @Model.CancelReservationChargesAndDepositList.DepositCharge,
+                                                            TAX: 0,
+                                                            Narration: "Reservation @Model.Reservation.ReservationNo" +" cancellation charges"
+                                                        });
+                                                        </script>
+                                                    }
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="row mb-3">
+                            <h2 class="header-with-bg mb-3">Deposit refund</h2>
+                            <table id="tblCancelReservationDepositRefund" class="table table-dashboard dt-responsive nowrap">
+                                <thead>
+                                    <tr>
+                                        <th class="width-40px">REC#</th>
+                                        <th>Date</th>
+                                        <th>Deposit Account</th>
+                                        <th class='text-align-right'>Amount</th>
+                                        <th>MOP</th>
+                                        <th>Acct</th>
+                                        <th class='text-align-center'>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if (Model.CancelReservationChargesAndDepositList.DepositList != null)
+                                    {
+                                        if (Model.CancelReservationChargesAndDepositList.DepositList.Count != 0)
+                                        {
+                                            foreach (dynamic obj in Model.CancelReservationChargesAndDepositList.DepositList)
+                                            {
+                                                @if (obj.Amt - (obj.Transferred + obj.Refund) > 0)
+                                                {
+                                                    <tr id="@obj.BookID">
+                                                        <td class="width-40px">@obj.ReceiptNo</td>
+                                                        <td data-convert-date="@obj.EntryDate">@obj.EntryDate</td>
+                                                        <td>@obj.AccountName</td>
+                                                        <td class='text-align-right'><input class="text-align-right input-field-custom required" name="txtRefundDepositAmt_@obj.BookID" id="txtRefundDepositAmt_@obj.BookID" type="number" required value="@(obj.Amt - (obj.Transferred + obj.Refund))" /></td>
+                                                        <td>@Html.DropDownList("ddlCancelDepositMOP_" + obj.BookID, new SelectList(ViewBag.lstMOP, "TermName", "TermName"), "MOP", new { @onchange = "CancelReservationDepositMOPChange('" + obj.BookID + "');", @required = "required", @class = "required" })</td>
+                                                        <td>
+                                                            <select name="ddlCancelDepositAcct_@obj.BookID" id="ddlCancelDepositAcct_@obj.BookID" class="required" required><option value="">Payment Acct</option></select>
+                                                        </td>
+                                                        <td class='text-align-center'>
+                                                            @if (obj.Amt - (obj.Transferred + obj.Refund) > 0)
+                                                            {
+                                                                <a href="javascript:;" onclick="fnCancelReservationDepositRefund('@obj.BookID', '@Model.Reservation.ReservationID', '@Model.Reservation.MemberID', '@Model.Reservation.MemberFolioID')">Refund</a>
+                                                            }
+                                                        </td>
+                                                    </tr>
+                                                }
+                                            }
+                                        }
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="row mb-3">
+                            <h2 class="header-with-bg mb-3">Cancellation reason</h2>
+                            <textarea id="txtCancelReservationCancellationReason" class="input-field-custom-textarea" rows="2"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            @if (Model.Reservation.ReservationStatus_Term.ToUpper() == "UNCONFIRMED" || Model.Reservation.ReservationStatus_Term.ToUpper() == "CONFIRMED" || Model.Reservation.ReservationStatus_Term.ToUpper() == "NO SHOW" || Model.Reservation.ReservationStatus_Term.ToUpper() == "NON ARRIVAL")
+            {
+                <button id="btn_res_cancel" type="button" class="btn btn-primary" onclick="fnSaveAndCancelReservation();">Cancel Reservation</button>
+            }
+            else
+            {
+                <button id="btn_res_cancel" type="button" class="btn btn-primary disabled">Cancel Reservation</button>
+            }
+
+        </div>
+    </div>
+</div>
+<script>
+    if ($("#tblCancelReservationDepositRefund tbody tr").length == 0) {
+        $("#CancelReservationDepositRefundedValidation").html('<div><img data-valid="true" src="../../media/local-images/icons/status-confirm.svg"> Deposit refund is done</div>');
+    }
+    if ($("#dspReservationCheckInDate").text() != "") {
+        $("#dspReservationCheckInDate").text($.fn.datepicker.DPGlobal.formatDate(new Date($("#dspReservationCheckInDate").text()), getDateFormat(), "en"))
+    }
+
+    if ($("#dspReservationCheckOutDate").text() != "") {
+        $("#dspReservationCheckOutDate").text($.fn.datepicker.DPGlobal.formatDate(new Date($("#dspReservationCheckOutDate").text()), getDateFormat(), "en"))
+    }
+
+    $("[data-convert-date]").each(function () {
+        if ($(this).attr("data-convert-date") != "") {
+            $(this).text($.fn.datepicker.DPGlobal.formatDate(new Date($(this).attr("data-convert-date")), getDateFormat(), "en"))
+        }
+    });
+
+    function fnSaveAndCancelReservation() {
+        
+        if (getCounterID() == '' || getCounterID() == null) {
+            notify("error", "Error", "Please Login With Counter");
+            return false;
+        }
+
+        var CancelReservationIsDepositChargeValidation = $("#CancelReservationIsDepositChargeValidation img").attr("data-valid");
+        var CancelReservationDepositRefundedValidation = $("#CancelReservationDepositRefundedValidation img").attr("data-valid");
+
+        if (
+            CancelReservationIsDepositChargeValidation.toUpperCase() === "TRUE" &&
+            CancelReservationDepositRefundedValidation.toUpperCase() === "TRUE" &&
+            $("#Reservation_ReservationID").val() !== "" &&
+            $("#Reservation_UpdateLog").val() !== ""
+        ) {
+            var input = {
+                ReservationID: $("#Reservation_ReservationID").val(),
+                UpdateLog: $("#Reservation_UpdateLog").val(),
+                CounterID: getCounterID(),
+                CancelNote: $("#txtCancelReservationCancellationReason").val()
+            }
+
+            BindSkeleton('line', $("#divCancelReservationContainer"));
+            var json = JSON.stringify(input, 0, 4);
+            $.ajax({
+                type: "POST",
+                data: JSON.stringify(input),
+                url: `${getBaseURL()}/Reservation/CancelReservation`,
+                contentType: "application/json;charset=utf-8",
+                dataType: "json",
+                headers: {
+                    'Authorization': 'Bearer ' + getToken()
+                },
+                beforeSend: function () {
+                    showSwitchDashboardSpinner('#btn_res_cancel');
+                },
+                success: function (data) {
+                    if (data.statusCode === 401) {
+                        UnAuthorized();
+                    }
+                    else if (data.success) {
+                        hideSpinner('#btn_res_cancel');
+                        notify("success", "Success", data.message);
+
+                        if (window.location.pathname.toUpperCase() === "/FRONTDESK/RESERVATION/LIST") {
+                            fnSearch();
+                        }
+                        else if (window.location.pathname.toUpperCase() === "/FRONTDESK/RESERVATION/ROOMAVAILABILITY") {
+                            fnSearch();
+                        }
+                        else if (window.location.pathname.toUpperCase() === "/FRONTDESK/DASHBOARD/INDEX") {
+                            var todayDate = $.fn.datepicker.DPGlobal.formatDate(new Date(), getDateFormat(), "en")
+                            ArrivalList(todayDate, "");
+                            ArrivalList($("#datesValue").val(), "#arrival-departure-popup");
+                        }
+                        else if (window.location.pathname.toUpperCase() === "/FRONTDESK/CHECKIN/LIST") {
+                            var todayNewDate = $.fn.datepicker.DPGlobal.formatDate(new Date(), getDateFormat(), "en")
+                            checkInArrivalList(todayNewDate);
+                        }
+
+                        if ($("#divReservationSearchReservation").length > 0) {
+                            fnReservationSearchSearch()
+                        }
+
+                        $('#divCancelReservationContainer').parent('div.modal').modal('hide');
+                        $('#divCancelReservationContainer').parent('div.modal').html('');
+
+                        $.ajax({
+                            type: "GET",
+                            //data: JSON.stringify(input),
+                            url: `${APIURL}/Reservation/SendCancelaltionEmail?${$.param({ "reservationId": $("#Reservation_ReservationID").val() })}`,
+                            contentType: "application/json;charset=utf-8",
+                            dataType: "json",
+                            async: true,
+                            headers: {
+                                'Authorization': 'Bearer ' + getToken()
+                            },
+                        });
+
+                        let actionData = {
+                            CompanyID: getEncryptedCompanyID(),
+                            PropertyID: gePropertyID(),
+                            AssociationID: $("#Reservation_ReservationID").val(),
+                            UserID: getUserID(),
+                            PageURL: window.location.href,
+                            AssociationType_Term: 'RESERVATION',
+                            OperationType_Term: "CANCEL",
+                            EntityName: 'res_reservation',
+                            APIName: `${getBaseURL()}/Reservation/CancelReservation`,
+                            MethodName: 'res_reservation_CancelReservation',
+                            NewJSON: json,
+                            OldJSON: "",
+                            Narration: 'Reservation ' + $("#Reservation_ReservationNo").val() + ' is checkout'
+                        }
+                        actionLog(actionData);
+                    }
+                    else {
+                        notify("error", "Error", data.message);
+                        hideSpinner('#btn_res_cancel');
+                    }
+                    RemoveSkeleton($("#divCancelReservationContainer"));
+                    
+                },
+                error: function (response) {
+                    notify("error", "Error", response.message);
+                    RemoveSkeleton($("#divCancelReservationContainer"));
+                    hideSpinner('#btn_res_cancel');
+                }
+            });
+        }
+        else {
+            notify("error", "Error", "Verify all details are valid for cancel reservation ?");
+        }
+    }
+
+    function fnCancelReservationDepositCharge() {
+        if (getCounterID() == '' || getCounterID() == null) {
+            notify("error", "Error", "Please Login With Counter");
+            return false;
+        }
+
+        if (ReservationTransaction_QuickPostInAccount != null && ReservationTransaction_DepositTransferred != null) {
+            if (ReservationTransaction_DepositTransferred.length != 0 && ReservationTransaction_QuickPostInAccount.length != 0) {
+                var input = {
+                    QuickPostInAccount: ReservationTransaction_QuickPostInAccount,
+                    DepositTransferred: ReservationTransaction_DepositTransferred
+                }
+                BindSkeleton('line', $("#tblCancelReservationDepositCharge").parent());
+                $.ajax({
+                    type: "POST",
+                    data: JSON.stringify(input),
+                    url: `${getBaseURL()}/Reservation/CancelReservationDepositChargeAndDepositTransfer`,
+                    contentType: "application/json;charset=utf-8",
+                    dataType: "json",
+                    headers: {
+                        'Authorization': 'Bearer ' + getToken()
+                    },
+                    success: function (data) {
+                        if (data.statusCode == 401) {
+                            UnAuthorized();
+                        }
+                        else if (data.success) {
+                            if (data.data.TotalCount == data.data.TotalDoneCount) {
+                                ReservationTransaction_QuickPostInAccount = [];
+                                ReservationTransaction_DepositTransferred = [];
+                                $("#tblCancelReservationDepositCharge tbody tr").remove();
+                                if ($("#tblCancelReservationDepositCharge tbody tr").length == 0) {
+                                    $("#CancelReservationIsDepositChargeValidation").html('<div><img data-valid="true" src="../../media/local-images/icons/status-confirm.svg"> Deposit charges posting and deposit transfer to folio done</div>');
+                                }
+                            }
+                            notify("success", "Success", data.message);
+                            actionLogData = {
+                                CompanyID: getEncryptedCompanyID(),
+                                PropertyID: gePropertyID(),
+                                AssociationID: $("#Reservation_ReservationID").val(),
+                                UserID: getUserID(),
+                                PageURL: window.location.href,
+                                AssociationType_Term: 'res_reservation',
+                                OperationType_Term: 'UPDATE',
+                                EntityName: 'res_reservation',
+                                APIName: `${getBaseURL}/ReservationTransaction/CancelReservationDepositChargeAndDepositTransfer`,
+                                MethodName: 'acct_QuickPostInAccount and acct_DepositTransferred',
+                                NewJSON: JSON.stringify(input),
+                                Narration: 'Reservation ' + $("#Reservation_ReservationNo").val() + 'cancellation charges and deposit transfer'
+                            }
+                            actionLog(actionLogData);
+                        }
+                        else {
+                            notify("error", "Error", data.message);
+                        }
+                        RemoveSkeleton($("#tblCancelReservationDepositCharge").parent());
+                    },
+                    error: function (res) {
+                        notify("error", "Error", res.message);
+                        RemoveSkeleton($("#tblCancelReservationDepositCharge").parent());
+                    }
+                });
+            }
+        }
+    }
+
+    function fnCancelReservationDepositRefund(BID, RID, MID, MFID) {
+        if (getCounterID() == '' || getCounterID() == null) {
+            notify("error", "Error", "Please Login With Counter");
+            return false;
+        }
+
+        if ($("#txtRefundDepositAmt_" + BID).val() != "" && $("#ddlCancelDepositAcct_" + BID).val() && $("#ddlCancelDepositMOP_" + BID).val() != "") {
+            if (BID != "" && RID != "" && MID != "" && MFID != "" && $("#txtRefundDepositAmt_" + BID).val() != "" && $("#ddlCancelDepositAcct_" + BID).val() != "" && $("#ddlCancelDepositMOP_" + BID).val() != "") {
+                BindSkeleton('line', $("#tblCancelReservationDepositRefund").parent());
+                var input = {
+                    DepositBookID: BID,
+                    ReservationID: RID,
+                    FolioID: MFID,
+                    MemberID: MID,
+                    CounterID: getCounterID(),
+                    Amt: parseFloat($("#txtRefundDepositAmt_" + BID).val()),
+                    PaymentAcctID: $("#ddlCancelDepositAcct_" + BID).val(),
+                    MOP_Term: $("#ddlCancelDepositMOP_" + BID).val(),
+                }
+                $.ajax({
+                    type: "POST",
+                    data: JSON.stringify(input),
+                    url: `${getBaseURL()}/ReservationTransaction/DepositRefund`,
+                    contentType: "application/json;charset=utf-8",
+                    dataType: "json",
+                    headers: {
+                        'Authorization': 'Bearer ' + getToken()
+                    },
+                    success: function (data) {
+                        if (data.statusCode == 401) {
+                            UnAuthorized();
+                        }
+                        else if (data.success) {
+                            $("#" + BID).remove();
+                            if ($("#tblCancelReservationDepositRefund tbody tr").length == 0) {
+                                $("#CancelReservationDepositRefundedValidation").html('<div><img data-valid="true" src="../../media/local-images/icons/status-confirm.svg"> Deposit refund is done</div>');
+                            }
+                            notify("success", "Success", data.message);
+                            actionLogData = {
+                                CompanyID: getEncryptedCompanyID(),
+                                PropertyID: gePropertyID(),
+                                AssociationID: BID,
+                                UserID: getUserID(),
+                                PageURL: window.location.href,
+                                AssociationType_Term: 'REFUND',
+                                OperationType_Term: 'UPDATE',
+                                EntityName: 'acct_DepositRefund',
+                                APIName: `${getBaseURL}/ReservationTransaction/DepositRefund`,
+                                MethodName: 'acct_DepositRefund',
+                                NewJSON: JSON.stringify(input),
+                                Narration: 'Reservation ' + $("#Reservation_ReservationNo").val() + ' deposit refund'
+                            }
+                            actionLog(actionLogData);
+                        }
+                        else {
+                            notify("error", "Error", data.message);
+                        }
+                        RemoveSkeleton($("#tblCancelReservationDepositRefund").parent());
+                    },
+                    error: function (res) {
+                        notify("error", "Error", res.message);
+                        RemoveSkeleton($("#tblCancelReservationDepositRefund").parent());
+                    }
+                });
+            }
+        }
+        else {
+            notify("error", "Error", "Amount , MOP and Account can not be blank");
+        }
+    }
+
+    function CancelReservationDepositMOPChange(id) {
+        $("#ddlCancelDepositAcct_" + id).empty();
+        $("#ddlCancelDepositAcct_" + id).append("<option value=''>Payment Acct</option>");
+        if ($("#ddlCancelDepositMOP_" + id).val() !== "") {
+            let input = {
+                MOP_Term: $("#ddlCancelDepositMOP_" + id).val(),
+                CompanyID: ""
+            }
+            $.ajax({
+                type: "POST",
+                data: JSON.stringify(input),
+                url: `${getBaseURL()}/Account/GetListByMOP`,
+                contentType: "application/json;charset=utf-8",
+                dataType: "json",
+                headers: {
+                    'Authorization': 'Bearer ' + getToken()
+                },
+                success: function (data) {
+                    if (data.statusCode === 401) {
+                        UnAuthorized();
+                    }
+                    else if (data.success) {
+                        if (data.data.length > 0) {
+                            for (key in data.data) {
+                                $("#ddlCancelDepositAcct_" + id).append("<option value='" + data.data[key].acctID + "'>" + data.data[key].accountName + "</option>");
+                            }
+                        }
+                    }
+                },
+                error: function (response) {
+                    notify("error", "Error", response.message);
+                }
+            });
+        }
+    }
+</script>

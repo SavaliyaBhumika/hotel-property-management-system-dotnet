@@ -1,0 +1,361 @@
+﻿@model List<dynamic>
+<style>
+    .td-vertical {
+        vertical-align: top !important;
+    }
+
+    .table td, .table th {
+        padding: 0 !important;
+        border: none !important;
+    }
+
+    .table tbody tr {
+        height: 40px;
+    }
+
+    .height-25px {
+        height: 25px !important;
+    }
+
+    .table thead th, .table tfoot th {
+        border-bottom: 2px solid #dee2e6 !important;
+        border-top: 2px solid #dee2e6 !important;
+    }
+
+    .table.table-dashboard > thead > tr > th, .table.table-dashboard > tbody > tr > td, .table.table-dashboard > tfoot > tr > th {
+        padding: 0 10px !important;
+    }
+
+    .printable {
+        position: absolute;
+        z-index: -3000;
+    }
+
+    @@media print {
+        /*.left-side-move {
+            position: relative;
+            left: 200px;
+        }
+
+        .printable {
+            position: static;
+            z-index: inherit;
+        }
+
+        .non-printable {
+            display: none !important;
+        }
+
+        .modal-dialog.modal-xl {
+            width: 100% !important;
+            max-width: 100% !important;
+        }
+
+        .modal-header {
+            text-align: center;
+        }
+
+        .table {
+            width: 100% !important;
+            max-width: 100% !important;
+        }*/
+    }
+</style>
+<div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content" id="myModalContent">
+        <div class="modal-header p-3 non-printable">
+            <h2 id="Add" class="modal-heading">Counter History</h2>
+            <div class="btn btn-sm btn-icon btn-active-color-primary"
+                 style="height:25px; width:25px;">
+                <span class="svg-icon svg-icon-1 " onclick="CounterHistoryModal()">
+                    <img src="~/media/local-images/icons/cancel_black.png" />
+                </span>
+            </div>
+        </div>
+
+        <div class="modal-body m-0 p-3 pl-4  prevent-body-scroll-popup">
+            <table class="table" style="max-width:100%">
+                <tbody>
+                    <tr class="printable">
+                        <td colspan="2">
+                            <table class="table">
+                                <tbody>
+                                    <tr>
+                                        <td colspan="3">
+                                            <h2 class="text-center"> Counter History </h2>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="2" style="vertical-align: top;">
+                                            <img src="~/media/logos/logo-2-dark.svg" />
+                                        </td>
+                                        <td class="left-side-move" colspan="1">
+
+                                            <table class="table" style="max-width: 300px; min-width: 200px; margin-left: auto !important;">
+                                                <tbody>
+                                                    <tr class="height-25px">
+                                                        <td colspan="2">
+                                                            <h5><label class="label-Color">@ViewBag.PropertyName<span> Property</span></label></h5>
+                                                        </td>
+                                                    </tr>
+                                                    <tr class="height-25px">
+                                                        <td>
+                                                            <b>User Name : </b>
+                                                        </td>
+                                                        <td>
+                                                            <p class="m-0">@ViewBag.UserName</p>
+                                                        </td>
+                                                    </tr>
+                                                    <tr class="height-25px">
+                                                        <td>
+                                                            <b>Login Time : </b>
+                                                        </td>
+                                                        <td>
+                                                            <p class="m-0">@ViewBag.logintime</p>
+                                                        </td>
+                                                    </tr>
+                                                    <tr class="height-25px">
+                                                        <td>
+                                                            <b>Counter# : </b>
+                                                        </td>
+                                                        <td>
+                                                            <p class="m-0">@ViewBag.counterno</p>
+                                                        </td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="non-printable td-vertical">
+                            <div class="house-keeping-areas history-area">
+                                <div class="history-header house-keeping-areas-header"> <span> History</span></div>
+                                <div class="history-body-main house-keeping-areas-main-body">
+                                    <div class="house-keeping-areas-body">
+                                        @{int iteration1 = 0;}
+                                        @foreach (var item in ViewBag.counterDetail)
+                                        {
+                                            if (iteration1 == 0)
+                                            {
+                                                <div id="detail_@iteration1" class="active cursor-pointer" onclick="loadCloseSummary('@ViewBag.counterDetail[iteration1].CounterCloseID','@iteration1','@ViewBag.counterId','@ViewBag.logintime','@ViewBag.counterno')">@ViewBag.counterDetail[iteration1].CloseHistory</div>
+                                            }
+                                            else
+                                            {
+                                                <div id="detail_@iteration1" class="cursor-pointer" onclick="loadCloseSummary('@ViewBag.counterDetail[iteration1].CounterCloseID','@iteration1','@ViewBag.counterId','@ViewBag.logintime','@ViewBag.counterno')">@ViewBag.counterDetail[iteration1].CloseHistory</div>
+                                            }
+                                            iteration1 = iteration1 + 1;
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
+                        <td colspan="2">
+                            <table id="CounterHistoryTable" class="table table-dashboard dt-responsive nowrap" width="100%" cellspacing="0">
+                                <thead>
+                                    <tr>
+                                        <th>Description</th>
+                                        <th class="text-align-right"><lable class="mr-2">Amount</lable></th>
+                                        <th class="text-align-right width-150px"><lable class="mr-2">Net</lable></th>
+                                        <th class="text-align-right width-150px">Adjustment</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @{
+                                        decimal amtTotal = 0m;
+                                        decimal netTotal = 0m;
+                                        decimal adjustmentTotal = 0m;
+                                        var payType = "";
+                                    }
+                                    @{int iteration2 = 0;}
+                                    @foreach (var item in Model)
+                                    {
+                                        if (Model[iteration2].AcctID == null)
+                                        {
+                                            payType = @Model[iteration2].PayType;
+                                        }
+                                        if (Model[iteration2].Code == "")
+                                        {
+                                            <tr>
+                                                <td id="paytype_@iteration2"><b>@Model[iteration2].PayType</b></td>
+                                            </tr>
+
+                                        }
+                                        else
+                                        {
+                                            <tr>
+
+                                                @if (Model[iteration2].Code != "" && Model[iteration2].AcctID == "")
+                                                {
+                                                    <td>
+                                                        <lable><b>@Model[iteration2].PayType</b></lable>
+                                                    </td>
+                                                    <td class="text-align-right">
+                                                        <lable class="mr-2">@Model[iteration2].SystemAmt.ToString("0.00")</lable>
+                                                    </td>
+                                                    <td class="text-align-right width-150px">
+                                                        <lable class="mr-2">@Model[iteration2].NeyAmt.ToString("0.00")</lable>
+                                                    </td>
+                                                    <td class="text-align-right width-150px">
+                                                        <lable class="mr-2">@Model[iteration2].AdjustmentAmt.ToString("0.00")</lable>
+                                                    </td>
+                                                }
+                                                else
+                                                {
+                                                    <td>
+                                                        <lable>@Model[iteration2].PayType</lable>
+                                                    </td>
+                                                    <td class="text-align-right">
+                                                        <lable class="mr-2">@Model[iteration2].SystemAmt.ToString("0.00")</lable>
+                                                    </td>
+                                                    <td class="text-align-right width-150px">
+                                                        <lable class="mr-2">@Model[iteration2].NeyAmt.ToString("0.00")</lable>
+                                                    </td>
+                                                    <td class="text-align-right width-150px">
+                                                        <lable class="mr-2">@Model[iteration2].AdjustmentAmt.ToString("0.00")</lable>
+                                                    </td>
+                                                }
+
+                                            </tr>
+
+
+                                        }
+
+                                        amtTotal += decimal.Parse(string.IsNullOrEmpty(Model[iteration2].SystemAmt.ToString()) ? "0.00" : Model[iteration2].SystemAmt.ToString(), System.Globalization.NumberStyles.Any);
+                                        netTotal += decimal.Parse(string.IsNullOrEmpty(Model[iteration2].NeyAmt.ToString()) ? "0.00" : Model[iteration2].NeyAmt.ToString(), System.Globalization.NumberStyles.Any);
+                                        adjustmentTotal += decimal.Parse(string.IsNullOrEmpty(Model[iteration2].AdjustmentAmt.ToString()) ? "0.00" : Model[iteration2].AdjustmentAmt.ToString(), System.Globalization.NumberStyles.Any);
+                                        iteration2 = iteration2 + 1;
+                                    }
+                                </tbody>
+                                <tfoot>
+                                    <tr>
+                                        <td>Total</td>
+                                        <td class="text-align-right"><lable id="nettotal" class="mr-2">@amtTotal</lable></td>
+                                        <td class="text-align-right"><lable id="amttotal" class="mr-2">@netTotal</lable></td>
+                                        <td class="text-align-right"><lable id="adjusttotal" class="mr-2">@adjustmentTotal</lable></td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="modal-footer non-printable">
+
+            <a href="javascript:" class="btn cstm-primary float-right" id="printCounterCloseHistory" onclick="CloseCounterHistoryPrint('@ViewBag.counterId','@ViewBag.logintime','@ViewBag.counterno','@ViewBag.counterDetail[0].CounterCloseID')">Print Summary</a>
+        </div>
+    </div>
+</div>
+<script>
+
+    function CloseCounterHistoryPrint(counterId, logintime, counterno,counterCloseID) {
+        if (counterId != null && counterId != "" && logintime != null && logintime != "" && counterno != null && counterno != "") {
+            var base_url = window.location.origin;
+            var url = base_url + `/home/CloseCounterHistoryPrint?${$.param({ "data": getToken(), "CounterId": counterId, "loginTime": logintime, "counterNo": counterno, "counterCloseId": counterCloseID })}`;
+            window.open(url, '_blank');
+        }
+    }
+
+    function loadCloseSummary(counterCloseId, rowId, counterId, logintime, counterno) {
+        $("div").removeClass("active");
+        $("#detail_" + rowId).addClass("active");
+        BindSkeleton('line', $("#CounterHistoryTable").parent());
+        $.ajax({
+            type: "POST",
+            url: `${getBaseURL()}/Counter/CloseCountersSummary?${$.param({ "counterCloseId": counterCloseId })}`,
+            contentType: "application/json;charset=utf-8",
+            dataType: "json",
+            cache: false,
+            headers: {
+                'Authorization': 'Bearer ' + getToken()
+            },
+            success: function (res) {
+                if (res.statusCode == 401) {
+                    UnAuthorized();
+                }
+                else {
+                    if (res.success) {
+                        if (res != null && res.data != null) {
+                            let nettotal = 0;
+                            let amttotal = 0;
+                            let adjusttotal = 0;
+                            var ActionToAppend = '<tbody>';
+                            for (key in res.data) {
+                                let payType = '';
+                                if (res.data[key].AcctID == "") {
+                                    payType = res.data[key].PayType;
+                                }
+                                if (res.data[key].Code == "") {
+                                    ActionToAppend += '<tr> <td><b> ' + res.data[key].PayType + '</b></td></tr>';
+                                }
+                                else {
+                                    ActionToAppend += '<tr>';
+                                    if (res.data[key].Code != "" && res.data[key].AcctID == "") {
+                                        ActionToAppend += '<td> <lable><b>' + res.data[key].PayType + '</b></lable></td>';
+                                        ActionToAppend += '<td class="text-align-right"><lable class="mr-2">' + res.data[key].SystemAmt.toFixed(2) + '</lable></td > ';
+                                        ActionToAppend += '<td class="text-align-right"><lable class="mr-2">' + res.data[key].NeyAmt.toFixed(2) + '</lable></td> ';
+                                        ActionToAppend += '<td class="text-align-right"><lable class="mr-2">' + res.data[key].AdjustmentAmt.toFixed(2) + '</lable></td > ';
+                                    }
+                                    else {
+                                        ActionToAppend += '<td> <lable>' + res.data[key].PayType + '</lable></td>';
+                                        ActionToAppend += '<td class="text-align-right"><lable class="mr-2">' + (res.data[key].SystemAmt == null ? 0.00 : res.data[key].SystemAmt.toFixed(2)) + '</lable></td> ';
+                                        ActionToAppend += '<td class="text-align-right"><lable class="mr-2">' + (res.data[key].NeyAmt == null ? 0.00 :  res.data[key].NeyAmt.toFixed(2)) + '</lable></td> ';
+                                        ActionToAppend += '<td class="text-align-right"><lable class="mr-2">' + (res.data[key].AdjustmentAmt == null ? 0.00 : res.data[key].AdjustmentAmt.toFixed(2)) + '</lable></td> ';
+                                    }
+                                }
+                                nettotal = parseFloat(nettotal) + parseFloat(res.data[key].NeyAmt == null ? 0.00 : res.data[key].NeyAmt);
+                                amttotal = parseFloat(amttotal) + parseFloat(res.data[key].SystemAmt == null ? 0.00 : res.data[key].SystemAmt);
+                                adjusttotal = parseFloat(adjusttotal) + parseFloat(res.data[key].AdjustmentAmt == null ? 0.00 : res.data[key].AdjustmentAmt);
+                            }
+                            ActionToAppend += '</tbody>';
+                            $("#CounterHistoryTable tbody").empty();
+                            $("#CounterHistoryTable").append(ActionToAppend);
+                            $("#nettotal").text(nettotal.toFixed(2));
+                            $("#amttotal").text(amttotal.toFixed(2));
+                            $("#adjusttotal").text(adjusttotal.toFixed(2)); 
+                            $("#printCounterCloseHistory").attr("onclick", "CloseCounterHistoryPrint('" + counterId + "','" + logintime + "','" + counterno + "','" + counterCloseId +"')");
+
+                            RemoveSkeleton($("#CounterHistoryTable").parent());
+                        }
+                        else {
+                            RemoveSkeleton($("#CounterHistoryTable").parent());
+                            notify("error", "Error", res.message);
+                        }
+                        //let actionLogData = {
+                        //    CompanyID: getEncryptedCompanyID(),
+                        //    PropertyID: gePropertyID(),
+                        //    AssociationID: floorId,
+                        //    UserID: getUserID(),
+                        //    PageURL: window.location.href,
+                        //    AssociationType_Term: 'FLOOR',
+                        //    OperationType_Term: 'DELETE',
+                        //    EntityName: 'pro_floor',
+                        //    APIName: `${baseURL}/Floor/DeleteFloor`,
+                        //    MethodName: 'pro_floor_Delete',
+                        //    OldJSON: JSON.stringify(item),
+                        //    Narration: 'Floor ' + floorNo + ' is Deleted'
+                        //}
+                        //actionLog(actionLogData);
+                        //hideLoader();
+                        //window.location.reload();
+                    }
+                    else {
+                        //hideLoader();
+                        RemoveSkeleton($("#CounterHistoryTable").parent());
+                        notify("error", "Error", res.message);
+                    }
+                }
+
+            },
+            error: function (err) {
+                //hideLoader();
+                RemoveSkeleton($("#CounterHistoryTable").parent());
+                notify("error", "Error", err.responseText);
+            }
+        });
+    }
+</script>

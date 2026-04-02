@@ -1,0 +1,93 @@
+﻿@model DBconnection.Model.RoleViewModel
+
+@{
+    ViewData["Title"] = "AddRole";
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item">
+            <a href="#">User Setup</a>
+        </li>
+        <li class="breadcrumb-item">
+            <a class="cursor-pointer" href="@Url.Action("Index", "role")">Role</a>
+        </li>
+        <li class="breadcrumb-item">Add</li>
+    </ol>
+</nav>
+
+
+<div class="content d-flex flex-column flex-column-fluid"
+     id="kt_content">
+    <div class="container-fluid">
+        <div class="caption font-dark pull-left d-flex">
+            <h1 class="main-header-name">Role Management</h1>
+        </div>
+
+        <div class="tab-content" id="nav-tabContent">
+            <div class="tab-pane fade show active" id="general" role="tabpanel" aria-labelledby="nav-home-tab">
+                <form id="frm_role" autocomplete="off" action="javascript:;">
+                    @Html.HiddenFor(c => c.roleModel.CompanyID)
+                    <div class="row mb-3">
+                        <div class="col-xl-2 col-lg-2 col-md-4 col-sm-4 col-4"> Role Code </div>
+                        <div class="col-xl-4 col-lg-10 col-md-8 col-sm-8 col-8">
+                            @Html.TextBoxFor(c => c.roleModel.RoleCode, new { @class = "input-field-custom", @placeholder = "Role Code", @id = "roleCode", @required = "required" })
+                            <span asp-validation-for="roleModel.RoleCode" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-xl-2 col-lg-2 col-md-4 col-sm-4 col-4"> Role Name </div>
+                        <div class="col-xl-4 col-lg-10 col-md-8 col-sm-8 col-8">
+                            @Html.TextBoxFor(c => c.roleModel.RoleName, new { @class = "input-field-custom", @placeholder = "Role Name", @id = "roleName", @required = "true" })
+                            <span asp-validation-for="roleModel.RoleName" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-xl-2 col-lg-2 col-md-4 col-sm-4 col-4"> Role Detail </div>
+                        <div class="col-xl-4 col-lg-10 col-md-8 col-sm-8 col-8">
+                            @Html.TextAreaFor(c => c.roleModel.RoleDetail, new { @class = "form-control", @placeholder = "Role Detail", @id = "roleDetail", @cols = 80, @rows = 5, @required = "required" })
+
+
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-xl-2 col-lg-2 col-md-4 col-sm-4 col-4"> User Type Term </div>
+                        <div class="col-xl-4 col-lg-10 col-md-8 col-sm-8 col-8">
+                            @Html.DropDownListFor(c => c.roleModel.UserType_Term, new SelectList(Model.userTypeTermList.Select(x => new { Value = x.TermName, Text = x.TermName }), "Value", "Text"), "Select User Type",
+    new { @required = "true", @id = "UserType_Term" })
+                            <span asp-validation-for="roleModel.UserType_Term" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-xl-2 col-lg-2 col-md-4 col-sm-4 col-4"> Role Type Term </div>
+                        <div class="col-xl-4 col-lg-10 col-md-8 col-sm-8 col-8">
+                            @Html.DropDownListFor(c => c.roleModel.RoleType_Term, new SelectList(Model.roleTypeTermList.Select(x => new { Value = x.TermName, Text = x.TermName }), "Value", "Text"), "Select Role Type",
+    new { @required = "true", @id = "RoleType_Term", @onchange = "changeRoleTypeTerm(this)" })
+                            <span asp-validation-for="roleModel.RoleType_Term" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3" id="roleWithRight"></div>
+
+                    <div class="row mb-3">
+                        <div class="col-6"></div>
+                        <div class="col-6  text-right">
+                            <button type="button" class="btn cstm-secondary" onclick="redirectToRoleList()">Cancel</button>
+                            <button type="button" class="btn cstm-primary " onclick="SaveRole()">Save</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+@section scripts
+    {
+    <script src="~/view_Js/Role.js"></script>
+}

@@ -1,0 +1,54 @@
+﻿@model DBconnection.Model.Warehouse
+<div class="modal-dialog mw-650px modal-dialog-centered">
+    <div class="modal-content">
+        <form id="frmWarehouse">
+            <div class="modal-header">
+                <h2 id="Add" class="modal-heading"><span>Add</span> | Warehouse</h2>
+                <h2 id="Edit" class="modal-heading"><span>Edit</span> | Warehouse</h2>
+
+                <div class="btn btn-sm btn-icon btn-active-color-primary popup-close-img">
+                    <span class="svg-icon svg-icon-1 " onclick="closeWarehouseModal()">
+                        <img src="~/media/local-images/icons/cancel_black.png" />
+                    </span>
+                </div>
+            </div>
+            @Html.HiddenFor(c => c.WarehouseID)
+            @Html.HiddenFor(c => c.CompanyID)
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+
+                        <div class="row mb-3">
+                            <div class="col-3">
+                                @Html.HiddenFor(c => c.WarehouseID)
+                                @Html.HiddenFor(c => c.CompanyID)
+                                <label class="label-custom" for="">Warehouse Name</label>
+                            </div>
+                            <div class="col-9">
+                                @Html.TextBoxFor(c => c.WarehouseName, new { @class = "input-field-custom", @required = "required" })
+                                @Html.ValidationMessageFor(c => c.WarehouseName, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                        <div class="row mb-3">
+                            <div class="col-3">
+                                <label class="label-custom" for="">Warehouse Detail</label>
+                            </div>
+                            <div class="col-9">
+                                @Html.TextAreaFor(c => c.WarehouseDetail, new { @class = "expense-textarea w-100", @rows = "4" })
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </form>
+        <div class="modal-footer">
+            <a class="btn cstm-secondary" onclick="closeWarehouseModal()">Cancel</a>
+            <button id="btn_save" type="button" class="btn btn-primary" onclick="SubmitForm();">Save</button>
+        </div>
+    </div>
+</div>

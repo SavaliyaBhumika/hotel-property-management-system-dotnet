@@ -1,0 +1,62 @@
+﻿@model List<DBconnection.Model.EmployeeModel>
+
+
+
+@if (Model != null && Model.Count > 0)
+{
+    <table id="employeetable" class="table table-dashboard dt-responsive nowrap" width="100%" cellspacing="0">
+        <thead>
+            <tr>
+                <th>Employee Name</th>
+                <th>Department Name</th>
+                <th>Designation Type</th>
+                <th>Contact#</th>
+                <th>System User</th>
+                <th>Marital Status</th>
+                <th class="action-width">Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model != null)
+            {
+                int iteration = 0;
+                foreach (var empItem in Model)
+                {
+            <tr>
+                @*<td>@iteration</td>*@
+                <td>@empItem.DisplayName</td>
+                <td>@empItem.DepartmentName</td>
+                <td>@empItem.Designation_Term</td>
+                <td>@empItem.MobileNo</td>
+                <td>@empItem.IsSystemUser</td>
+                <td>@empItem.MaritalStatu_Term</td>
+                <td class="text-align-right">
+                    <a class='btn table-btns table-update-button' onclick="editEmployee('@empItem.CompanyID',  '@empItem.EmployeeID')" ></a>
+
+                    <a class='btn table-btns table-delete-button' id="itemObject_@(iteration)" data-itemObject='@Html.Raw(Json.Serialize(empItem))' onclick="swtAlertDeleteEmployee(event, '@empItem.EmployeeID','@empItem.DisplayName','@empItem.UpdateLog',@iteration)"></a>
+                </td>
+            </tr>
+                    iteration = iteration + 1;
+                }
+            }
+        </tbody>
+    </table>
+
+}
+else
+{
+    <table id="dataNotFound" width="100%" cellspacing="0">
+        <tr>
+            <td>
+                <div class="no-reocrd-img " id="norecoadpage">
+                    <img src="~/media/Error-images/no-record-found.svg" />
+                </div>
+            </td>
+        </tr>
+    </table>
+}
+
+
+
+
+

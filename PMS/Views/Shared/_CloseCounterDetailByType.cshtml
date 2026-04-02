@@ -1,0 +1,77 @@
+﻿@model List<dynamic>
+<div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content" id="myModalContent">
+        <div class="modal-header p-3">
+            <h2 id="Add" class="modal-heading">Counter Detail By Type</h2>
+            <div class="btn btn-sm btn-icon btn-active-color-primary"
+                 style="height:25px; width:25px;">
+                <span class="svg-icon svg-icon-1 " onclick="closeCounterDetailModal()">
+                    <img src="~/media/local-images/icons/cancel_black.png" />
+                </span>
+            </div>
+        </div>
+
+        <div class="modal-body m-0 p-3 pl-4">
+            <div class="row">
+                <div class="col-1">
+                    <lable class="label-custom" for="">Type :</lable>
+                </div>
+                <div class="col-4">
+                    <lable id="counterType" class="label-custom" for=""></lable>
+                </div>
+                <div class="col-2 mb-3">
+                    <lable class="label-custom" for="">Account Name :</lable>
+                </div>
+                <div class="col-4 mb-3">
+                    <lable id="acctName" class="label-custom" for=""></lable>
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table id="CounterDetailTable" class="table table-dashboard dt-responsive nowrap" width="100%" cellspacing="0">
+                    <thead>
+                        <tr>
+                            <th>Book#</th>
+                            <th>Entry Date</th>
+                            <th>Association Type</th>
+                            <th>Receipt No</th>
+                            <th>Description</th>
+                            <th class="text-align-right"><lable class="mr-2">Amount</lable></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @{
+                            decimal amtTotal = 0m;
+                        }
+                        @{int iteration2 = 0;}
+                        @foreach (var item in Model)
+                        {
+                        <tr>
+                            <td>@Model[iteration2].BookNo</td>
+                            <td>@Model[iteration2].EntryDate.ToString("dd/MM/yyyy")</td>
+                            <td>@Model[iteration2].AssociationType_Term</td>
+                            <td>@Model[iteration2].ReceiptNo</td>
+                            <td>@Model[iteration2].Narration</td>
+                            <td class="text-align-right">
+                                @Model[iteration2].Amount.ToString("0.00")
+                            </td>
+                        </tr>
+
+                            amtTotal += decimal.Parse(Model[iteration2].Amount.ToString(), System.Globalization.NumberStyles.Any);
+
+                            iteration2 = iteration2 + 1;
+                        }
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td colspan="5" class="pl-1">Total</td>
+                            <td class="text-align-right"><lable class="mr-2">@amtTotal.ToString("0.00")</lable></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+            <div class="no-reocrd-img hide mt-10" id="norecoadpage">
+                <img src="~/media/Error-images/no-record-found.svg" />
+            </div>
+        </div>
+    </div>
+</div>

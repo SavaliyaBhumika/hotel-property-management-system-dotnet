@@ -1,0 +1,82 @@
+﻿@model List<DBconnection.Model.AccountModel>
+
+@{
+    @if (TempData.ContainsKey("ErrorMessage"))
+    {
+        <script type="text/javascript">
+            notify("error", "Error", @Html.Raw(Json.Serialize(TempData["ErrorMessage"].ToString())))
+        </script>
+    }
+}
+
+
+@if (Model != null && Model.Count > 0)
+{
+    <table id="accounttable" class="table table-dashboard dt-responsive nowrap" width="100%" cellspacing="0">
+        <thead>
+            <tr>
+                <th>Account Code</th>
+                <th>Account Name</th>
+                <th>Parent Account</th>
+                <th>Balance</th>
+                <th>Type</th>
+                <th>Status</th>
+                <th class="action-width">Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            @{
+                int iteration = 1;
+                foreach (var item in Model)
+                {
+            <tr>
+                <td>@iteration</td>
+                <td>@item.AccountCode</td>
+                <td>@item.AccountName</td>
+                <td>@item.CurrentBalance</td>
+                <td>@item.GroupName</td>
+                <td>@item.IsActive</td>
+                <td class="text-align-right">
+                    @*<a class='btn table-btns table-update-button' href="@Url.Action("EditItem", "Item", new { item.CompanyID, item.PropertyID, item.ItemID }) "></a>
+                    &nbsp;
+                    <a class='btn table-btns table-delete-button' onclick="DeleteItemByID( event,'@item.ItemID','@item.ItemName','@item.UpdateLog')"></a>*@
+                </td>
+            </tr>
+                    iteration = iteration + 1;
+                }
+            }
+        </tbody>
+    </table>
+
+}
+else
+{
+    <table id="dataNotFound" width="100%" cellspacing="0">
+        <tr>
+            <td>
+                <div class="no-reocrd-img " id="norecoadpage">
+                    <img src="~/media/Error-images/no-record-found.svg" />
+                </div>
+            </td>
+        </tr>
+    </table>
+}
+
+<script src="~/view_Js/Account.js"></script>
+<script type="text/Javascript">
+    $(document).ready(function () {
+        if ($("#accounttable").length) {
+            $("#accounttable").DataTable({
+                columnDefs: [
+                    { orderable: false, targets: 0 },
+                    { orderable: false, targets: -1 }
+                ]
+            });
+        }
+    });
+</script>
+
+
+
+
+

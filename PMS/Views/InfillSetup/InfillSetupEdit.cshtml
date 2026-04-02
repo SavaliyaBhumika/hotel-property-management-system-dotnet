@@ -1,0 +1,122 @@
+﻿@model DBconnection.Model.ProjectTermResultVM
+@{
+    ViewData["Title"] = "InfillSetupEdit";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item">
+            <a href="#">General Settings</a>
+        </li>
+        <li class="breadcrumb-item">
+            <a href="#">InfillSetup List</a>
+        </li>
+        <li class="breadcrumb-item">InfillSetupEdit</li>
+    </ol>
+</nav>
+
+<div class="content d-flex flex-column flex-column-fluid" id="kt_content">
+    <h1 class="main-header-name">Infill Setup</h1>
+
+    <div class="row mt-3">
+        <form id="ProjectTermForm" class="row">
+            @Html.HiddenFor(c => c.TermID)
+            @Html.HiddenFor(c => c.TermCategoryID)
+            @Html.HiddenFor(c => c.CompanyID)
+            @Html.HiddenFor(c => c.UpdateLog)
+            <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 mt-5">
+                <div class="border-div">
+                    @*<h2 class="header-with-bg">Address & Location</h2>*@
+                    <div class="row">
+                        <div class="col-xl-6 col-lg-6 col-md-6 col-sm-12 col-12">
+                            <div class="row mb-3">
+                                <div class="col-3">
+                                    <label class="label-custom" for="">TermCode</label>
+                                </div>
+                                <div class="col-9">
+                                    @Html.TextBoxFor(c => c.TermCode, new { @class = "input-field-custom" })
+                                    <span asp-validation-for="TermCode" class="text-danger"></span>
+                                    @*@Html.ValidationMessageFor(c => c.OperationType_Term)*@
+                                    @*<input class="input-field-custom" type="text" name="" id="" />*@
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-xl-6 col-lg-6 col-md-6 col-sm-12 col-12">
+                            <div class="row mb-3">
+                                <div class="col-3">
+                                    <label class="label-custom" for="">TermName</label>
+                                </div>
+                                <div class="col-9">
+                                    @Html.TextBoxFor(c => c.TermName, new { @class = "input-field-custom" })
+                                    <span asp-validation-for="TermName" class="text-danger"></span>
+                                    @*<input class="input-field-custom" type="text" name="" id="" />*@
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-xl-4 col-lg-4 col-md-4 col-sm-12 col-12">
+                            <div class="row mb-3">
+                                @*<div class="col-2">
+                                <label class="label-custom" for="">Term Name</label>
+                            </div>*@
+                                <div class="col-10">
+                                    @*@Html.TextBoxFor(c => c.projectteammodel.TermName, new { @class = "input-field-custom" })
+                                <span asp-validation-for="projectteammodel.TermName" class="text-danger"></span>*@
+                                    @*<input class="input-field-custom" type="text" name="" id="" />*@
+                                </div>
+                            </div>
+                        </div>
+
+
+                    </div>
+                </div>
+            </div>
+        </form>
+        <div class="footer-btn submit-btns mt-5">
+            <a class="btn cstm-secondary" href="/InfillSetup/InfillSetupList/">Cancel</a>
+            <button id="btn_save" class="btn cstm-primary" onclick="submitform()">Save</button>
+        </div>
+    </div>
+
+</div>
+@section scripts {
+
+    <script type="text/javascript">
+
+        function submitform() {
+            if ($("#ProjectTermForm").valid()) {
+                //   let formData = objectToFormData(input);
+                var form = $("#ProjectTermForm")[0];
+                var input = new FormData(form);
+                //CompanyID: 'c64492ec-b9ff-11eb-9273-1866da8a03e9';
+                input.append('CompanyID', 'c64492ec-b9ff-11eb-9273-1866da8a03e9');
+
+                $.ajax({
+                    // enctype: 'multipart/form-data',
+                    url: "/InfillSetup/UpdateProjectTerm",
+                    type: "POST",
+                    dataType: 'json',
+                    data: input,
+                    processData: false,
+                    contentType: false,
+                    cache: false,
+                    success: function (res) {
+                        if (res.success) {
+                            setSession(res.data);
+                            window.location.href = "/InfillSetup/InfillSetupList";
+                        }
+                        else {
+                            notify("error", "Error", res.message);
+                        }
+                    },
+                    error: function (err) {
+                    }
+                });
+            }
+        }
+
+        function resetForm() {
+
+        }
+    </script>
+}

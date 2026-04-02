@@ -1,0 +1,594 @@
+﻿
+@{
+    ViewData["Title"] = "DepositLegerList";
+    Layout = "~/Views/Shared/_ReservationHeaderMenu.cshtml";
+}
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+<div class="content d-flex flex-column flex-column-fluid">
+    <div class="container-fluid">
+        <div class="caption font-dark pull-left d-flex">
+            <h1 class="main-header-name">Deposit List</h1>
+        </div>
+
+        <div class="container-fluid pt-4">
+            <div class="position-relative">
+
+                <div class="row mx-0">
+                    @*<div class="col-4 grid-with2-gap px-2 mi-3">
+                            <input class="input-field-listing-date datepicker" type="text" placeholder="start" name="startDate" id="startDate">
+
+                               <input class="input-field-listing-date datepicker" type="text" placeholder="End" name="EndDate" id="EndDate">
+
+                        </div>*@
+                    @*<div class="col-2 px-2">
+                        </div>*@
+                    @*<div class="col-2 px-2">
+                            @Html.DropDownList("ddlAcct", new SelectList(ViewBag.AccountList, "AcctID", "DisplayName"), "Select Account", new { @class = "required" })
+                        </div>*@
+                    <div class="col-2 px-2">
+                        @Html.DropDownList("ddlRes", new SelectList(ViewBag.reservationList, "ReservationID", "ReservationNo"), "Select Reservation", new { @class = "fselect-menu", @data_live_search = "true", @data_live_search_placeholder = "Search" })
+
+                    </div>
+                    <div class="col-2 px-2">
+                        @Html.DropDownList("ddlMember", new SelectList(ViewBag.memberList, "MemberID", "DisplayName"), "Select Member", new { @class = "required" })
+
+                    </div>
+                    @*<div class="col-2 px-2">
+                            @Html.DropDownList("ddlDeposit", new SelectList(ViewBag.depositList, "DepositID", "DepositName"), "Select Deposit", new { @class = "required" })
+                        </div>*@
+                    <div class="col-2 px-2">
+                        <input class="input-field-listing-date datepicker" type="text" placeholder="StartDate" name="startDate" id="startDate">
+                    </div>
+
+                    <div class="col-2 px-2">
+                        <input class="input-field-listing-date datepicker" type="text" placeholder="EndDate" name="EndDate" id="EndDate">
+                    </div>
+                    <div class="col-2 px-2">
+                        <button onclick="Search();" class="btn btn-primary searching-btns">
+                            <img src="~/media/local-images/icons/search-white-icon.svg" />
+                        </button>
+                        <button onclick="fnClearSearch();" class="btn btn-primary searching-btns">
+                            <img src="~/media/local-images/icons/rotate-icon.svg" />
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="position-relative">
+                <div class="row mx-0">
+                    @*<div class="col-2 pt-2 px-2">
+                            @Html.DropDownList("ddlMOP", new SelectList(ViewBag.MOP, "TermName", "TermName"), "MOP", new { @onchange = "fnddlMOPChange();", @required = "required", @class = "required" })
+                        </div>*@
+                    @*<div class="col-2 pt-2  px-2">
+                            <select name="ddlPaymentAcct" id="ddlPaymentAcct">
+                                <option value="">Payment Acct</option>
+                            </select>
+                        </div>*@
+                    @*<div class="col-2 pt-2 ml-3  px-2">
+                            <input class="input-field-listing-date datepicker" type="text" placeholder="StartDate" name="startDate" id="startDate">
+                        </div>
+
+                        <div class="col-2 pt-2 ml-3  px-2">
+                            <input class="input-field-listing-date datepicker" type="text" placeholder="EndDate" name="EndDate" id="EndDate">
+                        </div>
+                        <div class="col-2 pt-2  px-2">
+                            <button onclick="Search();" class="btn btn-primary searching-btns">
+                                <img src="~/media/local-images/icons/search-white-icon.svg" />
+                            </button>
+                            <button onclick="fnClearSearch();" class="btn btn-primary searching-btns">
+                                <img src="~/media/local-images/icons/rotate-icon.svg" />
+                            </button>
+                        </div>*@
+                </div>
+
+
+            </div>
+            <div class="container-fluid p-0">
+                <div class="table-responsive min-height-for-table-with-actionmenu mt-3">
+                    <table id="depositListTable" class="table table-dashboard dt-responsive nowrap tableWithLessHeightForRow">
+                        <thead>
+                            <tr>
+                                <th>ReservationNo#</th>
+                                <th>Date</th>
+                                <th>Room#</th>
+                                <th>Room Type</th>
+                                <th>Member Name</th>
+                                <th>TotalDeposit</th>
+                                <th>CollectDeposit</th>
+                                <th>DueDeposit</th>
+                                <th>Transferred</th>
+                                <th>Refund</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal" id="modalReservationDeposit" role="dialog" data-backdrop="false" data-keyboard="false">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content">
+            <form action="javascript:;" id="frmDeposit" name="frmDeposit">
+                <!-- Modal Header -->
+                <div class="modal-header">
+                    <h4 class="modal-title">Add Deposit</h4>
+                    <button type="button" class="close" data-dismiss="modal"><img src="~/media/local-images/icons/cancel_black.png" /></button>
+                </div>
+                <!-- Modal body -->
+                <div class="modal-body">
+                    @Html.Partial("~/Areas/frontdesk/Views/Reservation/_ReservationDeposit.cshtml")
+                </div>
+                <!-- Modal footer -->
+                <div class="modal-footer">
+                    <button type="button" id="btn_res_deposit_save" class="btn btn-primary" onclick="fnCallSaveDepositFunctionFromBasePageWithPara();">Save</button>
+                </div>
+            </form>
+        </div>
+        @*<a href="~/Areas/frontdesk/Views/Reservation/_ReservationDeposit.cshtml">~/Areas/frontdesk/Views/Reservation/_ReservationDeposit.cshtml</a>*@
+    </div>
+</div>
+<div class="modal fade" id="DepositModel" role="dialog" data-backdrop="false"></div>
+
+
+<script type="text/javascript">
+    let baseURL = getBaseURL();
+    let tokenvalue = getToken();
+    let dataObject = [];
+
+    $(document).ready(function () {
+        $('#ddlRes').select2();
+        $('#ddlMember').select2();
+
+        $('.datepicker').datepicker({
+            format: getDateFormat(),
+            todayHighlight: true,
+            weekStart: 0,
+            autoclose: true,
+            multidate: false,
+            minView: 2,
+            pickTime: false,
+        });
+
+        DepositLegerListTable();
+    });
+    function fnClearSearch() {
+        $("#ddlAcct").val("")
+        $("#ddlRes").val("")
+        $("#ddlMember").val("")
+        $("#ddlDeposit").val("")
+        $("#ddlMOP").val("")
+        $("#ddlPaymentAcct").val("")
+    }
+
+    function Search() {
+        //let dateRange = $('#startDate').val();
+        //let selectedDate = dateRange.split('-');
+        var startdate = $('#startDate').val()
+        var enddate = $('#EndDate').val()
+
+        // var MOPAcctID = $("#ddlAcct").val()
+        var reservationId = $("#ddlRes").val()
+        var memberId = $("#ddlMember").val()
+        //var depositId = $("#ddlDeposit").val()
+        //var mop = $("#ddlMOP").val()
+        //var paymentacc = $("#ddlPaymentAcct").val()
+        DepositLegerListTable(reservationId, memberId, startdate, enddate)
+    }
+
+
+    function fnddlMOPChange() {
+        $("#ddlPaymentAcct").empty();
+        $("#ddlPaymentAcct").append("<option value=''>Payment Acct</option>");
+        if ($("#ddlMOP").val() !== "") {
+            let input = {
+                MOP_Term: $("#ddlMOP").val(),
+                CompanyID: ""
+            }
+            $.ajax({
+                type: "POST",
+                data: JSON.stringify(input),
+                url: `${getBaseURL()}/Account/GetListByMOP`,
+                contentType: "application/json;charset=utf-8",
+                dataType: "json",
+                headers: {
+                    'Authorization': 'Bearer ' + getToken()
+                },
+                success: function (data) {
+                    if (data.statusCode === 401) {
+                        UnAuthorized();
+                    }
+                    else if (data.success) {
+                        if (data.data.length > 0) {
+                            for (key in data.data) {
+                                $("#ddlPaymentAcct").append("<option value='" + data.data[key].acctID + "'>" + data.data[key].accountName + "</option>");
+                            }
+                        }
+                    }
+                },
+                error: function (response) {
+                    notify("error", "Error", response.message);
+                }
+            });
+        }
+    }
+
+    function DepositLegerListTable(reservationId, memberId, startdate, enddate) {
+        BindSkeleton('line', $("#depositListTable").parent());
+        $('#depositListTable').DataTable().clear().destroy();
+        let data = {
+            CompanyID: getEncryptedCompanyID(),
+            PropertyID: gePropertyID(),
+            ReservationID: reservationId,
+            MemberID: memberId,
+            StartDate: startdate,
+            EndDate: enddate
+        }
+        $.ajax({
+            type: "POST",
+            data: JSON.stringify(data),
+            url: `${baseURL}/FrontDeskReport/DepositStatement`,
+            contentType: "application/json;charset=utf-8",
+            dataType: "json",
+            headers: {
+                'Authorization': 'Bearer ' + tokenvalue
+            },
+
+            success: function (data) {
+                if (data.statusCode == 401) {
+                    UnAuthorized();
+                }
+                else {
+                    RemoveSkeleton($("#depositListTable").parent());
+
+                    if (data != null && data.data.length > 0) {
+
+                        var dataArray = [];
+                        for (key in data.data) {
+                            dataObject = data.data;
+                            var dueDeposit = (data.data[key].TotalDeposit - data.data[key].Amt);
+
+                            var ActionToAppend = "";
+
+                            if (dueDeposit >= 0) {
+                                ActionToAppend += '<div class="dropdown dropleft show">';
+                                ActionToAppend += '<a class="btn action-dropdown-btn p-0" href = "#" role = "button" id = "dropdownMenuLink" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">';
+                                ActionToAppend += '<img src="../../media/local-images/icons/option-menu-icon.svg" />';
+                                ActionToAppend += '</a>';
+                                ActionToAppend += '<div class="dropdown-menu action-dropdown dropdown-actionMenu" aria-labelledby="dropdownMenuLink" >';
+                                ActionToAppend += '<ul>';
+                                //ActionToAppend += '<li><a href="javascript:;" onclick=openDepositModal("Refund",\'' + data.data[key].BookID + '\')><img src="/media/local-images/icons/void-icon.svg" />Deposit Refund</a></li>';
+                                //ActionToAppend += '<li><a href="javascript:;" id = "itemObject_' + key + '" data - itemObject=' + JSON.stringify(data.data[key].trim) + ' onclick=openDepositModal("Refund",\'' + data.data[key].BooKID + '\',\'' + data.data[key].Deposit + '\',\'' + key + '\')><img src="/media/local-images/icons/void-icon.svg" />Deposit Refund</a></li>';
+                                ActionToAppend += '</ul>';
+                                ActionToAppend += '<ul>';
+                               // ActionToAppend += '<li><a href="javascript:;"onclick=openDepositModal("Transfer",\'' + data.data[key].BookID + '\')><img src="/media/local-images/icons/discount-icon.svg" />Deposit Transfer</a></li>';
+                                ActionToAppend += '</ul>';
+                                ActionToAppend += '<ul>';
+                                ActionToAppend += '<li><a href="javascript:;"onclick=fnOpenmodalReservationDeposit(\'' + data.data[key].RoomTypeID + '\',\'' + data.data[key].ReservationID + '\')><img src="/media/local-images/icons/discount-icon.svg" />Deposit</a></li>';
+                                ActionToAppend += '</ul>';
+                                ActionToAppend += '</div>';
+                                ActionToAppend += '</div >';
+                            }
+                            else if (data.data[key].Transferred + data.data[key].Refund != data.data[key].TotalDeposit) {
+                                ActionToAppend += '<div class="dropdown dropleft show">';
+                                ActionToAppend += '<a class="btn action-dropdown-btn p-0" href = "#" role = "button" id = "dropdownMenuLink" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">';
+                                ActionToAppend += '<img src="../../media/local-images/icons/option-menu-icon.svg" />';
+                                ActionToAppend += '</a>';
+                                ActionToAppend += '<div class="dropdown-menu action-dropdown dropdown-actionMenu" aria-labelledby="dropdownMenuLink" >';
+                                ActionToAppend += '<ul>';
+                               // ActionToAppend += '<li><a href="javascript:;" onclick=openDepositModal("Refund",\'' + data.data[key].BookID + '\')><img src="/media/local-images/icons/void-icon.svg" />Deposit Refund</a></li>';
+                                ActionToAppend += '</ul>';
+                                ActionToAppend += '<ul>';
+                                //ActionToAppend += '<li><a href="javascript:;"onclick=openDepositModal("Transfer",\'' + data.data[key].BookID + '\')><img src="/media/local-images/icons/discount-icon.svg" />Deposit Transfer Collect</a></li>';
+                                ActionToAppend += '</ul>';
+                                ActionToAppend += '<ul>';
+                                ActionToAppend += '<li><a href="javascript:;"onclick=fnOpenmodalReservationDeposit(\'' + data.data[key].RoomTypeID + '\',\'' + data.data[key].ReservationID + '\')><img src="/media/local-images/icons/discount-icon.svg" />Deposit Collect</a></li>';
+                                ActionToAppend += '</ul>';
+                                ActionToAppend += '</div>';
+                                ActionToAppend += '</div >';
+                            }
+
+                            dataArray.push({
+                                "ReservationNo": data.data[key].ReservationNo,
+                                "EntryDate": data.data[key].EntryDate,
+                                "RoomNo": data.data[key].RoomNo,
+                                "RoomTypeName": data.data[key].RoomTypeName,
+                                "MemberName": data.data[key].MemberName,
+                                "TotalDeposit": data.data[key].TotalDeposit,
+                                "Amt": data.data[key].Amt,
+                                "dueDeposit": dueDeposit.toFixed(),
+                                "Transferred": data.data[key].Transferred,
+                                "Refund": data.data[key].Refund,
+                                "Action": ActionToAppend
+                            });
+
+                        }
+
+                        $('#depositListTable').DataTable({
+                            data: dataArray,
+                            columns: [
+                                { "data": "ReservationNo" },
+                                {
+                                    "data": "EntryDate", "name": "EntryDate",
+                                    "render": function (data) {
+                                        var EntryDate = "";
+                                        if (data == null) {
+                                            EntryDate = "";
+                                        }
+                                        else {
+                                            EntryDate = $.fn.datepicker.DPGlobal.formatDate(new Date(data.split("T")[0]), getDateFormat(), "en");
+                                        }
+                                        return EntryDate;
+                                    }
+                                },
+                                { "data": "RoomNo" },
+                                { "data": "RoomTypeName" },
+                                { "data": "MemberName" },
+                                { "data": "TotalDeposit" },
+                                { "data": "Amt" },
+                                { "data": "dueDeposit" },
+                                { "data": "Transferred" },
+
+                                { "data": "Refund" },
+                                {
+                                    "data": "Action",
+                                    className: "text-align-right",
+
+                                    orderable: false
+                                }
+                            ],
+                            retrieve: true,
+                        });
+                    }
+                    else {
+                        $('#DepositDatatable').hide();
+
+                        $('#norecoadpage').removeClass('hide');
+                    }
+                }
+            },
+            error: function (response) {
+                RemoveSkeleton($("#DepositDatatable").parent());
+                notify("error", "Error", response.message);
+
+            }
+        });
+    }
+
+
+    function openDepositModal(type, BooKID) {
+        if (getCounterID() == '' || getCounterID() == null) {
+            notify("error", "Error", "Please Login With Counter");
+            return false;
+        }
+        var rowdata = dataObject.filter(c => c.BookID == BooKID);
+
+        var coldes = parseFloat((rowdata[0].Amt == '') ? 0.00 : rowdata[0].Amt);
+        //var dueDeposit = (rowdata[0].TotalDeposit - coldes);
+        var duedes = rowdata[0].TotalDeposit - rowdata[0].Refund;
+        rowdata.totalDeposit = duedes;
+        rowdata.Payment = rowdata[0].Amt;
+        var inputData = {
+            'BookId': rowdata[0].BookID,
+            'BookNo': rowdata[0].BookNo,
+            'Narration': rowdata[0].Narration,
+            'EntryDate': rowdata[0].EntryDate,
+            'Payment': rowdata[0].Amt,
+            'TotalDeposit': duedes,
+        };
+        $.ajax({
+            type: "POST",
+            url: `/frontdesk/folio/FolioDepositModelPopup?${$.param({ "token": tokenvalue, "folioDetail": JSON.stringify(inputData), "type": type })}`,
+            //contentType: "application/json;charset=utf-8",
+            //datatype: "json",
+            success: function (data) {
+                $('#DepositModel').html(data);
+                $("#DepositModel").modal('show');
+                if (type == 'Refund') {
+                    $('#RefundDatatable').DataTable({
+                        paging: false,
+                        searching: false,
+                        ordering: false,
+                        info: false,
+                        retrieve: true,
+                        columnDefs: [
+                            { targets: [-1], className: "text-align-right" },
+                        ],
+                    });
+                }
+                else if (type == 'Transfer') {
+                    $('#TransferDatatable').DataTable({
+                        paging: false,
+                        searching: false,
+                        ordering: false,
+                        info: false,
+                        retrieve: true,
+                        columnDefs: [
+                            { targets: [-1], className: "text-align-right" },
+                        ],
+                    });
+                }
+            },
+            error: function () {
+                notify("error", "Error", "Content Load Fail");
+            }
+        });
+    }
+
+    function folioPaymentMOPChange() {
+        $("#depositAcct").empty();
+        $("#depositAcct").append("<option value=''>Payment Acct</option>");
+        if ($("#depositMOP").val() !== "") {
+            let input = {
+                MOP_Term: $("#depositMOP").val(),
+                CompanyID: ""
+            }
+            $.ajax({
+                type: "POST",
+                data: JSON.stringify(input),
+                url: `${getBaseURL()}/Account/GetListByMOP`,
+                contentType: "application/json;charset=utf-8",
+                dataType: "json",
+                headers: {
+                    'Authorization': 'Bearer ' + getToken()
+                },
+                success: function (data) {
+                    if (data.success) {
+                        if (data.data.length > 0) {
+                            for (key in data.data) {
+                                $("#depositAcct").append("<option value='" + data.data[key].acctID + "'>" + data.data[key].accountName + "</option>");
+                            }
+                        }
+                    }
+                },
+                error: function (response) {
+                    notify("error", "Error", response.message);
+                }
+            });
+        }
+    }
+
+    function SaveDepositTransaction(type, bookId) {
+        if (getCounterID() == '' || getCounterID() == null) {
+            notify("error", "Error", "Please Login With Counter");
+            return false;
+        }
+
+        if ($("#depositMOP").val() == "" && $("#depositAcct").val() == "") {
+            notify("error", "Error", "Please Select MOP and Account Type");
+            return false;
+        }
+
+        let data = '';
+        let url = '';
+        if (type == 'Refund') {
+            if ($("#RefundAmt").val() == 0) {
+                notify("error", "Error", "Amount Should not be Zero");
+                return false;
+            }
+            data = {
+                DepositBookID: bookId,
+                CompanyID: getCompanyID(),
+                PropertyID: gePropertyID(),
+                ReservationID: $("#ReservationId").val(),
+                FolioID: $("#FolioId").val(),
+                MemberID: $("#MemberId").val(),
+                CounterID: getCounterID(),
+                Amt: $("#RefundAmt").val(),
+                UserID: getUserID(),
+                PaymentAcctID: $("#depositAcct").val(),
+                MOP_Term: $("#depositMOP").val(),
+            }
+            url = `${baseURL}/ReservationTransaction/DepositRefund`;
+            actionLogData = {
+                CompanyID: getEncryptedCompanyID(),
+                PropertyID: gePropertyID(),
+                AssociationID: bookId,
+                UserID: getUserID(),
+                PageURL: window.location.href,
+                AssociationType_Term: 'REFUND',
+                OperationType_Term: 'UPDATE',
+                EntityName: 'acct_DepositRefund',
+                APIName: `${baseURL}/ReservationTransaction/DepositRefund`,
+                MethodName: 'acct_DepositRefund',
+                NewJSON: JSON.stringify(data),
+                Narration: 'Refund for  ' + $('#folioName').text() + ''
+            }
+        }
+        else if (type == 'Transfer') {
+            if ($("#transferAmt").val() == 0) {
+                notify("error", "Error", "Amount Should not be Zero");
+                return false;
+            }
+            data = {
+                DepositBookID: bookId,
+                CompanyID: getCompanyID(),
+                PropertyID: gePropertyID(),
+                ReservationID: $("#ReservationId").val(),
+                FolioID: $("#FolioId").val(),
+                MemberID: $("#MemberId").val(),
+                CounterID: getCounterID(),
+                Amt: $("#transferAmt").val(),
+                UserID: getUserID(),
+            }
+            url = `${baseURL}/ReservationTransaction/DepositTransferred`;
+            actionLogData = {
+                CompanyID: getEncryptedCompanyID(),
+                PropertyID: gePropertyID(),
+                AssociationID: bookId,
+                UserID: getUserID(),
+                PageURL: window.location.href,
+                AssociationType_Term: 'TRANSFER',
+                OperationType_Term: 'UPDATE',
+                EntityName: 'acct_DepositTransferred',
+                APIName: `${baseURL}/ReservationTransaction/DepositTransferred`,
+                MethodName: 'acct_DepositTransferred',
+                NewJSON: JSON.stringify(data),
+                Narration: 'Deposit Transfer for  ' + $('#folioName').text() + ''
+            }
+        }
+
+        $.ajax({
+            type: "POST",
+            data: JSON.stringify(data),
+            url: url,
+            contentType: "application/json;charset=utf-8",
+            dataType: "json",
+            headers: {
+                'Authorization': 'Bearer ' + tokenvalue
+            },
+            beforeSend: function () {
+                showSwitchDashboardSpinner('#btn_deposit_refund');
+            },
+            success: function (data) {
+                if (data.statusCode == 401) {
+                    UnAuthorized();
+                }
+                else if (data.success) {
+                    hideSpinner('#btn_deposit_refund');
+                    notify("success", "Success", data.message);
+                    $('#DepositModel').modal('hide');
+                    GetFolioDetail();
+                    DepositLegerListTable();
+                    //GetTransactionList(firstDate, lastDate);
+                    actionLog(actionLogData);
+                }
+                else {
+                    notify("error", "Error", data.message);
+                    hideSpinner('#btn_deposit_refund');
+                }
+            },
+            error: function (res) {
+                notify("error", "Error", res.message);
+                hideSpinner('#btn_deposit_refund');
+            }
+        });
+    }
+    function fnOpenmodalReservationDeposit(RoomTypeID, ReservationID) {
+        let input = {
+            CompanyID: "",
+            PropertyID: "",
+            RoomTypeID: RoomTypeID,
+            PageNum: 1,
+            PageSize: 1500
+        };
+        BindAllDepositList(input);
+        $("#modalReservationDeposit").modal();
+        fnGetReservationDepositList({
+            CompanyID: "",
+            PropertyID: "",
+            ReservationID: ReservationID,
+            MemberID: "",
+            FolioID: "",
+            TransactionType_Term: "Deposit Received"
+        });
+    }
+    function fnCallSaveDepositFunctionFromBasePageWithPara() {
+        if ($("#Reservation_ReservationID").val() !== "" && $("#Reservation_MemberID").val() !== "" && $("#Reservation_MemberFolioID").val() !== "") {
+            fnSaveDeposit($("#Reservation_ReservationID").val(), $("#Reservation_MemberFolioID").val(), $("#Reservation_MemberID").val(), $("#Reservation_ReservationNo").val());
+        }
+    }
+
+</script>

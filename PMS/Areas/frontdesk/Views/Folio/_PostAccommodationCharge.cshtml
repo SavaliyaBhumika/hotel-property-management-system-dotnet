@@ -1,0 +1,140 @@
+﻿
+@model List<dynamic>
+<style>
+    .labelColor {
+        color: #007bff;
+        text-decoration: none;
+        background-color: transparent;
+    }
+</style>
+<div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content" id="myModalContent">
+        <div class="modal-header p-3">
+            <h2 id="Add" class="modal-heading">Post Room Charges</h2>
+            <div class="btn btn-sm btn-icon btn-active-color-primary"
+                 style="height:25px; width:25px;">
+                <span class="svg-icon svg-icon-1 " onclick="closePostAccomodationModal()">
+                    <img src="~/media/local-images/icons/cancel_black.png" />
+
+                </span>
+            </div>
+        </div>
+
+        <div class="modal-body m-0 p-3 pl-4">
+            <div class="row">
+                <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                    @if (Model.Count != 0)
+                    {
+                        <div class="row mb-3">
+                            <div class="col-2">
+                                <label class="label-custom" for="">RES#</label>
+                            </div>
+                            <div class="col-4">
+                                <label class="label-custom" for="">@Model[0].ReservationNo</label>
+                            </div>
+                            <div class="col-2">
+                                <label class="label-custom" for="">Room#</label>
+                            </div>
+                            <div class="col-4">
+                                <label class="label-custom" for="">@Model[0].RoomNo</label>
+                            </div>
+                            <div class="col-2">
+                                <label class="label-custom" for="">Guest Name #</label>
+                            </div>
+                            <div class="col-4">
+                                <label class="label-custom" for="">@Model[0].DisplayName</label>
+                            </div>
+                            <div class="col-2">
+                                <label class="label-custom" for="">Date #</label>
+                            </div>
+                            <div class="col-4">
+                                <label class="label-custom" for=""><span data-convert-date="@Model[0].ActualCheckInDate">@Model[0].ActualCheckInDate</span> - <span data-convert-date="@Model[0].CheckOutDate">@Model[0].CheckOutDate</span></label>
+                            </div>
+                        </div>
+                    }
+
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table id="PostAccomodation" class="table table-dashboard dt-responsive nowrap" width="100%" cellspacing="0">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Discount</th>
+                            <th>Amount</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @{int iteration1 = 0;}
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td data-convert-date="@Model[iteration1].BlockDate">@Model[iteration1].BlockDate</td>
+                                <td>
+                                    @Model[iteration1].DiscountAmt.ToString("0.00")
+                                </td>
+                                <td>
+                                    @Model[iteration1].RoomRate.ToString("0.00")
+                                </td>
+                                <td>
+                                    <span class="labelColor" id="postlabel_@iteration1"><a class="cursor-pointer" onclick="postAccomodation('@ViewBag.reservationId','@ViewBag.counterId','@Model[iteration1].ResBlockDateRateID','@iteration1')">Post</a></span>
+                                </td>
+                            </tr>
+                            iteration1 = iteration1 + 1;
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    function postAccomodation(reservationId, counterId, resBlockDateRateID, rowId) {
+        let input = {
+            ReservationID: reservationId,
+            CounterID: counterId,
+            ResBlockDateRateID: resBlockDateRateID
+        }
+
+        $.ajax({
+            type: "POST",
+            data: JSON.stringify(input),
+            url: `${getBaseURL()}/ReservationTransaction/PostAccommodationCharge`,
+            contentType: "application/json;charset=utf-8",
+            dataType: "json",
+            headers: {
+                'Authorization': 'Bearer ' + getToken()
+            },
+            success: function (data) {
+                if (data.success) {
+                    $('#postlabel_' + rowId + '').text('Posted');
+                    $('#postlabel_' + rowId + '').removeClass('labelColor');
+                    notify("success", "Success", data.message);
+                    if (window.location.pathname.toUpperCase() === "/FRONTDESK/FOLIO/VIEWFOLIO") {
+                        GetFolioDetail();
+                    }
+                    else if (window.location.pathname.toUpperCase() === "/FRONTDESK/DASHBOARD/INDEX") {
+                        var todayDate = $.fn.datepicker.DPGlobal.formatDate(new Date(), getDateFormat(), "en")
+                        DepartureList(todayDate, "");
+                        DepartureList($("#datesValue").val(), "#arrival-departure-popup");
+                    }
+                    else if (window.location.pathname.toUpperCase() === "/FRONTDESK/CHECKOUT/LIST") {
+                        var todayNewDate = $.fn.datepicker.DPGlobal.formatDate(new Date(), getDateFormat(), "en")
+                        checkOutDepartureList(todayNewDate);
+                    }
+                    else if (window.location.pathname.toUpperCase() === "/FRONTDESK/FOLIO/LIST") {
+                        fnSearch();
+                    }
+                }
+                else {
+                    notify("error", "Error", data.message);
+                }
+
+            },
+            error: function (response) {
+                notify("error", "Error", response.message);
+            }
+        });
+    }
+</script>

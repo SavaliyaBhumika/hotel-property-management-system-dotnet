@@ -1,0 +1,171 @@
+﻿
+<div class="modal-dialog modal-xl modal-dialog-centered" style="max-width:1400px !important">
+    <div class="modal-content" id="myModalContent">
+        <div class="modal-header p-3">
+            @if (@ViewBag.type == "Void")
+            {
+                <h2 id="Add" class="modal-heading">Void</h2>
+            }
+            else if (@ViewBag.type == "Discount")
+            {
+                <h2 id="Add" class="modal-heading">Discount</h2>
+            }
+            else if (@ViewBag.type == "OverRide")
+            {
+                <h2 id="Add" class="modal-heading">OverRide</h2>
+            }
+            <div class="btn btn-sm btn-icon btn-active-color-primary"
+                 style="height:25px; width:25px;">
+                <span class="svg-icon svg-icon-1 " onclick="closeTransactionActionModal()">
+                    <img src="~/media/local-images/icons/cancel_black.png" />
+
+                </span>
+            </div>
+        </div>
+        <div class="modal-body m-0 p-3 pl-4">
+            <div class="table-responsive">
+                @if (@ViewBag.type == "Void")
+                {
+                    <table id="voidDatatable" class="table table-dashboard dt-responsive nowrap" width="100%" cellspacing="0">
+                        <thead>
+                            <tr>
+                                <th>Book#</th>
+                                <th>Entry Date</th>
+                                <th class="width-60px">Narration</th>
+                                <th>Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>@ViewBag.FolioDetail.BookNo</td>
+                                <td data-convert-date="@ViewBag.FolioDetail.EntryDate">
+                                    @ViewBag.FolioDetail.EntryDate
+                                </td>
+                                <td>
+                                    @ViewBag.FolioDetail.Narration
+                                </td>
+                                <td>
+                                    @ViewBag.FolioDetail.Charge
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                }
+                else if (@ViewBag.type == "Discount")
+                {
+                    <table id="DiscountDatatable" class="table table-dashboard dt-responsive nowrap" width="100%" cellspacing="0">
+                        <thead>
+                            <tr>
+                                <th>Book#</th>
+                                <th>Entry Date</th>
+                                <th class="width-60px">Narration</th>
+                                <th>Amount</th>
+                                <th>Given Disc.</th>
+                                <th>Discounted</th>
+                                <th>Discount Type</th>
+                                <th class="width-100px">Amount</th>
+                                <th>Discount Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>@ViewBag.FolioDetail.BookNo</td>
+                                <td data-convert-date="@ViewBag.FolioDetail.EntryDate">
+                                    @ViewBag.FolioDetail.EntryDate
+                                </td>
+                                <td>
+                                    @ViewBag.FolioDetail.Narration
+                                </td>
+                                <td>
+                                   @ViewBag.FolioDetail.Charge
+                                </td>
+                                <td>@ViewBag.FolioDetail.DiscountAmt</td>
+                                <td>
+                                    <label id="discount">@ViewBag.FolioDetail.ActualAmt</label>
+                                </td>
+                                <td class="replace-section-data-for-discount ">
+                                    <label class='switch' onclick="checkAmount()">
+                                        <input type="checkbox" id="discountType" checked="checked" />
+                                        <span class='slider round'>
+                                            <img class="inr-image" src="~/media/local-images/icons/inr-symbol.svg" />
+                                            <img class="percentage-image" src="~/media/local-images/icons/percentage-symbol.svg" />
+                                        </span>
+                                    </label>
+                                </td>
+                                <td>
+                                    <input type="number" id="discamount" class="input-field-custom" onkeyup="checkAmount()" />
+                                </td>
+                                <td>
+                                    <label id="discountAmt">0</label>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                }
+                else if (@ViewBag.type == "OverRide")
+                {
+                    <table id="overRideDatatable" class="table table-dashboard dt-responsive nowrap" width="100%" cellspacing="0">
+                        <thead>
+                            <tr>
+                                <th>Book#</th>
+                                <th>Entry Date</th>
+                                <th class="width-60px">Narration</th>
+                                <th>Amount</th>
+                                <th>Override</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>@ViewBag.FolioDetail.BookNo</td>
+                                <td data-convert-date="@ViewBag.FolioDetail.EntryDate">
+                                    @ViewBag.FolioDetail.EntryDate
+                                </td>
+                                <td>
+                                    @ViewBag.FolioDetail.Narration
+                                </td>
+                                <td>
+                                    @ViewBag.FolioDetail.Charge
+                                </td>
+                                <td>
+                                    <input type="number" id="amount" class="input-field-custom" />
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                }
+
+            </div>
+            <div class="row mt-3">
+                <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                    <div class="row mb-3">
+                        <div class="col-2">
+                            <label class="label-custom" for="">Note :</label>
+                        </div>
+                        <div class="col-10">
+                            <textarea type="text" class = "input-field-custom-textarea" id="reason" rows="3" cols="150"></textarea>
+                            <span id="reasonValidation" class="text-danger hide">Note Should Not Be Null or Minumum 20 Character Require</span>
+                        </div>
+
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-12">
+                            @if (@ViewBag.type == "Void")
+                            {
+                                <button id="btn_transaction_save" class="btn cstm-primary float-end" href="javascript:;" onclick="SaveTransactionAction('Void','@ViewBag.FolioDetail.BookID')">Void</button>
+                            }
+                            else if (@ViewBag.type == "Discount")
+                            {
+                                <button id="btn_transaction_save" class="btn cstm-primary float-end" href="javascript:;" onclick="SaveTransactionAction('Discount','@ViewBag.FolioDetail.BookID')">Discount</button>
+                            }
+                            else if (@ViewBag.type == "OverRide")
+                            {
+                                <button id="btn_transaction_save" class="btn cstm-primary float-end" href="javascript:;" onclick="SaveTransactionAction('OverRide','@ViewBag.FolioDetail.BookID')">OverRide</button>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>

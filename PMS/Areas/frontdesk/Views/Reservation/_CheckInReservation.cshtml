@@ -1,0 +1,735 @@
+﻿@model DBconnection.Model.ViewModel.ReservationViewModel;
+@using Newtonsoft.Json;
+<div class="modal-dialog modal-dialog-centered modal-xl" id="divCheckinReservationContainer">
+    @Html.HiddenFor(c => c.Reservation.ReservationID)
+    @Html.HiddenFor(c => c.Reservation.MemberID)
+    @Html.HiddenFor(c => c.Reservation.MemberFolioID)
+    @Html.HiddenFor(c => c.Reservation.UpdateLog)
+    @Html.HiddenFor(c => c.Reservation.ReservationStatus_Term)
+    @Html.HiddenFor(c => c.Reservation.MemberName)
+    @Html.HiddenFor(c => c.Reservation.RoomTypeName)
+    @Html.HiddenFor(c => c.Reservation.RoomNo)
+    @Html.HiddenFor(c => c.Reservation.NoOfAdults)
+    @Html.HiddenFor(c => c.Reservation.RoomTypeID)
+    @Html.HiddenFor(c => c.Reservation.CheckInDate)
+    @Html.HiddenFor(c => c.Reservation.CheckOutDate)
+    @Html.HiddenFor(c => c.Reservation.ReservationNo)
+    @Html.HiddenFor(c => c.Reservation.FolioBalance)
+    @Html.HiddenFor(c => c.Reservation.RateID)
+
+    @if (Model != null)
+    {
+        if (Model.Reservation != null)
+        {
+            if (!string.IsNullOrEmpty(Model.Reservation.ReservationID))
+            {
+                @Html.Hidden("jsonOldData", JsonConvert.SerializeObject(Model.Reservation))
+            }
+            else
+            {
+                @Html.Hidden("jsonOldData", "")
+            }
+        }
+        else
+        {
+            @Html.Hidden("jsonOldData", "")
+        }
+    }
+    else
+    {
+        @Html.Hidden("jsonOldData", "")
+    }
+    @{
+        decimal CheckInPayment = 0;
+        if (ViewBag.CheckInPayment != null)
+        {
+            CheckInPayment = Convert.ToDecimal(ViewBag.CheckInPayment);
+        }
+    }
+    <div class="modal-content">
+        <div class="modal-header">
+            <h4 class="modal-title">Check In Reservation <b>#@Model.Reservation.ReservationNo</b></h4>
+            @if (Model.Reservation.ReservationStatus_Term.ToUpper() != "CHECKIN" && Model.Reservation.ReservationStatus_Term.ToUpper() != "CHECKOUT" && Model.Reservation.ReservationStatus_Term.ToUpper() != "CANCELLED" && Model.Reservation.CheckInDate.Value.Date == DateTime.Now.Date)
+            {
+
+            }
+            else
+            {
+                <label class="error">Arrival date is not valid or already checkin</label>
+            }
+            <div class="btn btn-sm btn-icon btn-active-color-primary popup-close-img">
+                <span class="svg-icon svg-icon-1 " onclick="$('#divCheckinReservationContainer').parent('div.modal').modal('hide'); $('#divCheckinReservationContainer').parent('div.modal').html('');">
+                    <img src="~/media/local-images/icons/cancel_black.png" />
+                </span>
+            </div>
+        </div>
+        <div class="modal-body">
+            <div class="heading-popup">
+                <div class="row mb-3">
+                    <div class="col-6">
+                        <b>Guest Name</b> : @Model.Reservation.MemberName
+                    </div>
+                    <div class="col-6">
+                        <b>Room Type</b> : @Model.Reservation.RoomTypeName
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-6">
+                        <b>Stay Type</b> : @Model.Reservation.StayType_Term
+                    </div>
+
+                    <div class="col-6">
+                        <b>Status</b> : @Model.Reservation.ReservationStatus_Term
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-12">
+                        <b>Arrival / Departure</b> : <span id="dspReservationCheckInDate">@Model.Reservation.CheckInDate</span> To <span id="dspReservationCheckOutDate">@Model.Reservation.CheckOutDate</span>
+                    </div>
+                </div>
+            </div>
+            <div class="border-div">
+                <div class="row mb-3">
+                    <div class="col-4" id="CheckInReservationRoomAssignmentValidation">
+                        @if (!string.IsNullOrEmpty(Model.Reservation.RoomID))
+                        {
+                            <div>
+                                <img data-valid="true" src="../../media/local-images/icons/status-confirm.svg">
+                                Room assignment is done
+                            </div>
+                        }
+                        else
+                        {
+                            <div>
+                                <img data-valid="false" src="../../media/local-images/icons/status-unConfirm.svg">
+                                Room assignment is no done
+                            </div>
+                        }
+                    </div>
+                    <div class="col-3">
+                        @Html.DropDownListFor(c => c.Reservation.RoomID, new SelectList(ViewBag.lstRoom_IDAndName, "RoomID", "RoomNo"), "Room No", new { @onchange = "fnRoomIDChange()" })
+                        @Html.ValidationMessageFor(c => c.Reservation.RoomID, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-4" id="CheckInReservationDepositValidation">
+                        @if (Model.Reservation.TotalDeposit != null && Model.Reservation.TotalDeposit > 0)
+                        {
+                            <div>
+                                <img data-valid="true" src="../../media/local-images/icons/status-confirm.svg">
+                                Deposits have been taken
+                            </div>
+                        }
+                        else
+                        {
+                            <div>
+                                <img data-valid="false" src="../../media/local-images/icons/status-unConfirm.svg">
+                                Deposits have been not taken
+                            </div>
+                        }
+                    </div>
+                    <div class="col-1">
+                        <a class="plus-btn-add" onclick="fnOpenmodalReservationDeposit();" href="javascript:;">
+                            <img src="~/media/local-images/icons/plus-white-icon.svg" />
+                        </a>
+                    </div>
+                    <div class="col-7" id="CheckInReservationDeposit">
+                        @Model.Reservation.TotalDeposit
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-4" id="CheckInReservationMemberBankDetailsValidation">
+                        @if (Model.MemBankDetail != null && !string.IsNullOrEmpty(Model.MemBankDetail.MemBankDetailID))
+                        {
+                            <div>
+                                <img data-valid="true" src="../../media/local-images/icons/status-confirm.svg">
+                                Bank details have been taken
+                            </div>
+                        }
+                        else
+                        {
+                            <div>
+                                <img data-valid="false" src="../../media/local-images/icons/status-unConfirm.svg">
+                                Bank details have been not taken
+                            </div>
+                        }
+                    </div>
+                    <div class="col-1">
+                        <a class="plus-btn-add" data-toggle="modal" data-target="#modalMemberBackDetails">
+                            <img src="~/media/local-images/icons/plus-white-icon.svg" />
+                        </a>
+                    </div>
+                    <div class="col-7" id="CheckInReservationMemberBankDetails">
+                        @if (Model.MemBankDetail != null && !string.IsNullOrEmpty(Model.MemBankDetail.MemBankDetailID))
+                        {
+                            <span>@Model.MemBankDetail.ACNo</span>
+                        }
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-4" id="CheckInReservationMemberDocumentValidation">
+                        @if (Model.MemberDocument != null && Model.MemberDocument.Count != 0)
+                        {
+                            <div>
+                                <img data-valid="true" src="../../media/local-images/icons/status-confirm.svg">
+                                Member document have been taken
+                            </div>
+                        }
+                        else
+                        {
+                            <div>
+                                <img data-valid="false" src="../../media/local-images/icons/status-unConfirm.svg">
+                                Member document have been not taken
+                            </div>
+                        }
+                    </div>
+                    <div class="col-1">
+                        <a class="plus-btn-add" onclick="fnOpenmodalReservationDocumentFromCheckInReservation();" href="javascript:;">
+                            <img src="~/media/local-images/icons/plus-white-icon.svg" />
+                        </a>
+                    </div>
+                    <div class="col-6">
+                        @if (Model.MemberDocument != null && Model.MemberDocument.Count != 0)
+                        {
+                            <span id="CheckInReservationDocumentCount">@Model.MemberDocument.Count</span><span> Documents are uploaded</span>
+                        }
+                        else
+                        {
+                            <span id="CheckInReservationDocumentCount">0</span><span> Documents are uploaded</span>
+                        }
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-4" id="CheckInReservationPaymentValidation">
+                        @if (Model.Reservation.FolioBalance != null && Model.Reservation.FolioBalance != 0 && Model.Reservation.FolioBalance >= CheckInPayment)
+                        {
+                            <div>
+                                <img data-valid="true" src="../../media/local-images/icons/status-confirm.svg">
+                                Payment have been taken
+                            </div>
+                        }
+                        else
+                        {
+                            <div>
+                                <img data-valid="false" src="../../media/local-images/icons/status-unConfirm.svg">
+                                Payment have been not taken
+                            </div>
+                        }
+                    </div>
+                    <div class="col-1">
+                        <a class="plus-btn-add" onclick="fnOpenmodalReservationPaymentFromCheckInReservation();" href="javascript:;">
+                            <img src="~/media/local-images/icons/plus-white-icon.svg" />
+                        </a>
+                    </div>
+                    <div class="col-6" id="CheckInReservationPayment">
+                        @if (Model.Reservation.FolioBalance != null)
+                        {
+                            <span>@Model.Reservation.FolioBalance</span>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            @if (Model.Reservation.ReservationStatus_Term.ToUpper() != "CHECKIN" && Model.Reservation.ReservationStatus_Term.ToUpper() != "CHECKOUT" && Model.Reservation.ReservationStatus_Term.ToUpper() != "CANCELLED" && Model.Reservation.CheckInDate.Value.Date == DateTime.Now.Date)
+            {
+                <button id="btn_res_checkin" type="button" class="btn btn-primary" onclick="fnSaveAndCheckInReservation();">Check In Reservation</button>
+            }
+            else
+            {
+                <button id="btn_res_checkin" type="button" class="btn btn-primary disabled">Check In Reservation</button>
+            }
+        </div>
+    </div>
+</div>
+<div class="modal" id="modalReservationDeposit" role="dialog" data-backdrop="false" data-keyboard="false">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content">
+            <form action="javascript:;" id="frmDeposit" name="frmDeposit">
+
+                <div class="modal-header">
+                    <h4 class="modal-title">Add Deposit</h4>
+                    <button type="button" class="close" onclick="$('#modalReservationDeposit').modal('hide');"><img src="/media/local-images/icons/cancel_black.png"></button>
+                </div>
+
+                <div class="modal-body">
+                    @Html.Partial("_ReservationDeposit")
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="$('#modalReservationDeposit').modal('hide');">Cancel</button>
+                    <button id="btn_res_deposit_save" type="button" class="btn btn-primary" onclick="fnCallSaveDepositFunctionFromBasePageWithPara();">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal" id="modalMemberBackDetails" role="dialog" data-backdrop="false" data-keyboard="false">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Bank Info.</h4>
+                <button type="button" class="close" onclick="$('#modalMemberBackDetails').modal('hide');"><img src="/media/local-images/icons/cancel_black.png"></button>
+            </div>
+            <div class="modal-body">
+                @Html.Partial("_MemberBankDetails")
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="$('#modalMemberBackDetails').modal('hide');">Cancel</button>
+                <button id="btn_res_bank_save" type="button" class="btn btn-primary" onclick="fnCallSaveMemberBankDetailsFunctionFromBasePageWithPara()">Save</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal" id="modalReservationPaymentFromCheckInReservation" role="dialog" data-backdrop="false" data-keyboard="false">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form action="javascript:;" id="frmPayment" name="frmPayment">
+
+                <div class="modal-header">
+                    <h4 class="modal-title">Add Payment</h4>
+                    <button type="button" class="close" onclick="$('#modalReservationPaymentFromCheckInReservation').modal('hide');"><img src="/media/local-images/icons/cancel_black.png"></button>
+                </div>
+
+                <div class="modal-body">
+                    @Html.Partial("_ReservationPayment")
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="$('#modalReservationPaymentFromCheckInReservation').modal('hide');">Cancel</button>
+                    <button id="btn_res_payment_save" type="button" class="btn btn-primary" onclick="fnCallSavePaymentFunctionFromCheckInReservationBasePageWithPara();">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal" id="memberDocumentModal" role="dialog" data-backdrop="false" data-keyboard="false"></div>
+
+<div class="modal fade" id="documentViewerModalPopup" role="dialog" data-backdrop="false" data-keyboard="false"></div>
+
+<script>
+
+    if ($("#dspReservationCheckInDate").text() != "") {
+        $("#dspReservationCheckInDate").text($.fn.datepicker.DPGlobal.formatDate(new Date($("#dspReservationCheckInDate").text()), getDateFormat(), "en"))
+    }
+
+    if ($("#dspReservationCheckOutDate").text() != "") {
+        $("#dspReservationCheckOutDate").text($.fn.datepicker.DPGlobal.formatDate(new Date($("#dspReservationCheckOutDate").text()), getDateFormat(), "en"))
+    }
+
+    function fnSaveAndCheckInReservation() {
+        if (getCounterID() == '' || getCounterID() == null) {
+            notify("error", "Error", "Please Login With Counter");
+            return false;
+        }
+
+        var CheckInReservationRoomAssignmentValidation = $("#CheckInReservationRoomAssignmentValidation img").attr("data-valid");
+        var CheckInReservationDepositValidation = $("#CheckInReservationDepositValidation img").attr("data-valid");
+        var CheckInReservationMemberBankDetailsValidation = $("#CheckInReservationMemberBankDetailsValidation img").attr("data-valid");
+        var CheckInReservationMemberDocumentValidation = $("#CheckInReservationMemberDocumentValidation img").attr("data-valid");
+        var CheckInReservationPaymentValidation = $("#CheckInReservationPaymentValidation img").attr("data-valid");
+
+        if (ResConfig_IsGuestBankInformationRequired().toUpperCase() !== "TRUE") {
+            CheckInReservationMemberBankDetailsValidation = "TRUE";
+        }
+
+        if (ResConfig_IsShowDepositCompulsoryOnCheckIn().toUpperCase() !== "TRUE") {
+            CheckInReservationDepositValidation = "TRUE";
+        }
+
+        if (ResConfig_IsGuestIdentityCompulsoryOnCheckIn().toUpperCase() !== "TRUE") {
+            CheckInReservationMemberDocumentValidation = "TRUE";
+        }
+
+        if (
+            CheckInReservationRoomAssignmentValidation.toUpperCase() === "TRUE" &&
+            CheckInReservationDepositValidation.toUpperCase() === "TRUE" &&
+            CheckInReservationMemberBankDetailsValidation.toUpperCase() === "TRUE" &&
+            CheckInReservationMemberDocumentValidation.toUpperCase() === "TRUE" &&
+            CheckInReservationPaymentValidation.toUpperCase() === "TRUE" &&
+            $("#Reservation_ReservationID").val() !== "" &&
+            $("#Reservation_RoomID").val() !== "" &&
+            $("#Reservation_RoomNo").val() !== ""
+        ) {
+            let input = {
+                ReservationID: $("#Reservation_ReservationID").val(),
+                UpdateLog: $("#Reservation_UpdateLog").val(),
+                CounterID: getCounterID(),
+                RoomID: $("#Reservation_RoomID").val(),
+                RoomNo: $("#Reservation_RoomNo").val()
+            }
+
+            var Reservationobj = [].reduce.call($("[name^='Reservation.']"), (a, b) => (a[b.name] = b.value, a), {});
+            var newjsonobj = [];
+
+            newjsonobj.push({ "Reservation": Reservationobj });
+            newjsonobj.push({ "Checkin": input });
+            var json = JSON.stringify(newjsonobj, 0, 4);
+
+            BindSkeleton('line', $("#divCheckinReservationContainer"));
+            $.ajax({
+                type: "POST",
+                data: JSON.stringify(input),
+                url: `${getBaseURL()}/Reservation/CheckInReservation`,
+                contentType: "application/json;charset=utf-8",
+                dataType: "json",
+                headers: {
+                    'Authorization': 'Bearer ' + getToken()
+                },
+                beforeSend: function () {
+                    showSwitchDashboardSpinner('#btn_res_checkin');
+                },
+                success: function (data) {
+                    if (data.statusCode === 401) {
+                        UnAuthorized();
+                    }
+                    else if (data.success) {
+                        hideSpinner('#btn_res_checkin');
+                        notify("success", "Success", data.message);
+
+                        let actionData = {
+                            CompanyID: getEncryptedCompanyID(),
+                            PropertyID: gePropertyID(),
+                            AssociationID: $("#Reservation_ReservationID").val(),
+                            UserID: getUserID(),
+                            PageURL: window.location.href,
+                            AssociationType_Term: 'RESERVATION',
+                            OperationType_Term: "CHECKIN",
+                            EntityName: 'res_reservation',
+                            APIName: `${getBaseURL()}/Reservation/CheckInReservation`,
+                            MethodName: 'res_reservation_CheckInReservation',
+                            NewJSON: json,
+                            OldJSON: $("#jsonOldData").val(),
+                            Narration: 'Reservation ' + $("#Reservation_ReservationNo").val() + ' is checkin'
+                        }
+                        actionLog(actionData);
+
+                        $.ajax({
+                            type: "GET",
+                            //data: JSON.stringify(input),
+                            url: `${APIURL}/Reservation/SendWelcomeEmail?${$.param({ "reservationId": $("#Reservation_ReservationID").val()})}`,
+                            contentType: "application/json;charset=utf-8",
+                            dataType: "json",
+                            async: true,
+                            headers: {
+                                'Authorization': 'Bearer ' + getToken()
+                            },
+                        });
+
+                        $('#divCheckinReservationContainer').parent('div.modal').modal('hide');
+                        $('#divCheckinReservationContainer').parent('div.modal').html('');
+
+                        if (window.location.pathname.toUpperCase() === "/FRONTDESK/RESERVATION/LIST") {
+                            fnSearch();
+                        }
+                        else if (window.location.pathname.toUpperCase() === "/FRONTDESK/DASHBOARD/INDEX") {
+                            var todayDate = $.fn.datepicker.DPGlobal.formatDate(new Date(), getDateFormat(), "en")
+                            ArrivalList(todayDate, "");
+                            ArrivalList($("#datesValue").val(), "#arrival-departure-popup");
+                        }
+                        else if (window.location.pathname.toUpperCase() === "/FRONTDESK/CHECKIN/LIST") {
+                            var todayNewDate = $.fn.datepicker.DPGlobal.formatDate(new Date(), getDateFormat(), "en")
+                            checkInArrivalList(todayNewDate);
+                        }
+                        else if (window.location.pathname.toUpperCase() === "/FRONTDESK/RESERVATION/ROOMAVAILABILITY") {
+                            fnSearch();
+                        }
+                        else if (window.location.pathname.toUpperCase() === "/FRONTDESK/CHECKIN/LIST") {
+                            checkInArrivalList(new Date().toISOString());
+                        }
+                        else if (window.location.pathname.toUpperCase() === "/FRONTDESK/DAYEND/DAYEND") {
+                            closeCheckin();
+                        }
+
+                        if ($("#divReservationSearchReservation").length > 0) {
+                            fnReservationSearchSearch()
+                        }
+                    }
+                    else {
+                        notify("error", "Error", data.message);
+                        hideSpinner('#btn_res_checkin');
+
+                    }
+                    RemoveSkeleton($("#divCheckinReservationContainer"));
+                },
+                error: function (response) {
+                    notify("error", "Error", response.message);
+                    RemoveSkeleton($("#divCheckinReservationContainer"));
+                    hideSpinner('#btn_res_checkin');
+                }
+            });
+        }
+        else {
+            notify("error", "Error", "Verify all details are valid for checkin reservation ?");
+        }
+    }
+
+    function fnRoomIDChange() {
+        $("#CheckInReservationRoomAssignmentValidation").html('<div><img data-valid="false" src="../../media/local-images/icons/status-unConfirm.svg"> Room assignment is no done</div>');
+        if ($("#Reservation_RoomID").val() !== "") {
+            $("#Reservation_RoomNo").val($("#Reservation_RoomID option:selected").text());
+            $("#CheckInReservationRoomAssignmentValidation").html('<div><img data-valid="true" src="../../media/local-images/icons/status-confirm.svg"> Room assignment is done</div>');
+        }
+    }
+
+    function fnOpenmodalReservationDeposit() {
+        let input = {
+            CompanyID: getCompanyID(),
+            PropertyID: gePropertyID(),
+            AssociationID: $("#Reservation_RoomTypeID").val(),
+            RateID: $("#Reservation_RateID").val(),
+            PageNum: 1,
+            PageSize: 1500
+        };
+        BindAllDepositList(input);
+
+        fnGetReservationDepositList({
+            CompanyID: "",
+            PropertyID: "",
+            ReservationID: $("#Reservation_ReservationID").val(),
+            MemberID: "",
+            FolioID: "",
+            TransactionType_Term: "Deposit Received"
+        });
+
+        $("#modalReservationDeposit").modal();
+    }
+
+    function fnOpenmodalReservationPaymentFromCheckInReservation() {
+        if ($("#Reservation_ReservationID").val() !== "" && $("#Reservation_CheckInDate").val() !== "") {
+            fnGetReservationCalculateCheckInPayment({
+                ReservationID: $("#Reservation_ReservationID").val(),
+                IsForCheckIn: true,
+                CheckInDate: $("#Reservation_CheckInDate").val()
+            });
+            $("#modalReservationPaymentFromCheckInReservation").modal();
+        }
+    }
+
+    function fnCallSaveDepositFunctionFromBasePageWithPara() {
+        if ($("#Reservation_ReservationID").val() !== "" && $("#Reservation_MemberID").val() !== "" && $("#Reservation_MemberFolioID").val() !== "") {
+            fnSaveDeposit($("#Reservation_ReservationID").val(), $("#Reservation_MemberFolioID").val(), $("#Reservation_MemberID").val(), $("#Reservation_ReservationNo").val());
+        }
+    }
+
+    function fnCallSavePaymentFunctionFromCheckInReservationBasePageWithPara() {
+        if ($("#Reservation_ReservationID").val() !== "" && $("#Reservation_MemberID").val() !== "" && $("#Reservation_MemberFolioID").val() !== "") {
+            fnSavePayment($("#Reservation_ReservationID").val(), $("#Reservation_MemberFolioID").val(), $("#Reservation_MemberID").val(), $("#Reservation_ReservationNo").val());
+        }
+    }
+
+    function fnCallSaveMemberBankDetailsFunctionFromBasePageWithPara() {
+        if ($("#Reservation_MemberID").val() !== "") {
+            var data = {
+                MemBankDetailID: $("#MemBankDetail_MemBankDetailID").val(),
+                MemberID: $("#Reservation_MemberID").val(),
+                ACHolderName: $("#MemBankDetail_ACHolderName").val(),
+                ACBankName: $("#MemBankDetail_ACBankName").val(),
+                ACBranchName: $("#MemBankDetail_ACBranchName").val(),
+                ACNo: $("#MemBankDetail_ACNo").val(),
+                ACIFSCCode: $("#MemBankDetail_ACIFSCCode").val(),
+                IsActive: true,
+                UpdateLog: $("#MemBankDetail_UpdateLog").val(),
+            }
+
+            fnSaveMemberBankDetails(data, $("#Reservation_ReservationID").val());
+        }
+    }
+
+
+    function fnOpenmodalReservationDocumentFromCheckInReservation() {
+
+        let data = {
+            'CompanyID': getEncryptedCompanyID(),
+            'MemberId': $("#Reservation_MemberID").val(),
+        };
+        $.ajax({
+            type: "POST",
+            url: '/frontdesk/member/MemberDocumentUpload',
+            data: data,
+            success: function (data) {
+                $('#memberDocumentModal').html(data);
+                $("#memberDocumentModal").modal('show');
+            },
+            error: function () {
+                notify("error", "Error", "Content Load Fail");
+            }
+        });
+    }
+
+    function closeDocumentModal() {
+        $("#memberDocumentModal").modal('hide');
+    }
+
+
+    function closeDocumentModal() {
+        $("#memberDocumentModal").modal('hide');
+    }
+
+    function saveDocumentModal() {
+        var form2 = $("#frmDocumentModel")[0];
+        let data = new FormData(form2);
+
+        var newjsonobj = [].reduce.call(document.forms['frmDocumentModel'].elements, (a, b) => (a[b.name] = b.value, a), {});
+        delete newjsonobj.jsonOldData;
+        var json = $("#frmDocumentModel").serializeArray(); //JSON.stringify(newjsonobj, 0, 4);
+        var jsObject = JSON.stringify(objectifyForm(json));
+
+        $.ajax({
+            type: "POST",
+            url: `${getBaseURL()}/Member/MemberUpsertDocument`,
+            enctype: 'multipart/form-data',
+            processData: false,
+            contentType: false,
+            cache: false,
+            data: data,
+            headers: {
+                'Authorization': 'Bearer ' + getToken()
+            },
+            success: function (res) {
+                CountUploadeMemberDocuments();
+                if (res.statusCode === 401) {
+                    UnAuthorized();
+                }
+                else if (res.success) {
+
+                    if (res.data != null) {
+
+                        notify("success", "Success", res.message);
+
+                        if ($("#z0__DocumentID").val() == "" && $("#z1__DocumentID").val() == "" && $("#z2__DocumentID").val() == "") {
+                            let actionData = {
+                                CompanyID: getEncryptedCompanyID(),
+                                PropertyID: gePropertyID(),
+                                AssociationID: res.data,
+                                UserID: getUserID(),
+                                PageURL: window.location.href,
+                                AssociationType_Term: 'MEMBER DOCUMENT',
+                                OperationType_Term: "INSERT",
+                                EntityName: 'mst_documents',
+                                APIName: `${getBaseURL()}/Member/MemberUpsertDocument`,
+                                MethodName: 'mst_Documents_Insert',
+                                NewJSON: jsObject,
+                                Narration: 'Docuemnt is Inserted'
+                            }
+                            actionLog(actionData);
+                        }
+                        else {
+                            let actionData = {
+                                CompanyID: getEncryptedCompanyID(),
+                                PropertyID: gePropertyID(),
+                                AssociationID: res.data,
+                                UserID: getUserID(),
+                                PageURL: window.location.href,
+                                AssociationType_Term: 'MEMBER DOCUMENT',
+                                OperationType_Term: "UPDATE",
+                                EntityName: 'mst_documents',
+                                APIName: `${getBaseURL()}/Member/MemberUpsertDocument`,
+                                MethodName: 'mst_Documents_Update',
+                                NewJSON: jsObject,
+                                Narration: 'Docuemnt is Updated'
+                            }
+                            actionLog(actionData);
+                        }
+
+
+                        closeDocumentModal();
+                    }
+                }
+                else {
+                    if (res.data == null) {
+                        notify("error", "Error", "Please Upload Document");
+                    }
+                    else {
+                        notify("error", "Error", res.message);
+                    }
+                }
+            },
+            error: function (err) {
+                CountUploadeMemberDocuments();
+                notify("error", "Error", err.message);
+            }
+        });
+
+    }
+
+    function CountUploadeMemberDocuments() {
+        $("#CheckInReservationMemberDocumentValidation").html('<div><img data-valid="false" src="../../media/local-images/icons/status-unConfirm.svg"> Member document have been not taken</div>');
+        var input = {
+            MemberID: $("#Reservation_MemberID").val()
+        };
+        $.ajax({
+            type: "POST",
+            data: JSON.stringify(input),
+            url: `${getBaseURL()}/Member/GetMemberDocumentByID`,
+            contentType: "application/json;charset=utf-8",
+            dataType: "json",
+            headers: {
+                'Authorization': 'Bearer ' + getToken()
+            },
+            success: function (data) {
+                if (data.statusCode === 401) {
+                    UnAuthorized();
+                }
+                else if (data.success) {
+                    $("#CheckInReservationDocumentCount").text(data.data.length);
+                    if (data.data.length > 0) {
+                        $("#CheckInReservationMemberDocumentValidation").html('<div><img data-valid="true" src="../../media/local-images/icons/status-confirm.svg"> Member document have been taken</div>');
+                    }
+                }
+            },
+            error: function (response) {
+                notify("error", "Error", response.message);
+            }
+        });
+    }
+
+    function uploadDocument(iterationNo) {
+        $("#FileName_" + iterationNo).click();
+    }
+
+    function documentUpload(iterationNo) {
+        if (iterationNo == 0) {
+            $("#hideadhar_" + iterationNo).attr("src", "/media/local-images/adhar-card-sample-img.png");
+            $("#hideadhar_" + iterationNo).addClass("adhar-card-img");
+        }
+        else if (iterationNo == 1) {
+            $("#hideadhar_" + iterationNo).attr("src", "/media/local-images/driving-license.png");
+            $("#hideadhar_" + iterationNo).addClass("adhar-card-img");
+        }
+        else if (iterationNo == 2) {
+            $("#hideadhar_" + iterationNo).attr("src", "/media/local-images/employment-card.png");
+            $("#hideadhar_" + iterationNo).addClass("adhar-card-img");
+        }
+
+
+    }
+
+    function deleteMemberDocument(documentId, fileName, associattionId, documentTitle) {
+        if (documentTitle == "Aadhar Card") {
+            $("#DocumentNo_0").val("");
+            $("#hideadhar_0").attr("src", "/media/local-images/icons/plus-grey-icon.svg");
+            $("#hideadhar_0").removeClass("adhar-card-img");
+            $("#action-menu0").addClass("hide");
+            $("#isDelete0").val(true);
+        }
+        else if (documentTitle == "Driving License") {
+            $("#DocumentNo_1").val("");
+            $("#hideadhar_1").attr("src", "/media/local-images/icons/plus-grey-icon.svg");
+            $("#hideadhar_1").removeClass("adhar-card-img");
+            $("#action-menu1").addClass("hide");
+            $("#isDelete1").val(true);
+        }
+        else if (documentTitle == "Employment Card") {
+            $("#DocumentNo_2").val("");
+            $("#hideadhar_2").attr("src", "/media/local-images/icons/plus-grey-icon.svg");
+            $("#hideadhar_2").removeClass("adhar-card-img");
+            $("#action-menu2").addClass("hide");
+            $("#isDelete2").val(true);
+        }
+    }
+
+</script>

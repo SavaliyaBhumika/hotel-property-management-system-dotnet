@@ -1,0 +1,443 @@
+﻿
+<div class="heading-popup d-flex align-items-center justify-content-around">
+    <div>
+        <input type="radio" name="radServicesAndPackages" id="radServices" onclick="fnBindServicesAndPackages('Services')" />
+        <label for="radServices" class="label-custom">Services</label>
+    </div>
+    <div>
+        <input type="radio" name="radServicesAndPackages" id="radPackages" onclick="fnBindServicesAndPackages('Packages')" />
+        <label for="radPackages" class="label-custom">Packages</label>
+    </div>
+    <div>
+        <select class="width-200px" id="ddlServicesAndPackages" name="ddlServicesAndPackages" onchange="fnNewServiceAmount()">
+            <option value="" attr-atm='0'>Services / Packages</option>
+        </select>
+    </div>
+    <div>
+        <select class="width-200px" id="ddlNewServiceDate" name="ddlNewServiceDate">
+            <option value="">Date</option>
+        </select>
+    </div>
+    <div>
+        <label class="label-custom">Qty.</label>
+        <input class="width-100px" type="number" name="txtNewServiceQty" id="txtNewServiceQty" min="1" value="1" onchange="fnNewServiceAmount()" />
+    </div>
+    <div>
+        <label class="label-custom">Amount</label>
+        <input class="width-100px" type="text" name="txtNewServiceAmount" id="txtNewServiceAmount" disabled />
+    </div>
+    <div><button class="btn btn-primary small-btn-primary p-0" onclick="fnAddServicesAndPackages()">Add</button></div>
+</div>
+
+<div class="table-responsive table-with-scroll">
+    <table id="tblReservationServiceList" class="table table-dashboard dt-responsive nowrap">
+        <thead>
+            <tr>
+                <th>Services</th>
+                <th>Date</th>
+                <th class='text-align-center'>Qty</th>
+                <th class='text-align-right'>Amount</th>
+                <th class='text-align-right'>Tax</th>
+                <th class='text-align-right'>Discount</th>
+                <th class='text-align-right'>Total</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+</div>
+
+<script>
+    let radServicesAndPackages = "";
+    let fnGetResServiceListInput = [];
+
+    function fnGetResServiceList(input) {
+        $("#tblReservationServiceList tbody").empty();
+        if (input.ReservationID !== "") {
+            fnGetResServiceListInput = input;
+            BindSkeleton('line', $("#tblReservationServiceList").parent());
+
+            $.ajax({
+                type: "POST",
+                data: JSON.stringify(input),
+                url: `${getBaseURL()}/ResserviceList/GetResserviceListByReservationID`,
+                contentType: "application/json;charset=utf-8",
+                dataType: "json",
+                headers: {
+                    'Authorization': 'Bearer ' + getToken()
+                },
+                success: function (data) {
+                    if (data.statusCode === 401) {
+                        UnAuthorized();
+                    }
+                    else if (data.success) {
+                        if (data.data.length > 0) {
+                            fnBindtblReservationServiceList(data);
+                        }
+                    }
+                    RemoveSkeleton($("#tblReservationServiceList").parent());
+                },
+                error: function (response) {
+                    notify("error", "Error", response.message);
+                    RemoveSkeleton($("#tblReservationServiceList").parent());
+                }
+            });
+        }
+    }
+
+    function fnResserviceListCalculateServiceRates(input) {
+        $("#tblReservationServiceList tbody").empty();
+        BindSkeleton('line', $("#tblReservationServiceList").parent());
+        $.ajax({
+            type: "POST",
+            data: JSON.stringify(input),
+            url: `${getBaseURL()}/ResserviceList/ResserviceListCalculateServiceRates`,
+            contentType: "application/json;charset=utf-8",
+            dataType: "json",
+            headers: {
+                'Authorization': 'Bearer ' + getToken()
+            },
+            success: function (data) {
+                if (data.statusCode === 401) {
+                    UnAuthorized();
+                }
+                else if (data.success) {
+                    if (data.data.length > 0) {
+                        let ResBlockDateRate = [];
+                        $("#tblResBlockDateRate tbody tr").each(function (i) {
+                            ResBlockDateRate.push({
+                                date: $(this).find("input[name='ResBlockDateRate[" + i + "].date']").val(),
+                                discountAmt: parseFloat($(this).find("input[name='ResBlockDateRate[" + i + "].DiscountAmt']").val()),
+                                isDiscount: $(this).find("input[name='ResBlockDateRate[" + i + "].isDiscount']").val()
+                            });
+                        });
+                        var Reservation_NoOfStay = ResBlockDateRate.length;
+                        if ($("#Reservation_NoOfStay").length != 0) {
+                            if ($("#Reservation_NoOfStay").val() != "") {
+                                Reservation_NoOfStay = parseFloat($("#Reservation_NoOfStay").val());
+                            }
+                        }
+                        var Discount = 0;
+                        var IsFlat = true;
+                        var MinStay = 0;
+                        var DiscountTransType = "";
+                        for (key in dl) {
+                            if (dl[key].di == $("#Reservation_DiscountID").val()) {
+                                Discount = dl[key].da;
+                                IsFlat = dl[key].idf;
+
+                                if (dl[key].ms != null && dl[key].ms != "") {
+                                    MinStay = parseFloat(dl[key].ms);
+                                }
+
+                                if (dl[key].am != null && dl[key].am != "") {
+                                    ApplicableMonths = "," + dl[key].am + ",";
+                                }
+                                if (dl[key].dtt != null && dl[key].dtt != "") {
+                                    DiscountTransType = dl[key].dtt;
+                                }
+                            }
+
+                        }
+                        for (key in data.data) {
+                            let amount = 0;
+                            let amtTax = 0;
+                            let discountId = '';
+                            let discAmount = 0;
+                            if (MinStay <= Reservation_NoOfStay) {
+                                let index = ResBlockDateRate.findIndex(c => c.date == data.data[key].date);
+                                if (index >= 0 && index != null) {
+                                    let rawData = ResBlockDateRate[index];
+                                    if (rawData.isDiscount == 'true') {
+                                        if (IsFlat) {
+                                            amount = data.data[key].amt - Discount;
+                                            if (DiscountTransType == 'Food Charges' && data.data[key].itemType_Term == 'Food' && data.data[key].rateID != null) {
+                                                discAmount = Discount;
+                                                discountId = $("#Reservation_DiscountID").val();
+                                                data.data[key].total = data.data[key].total - discAmount;
+                                            }
+                                            else if (DiscountTransType == 'Service Charges' && data.data[key].itemType_Term == 'Service' && data.data[key].rateID != null) {
+                                                discAmount = Discount;
+                                                discountId = $("#Reservation_DiscountID").val();
+                                                data.data[key].total = data.data[key].total - discAmount;
+                                            }
+                                            else if (DiscountTransType == 'All' && data.data[key].rateID != null) {
+                                                discAmount = Discount;
+                                                discountId = $("#Reservation_DiscountID").val();
+                                                data.data[key].total = data.data[key].total - discAmount;
+                                            }
+                                        }
+                                        else {
+                                            amount = ((data.data[key].amt) * Discount) / 100;
+                                            amtTax = ((data.data[key].tax) * Discount) / 100;
+                                            if (DiscountTransType == 'Food Charges' && data.data[key].itemType_Term == 'Food' && data.data[key].rateID != null) {
+                                                discAmount = amount + amtTax;
+                                                discountId = $("#Reservation_DiscountID").val();
+                                                data.data[key].total = data.data[key].total - discAmount;
+                                            }
+                                            else if (DiscountTransType == 'Service Charges' && (data.data[key].itemType_Term == 'Service' || data.data[key].itemType_Term == 'Laundry') && data.data[key].rateID != null) {
+                                                discAmount = amount + amtTax;
+                                                discountId = $("#Reservation_DiscountID").val();
+                                                data.data[key].total = data.data[key].total - discAmount;
+                                            }
+                                            else if (DiscountTransType == 'All' && data.data[key].rateID != null) {
+                                                discAmount = amount + amtTax;
+                                                discountId = $("#Reservation_DiscountID").val();
+                                                data.data[key].total = data.data[key].total - discAmount;
+                                            }
+                                        }
+                                        //if (data.data[key].discountAmt == 0 && data.data[key].discountID == null) {
+
+                                        //}
+                                        //else {
+                                        //    discAmount = data.data[key].discountAmt;
+                                        //    discountId = data.data[key].discountID;
+                                        //}
+                                    }
+                                }
+                            }
+
+                            data.data[key].discountAmt = discAmount;
+                            data.data[key].discountID = discountId;
+                        }
+
+                        fnBindtblReservationServiceList(data);
+                    }
+                }
+                RemoveSkeleton($("#tblReservationServiceList").parent());
+            },
+            error: function (response) {
+                notify("error", "Error", response.message);
+                RemoveSkeleton($("#tblReservationServiceList").parent());
+            }
+        });
+    }
+
+    function fnBindServicesAndPackages(Type) {
+        radServicesAndPackages = Type;
+        if (Type === "Packages") {
+            $("#txtNewServiceQty").prop("disabled", true);
+            $("#txtNewServiceQty").val("1");
+        }
+        else {
+            $("#txtNewServiceQty").prop("disabled", false);
+            $("#txtNewServiceQty").val("1");
+        }
+
+        $("#ddlServicesAndPackages").empty();
+        $("#ddlServicesAndPackages").append("<option attr-atm='0' value=''>Services / Packages</option>");
+        if (Type !== "") {
+            $.ajax({
+                type: "POST",
+                url: `${getBaseURL()}/ResserviceList/GetServicesAndPackages?Type=` + Type,
+                contentType: "application/json;charset=utf-8",
+                dataType: "json",
+                headers: {
+                    'Authorization': 'Bearer ' + getToken()
+                },
+                success: function (data) {
+                    if (data.statusCode === 401) {
+                        UnAuthorized();
+                    }
+                    else if (data.success) {
+                        if (data.data.length > 0) {
+                            for (key in data.data) {
+                                $("#ddlServicesAndPackages").append("<option attr-atm='" + data.data[key].AMT + "' value='" + data.data[key].Value + "'>" + data.data[key].Text + "</option>");
+                            }
+                        }
+                    }
+                },
+                error: function (response) {
+                    notify("error", "Error", response.message);
+                }
+            });
+        }
+    }
+
+    function fnAddServicesAndPackages() {
+        if ($("#ddlServicesAndPackages").val() !== "" && $("#txtNewServiceQty").val() !== "" && parseInt($("#txtNewServiceQty").val()) > 0 && $("#ddlNewServiceDate").val()) {
+            if (radServicesAndPackages !== "") {
+                let input = {
+                    Type: radServicesAndPackages,
+                    ItemRateID: $("#ddlServicesAndPackages").val(),
+                    QTY: parseInt($("#txtNewServiceQty").val()),
+                    Date: $("#ddlNewServiceDate").val()
+                };
+                $.ajax({
+                    type: "POST",
+                    data: JSON.stringify(input),
+                    url: `${getBaseURL()}/ResserviceList/GetServicesAndPackages_GetItemDetails`,
+                    contentType: "application/json;charset=utf-8",
+                    dataType: "json",
+                    headers: {
+                        'Authorization': 'Bearer ' + getToken()
+                    },
+                    success: function (data) {
+                        if (data.statusCode === 401) {
+                            UnAuthorized();
+                        }
+                        else if (data.success) {
+                            if (data.data.length > 0) {
+                                fnBindtblReservationServiceList(data)
+
+                                let ResBlockDateRate = [];
+                                $("#tblResBlockDateRate tbody tr").each(function (i) {
+                                    var Extra = parseFloat($(this).find("input[name='ResBlockDateRate[" + i + "].Extra']").val());
+                                    if ($("#ddlNewServiceDate").val() == $(this).find("input[name='ResBlockDateRate[" + i + "].date']").val()) {
+                                        Extra = Extra + parseFloat($("#txtNewServiceAmount").val())
+                                    }
+                                    ResBlockDateRate.push({
+                                        resBlockDateRateID: $(this).find("input[name='ResBlockDateRate[" + i + "].ResBlockDateRateID']").val(),
+                                        date: $(this).find("input[name='ResBlockDateRate[" + i + "].date']").val(),
+                                        rackRate: parseFloat($(this).find("input[name='ResBlockDateRate[" + i + "].RackRate']").val()),
+                                        extraServiceAmt: parseFloat($(this).find("input[name='ResBlockDateRate[" + i + "].ExtraServiceAmt']").val()),
+                                        foodAmt: parseFloat($(this).find("input[name='ResBlockDateRate[" + i + "].FoodAmt']").val()),
+                                        rackRateGST: parseFloat($(this).find("input[name='ResBlockDateRate[" + i + "].RackRateGST']").val()),
+                                        extraServiceGST: parseFloat($(this).find("input[name='ResBlockDateRate[" + i + "].ExtraServiceGST']").val()),
+                                        foodChargeGST: parseFloat($(this).find("input[name='ResBlockDateRate[" + i + "].FoodChargeGST']").val()),
+                                        totalAmt: parseFloat($(this).find("input[name='ResBlockDateRate[" + i + "].TotalAmt']").val()),
+                                        extra: parseFloat(Extra),
+                                        discountAmt: parseFloat($(this).find("input[name='ResBlockDateRate[" + i + "].DiscountAmt']").val()),
+                                        postingAcctID: $(this).find("input[name='ResBlockDateRate[" + i + "].PostingAcctID']").val(),
+                                        rateCardDetailID: $(this).find("input[name='ResBlockDateRate[" + i + "].RateCardDetailID']").val(),
+                                        foodDiscountAmt: $(this).find("input[name='ResBlockDateRate[" + i + "].foodDiscountAmt']").val(),
+                                        serviceDiscountAmt: $(this).find("input[name='ResBlockDateRate[" + i + "].serviceDiscountAmt']").val(),
+                                        isDiscount: $(this).find("input[name='ResBlockDateRate[" + i + "].isDiscount']").val()
+                                    });
+                                });
+                                $("#tblResBlockDateRate tbody").empty();
+                                fnBindtblResBlockDateRate({ success: true, message: "No records found", data: ResBlockDateRate, statusCode: 200, statusValueCode: 0 });
+                            }
+                        }
+                        ClearResServiceAddInput();
+                    },
+                    error: function (response) {
+                        notify("error", "Error", response.message);
+                    }
+                });
+            }
+        }
+    }
+
+    function ClearResServiceAddInput() {
+        $("#ddlServicesAndPackages").val("");
+        $("#txtNewServiceQty").val(1);
+        $("#txtNewServiceAmount").val(0);
+
+    }
+    function fnNewServiceAmount() {
+        if ($("#ddlServicesAndPackages").val() !== "" && $("#txtNewServiceQty").val() !== "") {
+            $("#txtNewServiceAmount").val(parseFloat($("#ddlServicesAndPackages option:selected").attr("attr-atm")) * parseInt($("#txtNewServiceQty").val()))
+        }
+    }
+
+    function fnBindtblReservationServiceList(data) {
+        var tblReservationServiceListTableTotal = 0;
+
+
+        for (key in data.data) {
+            var tr = "<tr>";
+            tr += "<td>" + data.data[key].itemName + "</td>";
+            tr += "<td>" + $.fn.datepicker.DPGlobal.formatDate(new Date(data.data[key].date.split("T")[0]), getDateFormat(), "en") + "</td>";
+            tr += "<td class='text-align-center'>" + data.data[key].qty + "</td>";
+            tr += "<td class='text-align-right'>" + data.data[key].amt.toFixed(2) + "</td>";
+            tr += "<td class='text-align-right'>" + data.data[key].tax.toFixed(2) + "</td>";
+            tr += "<td class='text-align-right'>" + data.data[key].discountAmt.toFixed(2) + "</td>";
+            tr += "<td class='text-align-right'>" + data.data[key].total.toFixed(2) + "</td>";
+            tr += "<input name='ResService[" + key + "].ResServiceID' type='hidden' value='" + data.data[key].resServiceID + "'>";
+            tr += "<input name='ResService[" + key + "].date' type='hidden' value='" + data.data[key].date + "'>";
+            tr += "<input name='ResService[" + key + "].CompanyID' type='hidden' value='" + data.data[key].companyID + "'>";
+            tr += "<input name='ResService[" + key + "].PropertyID' type='hidden' value='" + data.data[key].propertyID + "'>";
+            tr += "<input name='ResService[" + key + "].RateServiceID' type='hidden' value='" + data.data[key].rateServiceID + "'>";
+            tr += "<input name='ResService[" + key + "].ItemID' type='hidden' value='" + data.data[key].itemID + "'>";
+            tr += "<input name='ResService[" + key + "].Amt' type='hidden' value='" + data.data[key].amt.toFixed(2) + "'>";
+            tr += "<input name='ResService[" + key + "].TAX' type='hidden' value='" + data.data[key].tax.toFixed(2) + "'>";
+            tr += "<input name='ResService[" + key + "].Total' class='rowtotal' type='hidden' value='" + data.data[key].total.toFixed(2) + "'>";
+            tr += "<input name='ResService[" + key + "].Qty' type='hidden' value='" + data.data[key].qty + "'>";
+            tr += "<input name='ResService[" + key + "].PostingAcctID' type='hidden' value='" + data.data[key].postingAcctID + "'>";
+            tr += "<input name='ResService[" + key + "].ItemName' type='hidden' value='" + data.data[key].itemName + "'>";
+            tr += "<input name='ResService[" + key + "].RateID' type='hidden' value='" + data.data[key].rateID + "'>";
+            tr += "<input name='ResService[" + key + "].ItemType_Term' type='hidden' value='" + data.data[key].itemType_Term + "'>";
+            tr += "<input name='ResService[" + key + "].DiscountID' type='hidden' value='" + data.data[key].discountID + "'>";
+            tr += "<input name='ResService[" + key + "].DiscountAmt' type='hidden' value='" + data.data[key].discountAmt.toFixed(2) + "'>";
+            tr += "</tr>";
+
+
+            $("#tblReservationServiceList tbody").append(tr);
+        }
+        $("#tblReservationServiceList .rowtotal").each(function () {
+            tblReservationServiceListTableTotal = tblReservationServiceListTableTotal + parseFloat($(this).val());
+        });
+        $("#tblReservationServiceListTableTotal").text(parseFloat(tblReservationServiceListTableTotal).toFixed(2));
+        UpdateResServiceNameKeyValues();
+    }
+
+    function UpdateResServiceNameKeyValues() {
+        $("#tblReservationServiceList tbody tr").each(function (i) {
+            $(this).find("input").each(function () {
+                $(this).attr("name", $(this).attr("name").replace(/\[\d+\]/g, '[' + i + ']'));
+            })
+        });
+    }
+
+    function fnSaveReServices(ReservationID) {
+        let ResService = [];
+        $("#tblReservationServiceList tbody tr").each(function (i) {
+            if ($(this).find("input[type='hidden'][name='ResService[" + i + "].ResServiceID']").val() === "") {
+                ResService.push({
+                    ResServiceID: "",
+                    date: $(this).find("input[type='hidden'][name='ResService[" + i + "].date']").val(),
+                    CompanyID: $(this).find("input[type='hidden'][name='ResService[" + i + "].CompanyID']").val(),
+                    PropertyID: $(this).find("input[type='hidden'][name='ResService[" + i + "].PropertyID']").val(),
+                    RateServiceID: $(this).find("input[type='hidden'][name='ResService[" + i + "].RateServiceID']").val(),
+                    ItemID: $(this).find("input[type='hidden'][name='ResService[" + i + "].ItemID']").val(),
+                    Amt: $(this).find("input[type='hidden'][name='ResService[" + i + "].Amt']").val(),
+                    TAX: $(this).find("input[type='hidden'][name='ResService[" + i + "].TAX']").val(),
+                    Total: $(this).find("input[type='hidden'][name='ResService[" + i + "].Total']").val(),
+                    Qty: $(this).find("input[type='hidden'][name='ResService[" + i + "].Qty']").val(),
+                    PostingAcctID: $(this).find("input[type='hidden'][name='ResService[" + i + "].PostingAcctID']").val(),
+                    ItemName: $(this).find("input[type='hidden'][name='ResService[" + i + "].ItemName']").val(),
+                    RateID: $(this).find("input[type='hidden'][name='ResService[" + i + "].RateID']").val(),
+                    DiscountID: $(this).find("input[type='hidden'][name='ResService[" + i + "].DiscountID']").val(),
+                    DiscountAmt: $(this).find("input[type='hidden'][name='ResService[" + i + "].DiscountAmt']").val()
+                })
+            }
+        });
+
+        if (ReservationID !== "" && ResService.length !== 0) {
+            BindSkeleton('line', $("#tblReservationServiceList").parent());
+            let input = {
+                ReservationID: ReservationID,
+                ResService: ResService
+            };
+            $.ajax({
+                type: "POST",
+                data: JSON.stringify(input),
+                url: `${getBaseURL()}/ResserviceList/InsertBulkByXML`,
+                contentType: "application/json;charset=utf-8",
+                dataType: "json",
+                headers: {
+                    'Authorization': 'Bearer ' + getToken()
+                },
+                beforeSend: function () {
+                    showSwitchDashboardSpinner("#btn_res_service_save");
+                },
+                success: function (data) {
+                    if (data.statusCode === 401) {
+                        UnAuthorized();
+                    }
+                    else if (data.success) {
+                        notify("success", "Success", data.message);
+                        hideSpinner("#btn_res_service_save");
+                    }
+                    RemoveSkeleton($("#tblReservationServiceList").parent());
+                    fnGetResServiceList(fnGetResServiceListInput);
+                },
+                error: function (response) {
+                    notify("error", "Error", response.message);
+                    RemoveSkeleton($("#tblReservationServiceList").parent());
+                    hideSpinner("#btn_res_service_save");
+                }
+            });
+        }
+    }
+</script>

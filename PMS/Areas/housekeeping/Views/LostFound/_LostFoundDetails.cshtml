@@ -1,0 +1,234 @@
+﻿@model DBconnection.Model.ViewModel.LostFoundViewModel;
+
+@using Newtonsoft.Json;
+
+@if (Model != null)
+{
+    if (Model.LostFound != null)
+    {
+        if (!string.IsNullOrEmpty(Model.LostFound.LostFoundID))
+        {
+            @Html.Hidden("jsonOldData", JsonConvert.SerializeObject(Model))
+        }
+        else
+        {
+            @Html.Hidden("jsonOldData", "")
+        }
+    }
+    else
+    {
+        @Html.Hidden("jsonOldData", "")
+    }
+}
+else
+{
+    @Html.Hidden("jsonOldData", "")
+}
+
+<div class="modal-dialog modal-lg modal-dialog-centered">
+
+    <div class="modal-content">
+        <!-- Modal Header -->
+        <div class="modal-header">
+            <h2 id="Add" class="modal-heading"><span>Add</span> | Lost Found</h2>
+            <h2 id="Edit" class="modal-heading"><span>Edit</span> | Lost Found</h2>
+            <div class="btn btn-sm btn-icon btn-active-color-primary popup-close-img">
+                <span class="svg-icon svg-icon-1 " onclick="closeLostFoundModal()">
+                    <img src="~/media/local-images/icons/cancel_black.png" />
+
+                </span>
+            </div>
+        </div>
+
+        <form action="javascript:;" method="post" name="frmLostFound" id="frmLostFound">
+
+            <div class="modal-body prevent-body-scroll-popup">
+                @Html.HiddenFor(c => c.LostFound.LostFoundID)
+                @Html.HiddenFor(c => c.LostFound.UpdateLog)
+                @Html.HiddenFor(c => c.LostFound.IsActive)
+
+                <div class="row">
+                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                        <h2 class="header-with-bg">Item Information</h2>
+
+                        <div class="row mt-4">
+                            <div class="col-2 mb-3">
+                                <label class="label-custom">Item Name<span class="text-danger font-weight-bold">*</span></label>
+                            </div>
+                            <div class="col-4 mb-3">
+                                @Html.TextBoxFor(c => c.LostFound.ItemName, new { @class = "input-field-custom", @tabindex = "1" })
+                                @Html.ValidationMessageFor(c => c.LostFound.ItemName, "", new { @class = "text-danger" })
+                            </div>
+                            <div class="col-2 mb-3">
+                                <label class="label-custom">Item Type<span class="text-danger font-weight-bold">*</span></label>
+                            </div>
+                            <div class="col-4 mb-3">
+                                @Html.DropDownListFor(c => c.LostFound.ItemType_Term, new SelectList(Model.LostFoundTypeTerm.Select(x => new { Value = x.TermName, Text = x.TermName }), "Value", "Text"), "Select Item Type", new { @tabindex = "2" })
+                                @Html.ValidationMessageFor(c => c.LostFound.ItemType_Term, "", new { @class = "text-danger" })
+                            </div>
+                            <div class="col-2 mb-3">
+                                <label class="label-custom">Item Color<span class="text-danger font-weight-bold">*</span></label>
+                            </div>
+                            <div class="col-4 mb-3">
+                                @Html.TextBoxFor(c => c.LostFound.ColorOfItem_Term, new { @class = "input-field-custom", @tabindex = "3" })
+                                @Html.ValidationMessageFor(c => c.LostFound.ColorOfItem_Term, "", new { @class = "text-danger" })
+                            </div>
+                            <div class="col-2 mb-3">
+                                <label class="label-custom">Item Value<span class="text-danger font-weight-bold">*</span></label>
+                            </div>
+                            <div class="col-4 mb-3">
+                                @Html.TextBoxFor(c => c.LostFound.ValueOfItem, new { @class = "input-field-custom text-align-right", @value = 0, @min = "0", @type = "number", @tabindex = "4" })
+                                @Html.ValidationMessageFor(c => c.LostFound.ValueOfItem, "", new { @class = "text-danger" })
+                            </div>
+                            <div class="col-2 mb-3">
+                                <label class="label-custom">Reported By<span class="text-danger font-weight-bold">*</span></label>
+                            </div>
+                            <div class="col-4 mb-3">
+                                @Html.TextBoxFor(c => c.LostFound.ReportedBy, new { @class = "input-field-custom", @tabindex = "5" })
+                                @Html.ValidationMessageFor(c => c.LostFound.ReportedBy, "", new { @class = "text-danger" })
+                            </div>
+                            <div class="col-2 mb-3">
+                                <label class="label-custom">Note</label>
+                            </div>
+                            <div class="col-4 mb-3">
+                                @Html.TextAreaFor(c => c.LostFound.Note, new { @class = "input-field-custom-textarea", @rows = "2", @tabindex = "6" })
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-xl-6 col-lg-12 col-md-12 col-sm-12 col-12">
+                        <h2 class="header-with-bg">Contact Info. for Lost Item</h2>
+                        <div class="row mt-4">
+                            <div class="col-4 mb-3">
+                                <label class="label-custom">Who Lost</label>
+                            </div>
+                            <div class="col-8 mb-3">
+                                @Html.TextBoxFor(c => c.LostFound.WhoLost, new { @class = "input-field-custom", @tabindex = "7" })
+                            </div>
+                            <div class="col-4 mb-3">
+                                <label class="label-custom">Contact#</label>
+                            </div>
+                            <div class="col-8 mb-3">
+                                @Html.TextBoxFor(c => c.LostFound.LostContactNo, new { @class = "input-field-custom", @maxlength = "13", @type = "text", @tabindex = "8" })
+                            </div>
+
+                            <div class="col-4 mb-3">
+                                <label class="label-custom">Address</label>
+                            </div>
+                            <div class="col-8 mb-3">
+                                @Html.TextAreaFor(c => c.LostFound.LostContactAddress, new { @class = "input-field-custom-textarea", @rows = "3", @tabindex = "9" })
+                            </div>
+                            <div class="col-4 mb-3">
+                                <label class="label-custom">Lost at</label>
+                            </div>
+                            <div class="col-8 mb-3">
+                                @Html.TextBoxFor(c => c.LostFound.WhereLost, new { @class = "input-field-custom", @tabindex = "10" })
+                            </div>
+                            <div class="col-4 mb-3">
+                                <label class="label-custom">Lost Date</label>
+                            </div>
+                            <div class="col-8 mb-3">
+                                @Html.TextBoxFor(c => c.LostFound.ReportedOn, new { @class = "input-field-custom datepicker", @tabindex = "11" })
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-6 col-lg-12 col-md-12 col-sm-12 col-12">
+                        <h2 class="header-with-bg">Contact Info. for Found Item</h2>
+
+                        <div class="row mt-4">
+                            <div class="col-4 mb-3">
+                                <label class="label-custom">Who Found</label>
+                            </div>
+                            <div class="col-8 mb-3">
+                                @Html.TextBoxFor(c => c.LostFound.WhoFound, new { @class = "input-field-custom", @tabindex = "12" })
+                            </div>
+                            <div class="col-4 mb-3">
+                                <label class="label-custom">Contact#</label>
+                            </div>
+                            <div class="col-8 mb-3">
+                                @Html.TextBoxFor(c => c.LostFound.FoundContactNo, new { @class = "input-field-custom", @maxlength = "13", @type = "text", @tabindex = "13" })
+                            </div>
+
+                            <div class="col-4 mb-3">
+                                <label class="label-custom">Address</label>
+                            </div>
+                            <div class="col-8 mb-3">
+                                @Html.TextAreaFor(c => c.LostFound.FoundContactAddress, new { @class = "input-field-custom-textarea", @rows = "3", @tabindex = "14" })
+                            </div>
+                            <div class="col-4 mb-3">
+                                <label class="label-custom">Found at</label>
+                            </div>
+                            <div class="col-8 mb-3">
+                                @Html.TextBoxFor(c => c.LostFound.WhereFound, new { @class = "input-field-custom", @tabindex = "15" })
+                            </div>
+                            <div class="col-4 mb-3">
+                                <label class="label-custom">Found Date</label>
+                            </div>
+                            <div class="col-8 mb-3">
+                                @Html.TextBoxFor(c => c.LostFound.ResolvedOn, new { @class = "input-field-custom datepicker", @tabindex = "16" })
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                        <h2 class="header-with-bg">Item Status Info.</h2>
+                        <div class="row mt-4">
+                            <div class="col-2 mb-3">
+                                <label class="label-custom">Status<span class="text-danger font-weight-bold">*</span></label>
+                            </div>
+                            <div class="col-4 mb-3">
+                                @Html.DropDownListFor(c => c.LostFound.Status_Term, new SelectList(ViewBag.lstLostFoundStatus, "Text", "Value"), "Select Status", new { @class = "input-field-custom", @tabindex = "17" })
+                                @Html.ValidationMessageFor(c => c.LostFound.Status_Term, "", new { @class = "text-danger" })
+                            </div>
+                            <div class="col-2 mb-3">
+                                <label class="label-custom">Remarks</label>
+                            </div>
+                            <div class="col-4 mb-3">
+                                @Html.TextAreaFor(c => c.LostFound.ResolvedNote, new { @class = "input-field-custom-textarea", @rows = "3", @tabindex = "18" })
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn cstm-secondary" onclick="closeLostFoundModal()">Cancel</button>
+                <button id="btn_lost_found_save" class="btn cstm-primary" onclick="submitLostFoundModal()">
+                    Save
+                </button>
+            </div>
+        </form>
+    </div>
+
+</div>
+
+<script>
+    $("#LostFound_LostContactNo").keypress(function (e) {
+        var a = [];
+        var k = e.which;
+
+        for (i = 48; i < 58; i++)
+            a.push(i);
+
+        if (!(a.indexOf(k) >= 0))
+            e.preventDefault();
+    });
+
+    $("#LostFound_FoundContactNo").keypress(function (e) {
+        var a = [];
+        var k = e.which;
+
+        for (i = 48; i < 58; i++)
+            a.push(i);
+
+        if (!(a.indexOf(k) >= 0))
+            e.preventDefault();
+    });
+
+</script>

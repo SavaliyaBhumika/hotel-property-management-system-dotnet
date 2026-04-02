@@ -1,0 +1,54 @@
+﻿ 
+@{
+    ViewData["Title"] = "Edit";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+} 
+
+<div id="mainCompanyView"></div>
+
+
+@section scripts {
+    <script src="~/view_Js/Company.js"></script>
+    <script type="text/javascript">
+
+        $(document).ready(function () {
+
+            let defaultInput = new Object();
+            defaultInput.companyID = getEncryptedCompanyID();
+            defaultInput.token = getToken();
+
+            $.ajax({
+                url: "../Company/GetCompanyByID",
+                type: "POST",
+                dataType: 'html',
+                data: { defaultInput },
+                cache: false,
+                beforeSend: function () {
+                    showLoader();
+                },
+                success: function (result) {
+                    if (result.includes('UnAuthorised')) {
+                        UnAuthorized();
+                        return false;
+                    }
+                    if (result) {
+                        $("#mainCompanyView").html(result);
+                        $("#companyForm").removeData('validator');
+                        $("#companyForm").removeData('unobtrusiveValidation');
+                        $.validator.unobtrusive.parse("#companyForm");
+
+                    }
+                    hideLoader();
+                },
+                error: function (error) {
+                    hideLoader();
+                }
+            });
+
+        });
+
+
+
+
+    </script>
+}

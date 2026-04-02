@@ -1,0 +1,82 @@
+﻿<div class="room-status-dropdown footer-menu-popup" id="room-box">
+    <div class="row align-items-center my-3">
+        <div class="col-10">
+            <div class="row">
+                <div class="col-4 my-2">
+                    <label class="label-custom">Arrival : </label>
+                </div>
+                <div class="col-8 my-2">
+                    <input class="input-field-listing-date datepicker" type="text" placeholder="Today" name="txtCheckInDate" id="Arrivaldates">
+                </div>
+                <div class="col-4 my-2">
+                    <label class="label-custom">Departure : </label>
+                </div>
+                <div class="col-8 my-2">
+                    <input class="input-field-listing-date datepicker" type="text" placeholder="Upto" name="txtCheckOutDate" id="Departuredates">
+                </div>
+            </div>
+        </div>
+        <div class="col-2">
+            <a href="#" onclick="Refreshdate()">
+                <img src="~/media/local-images/icons/refresh-icon.svg" />
+            </a>
+        </div>
+    </div>
+    <div>
+        <div class="table-responsive table-height-250px">
+            <table id="roomToSellTable_Data" class="table table-dashboard dt-responsive nowrap">
+                <thead>
+                    <tr>
+                        <th id="roomType">Room Type</th>
+                        <th>Vacant</th>
+                        <th>Occupied</th>
+                        <th>Beds</th>
+                    </tr>
+                </thead>
+            </table>
+        </div>
+    </div>
+   
+    <div class="room-status-grid mt-4">
+        <div class="room-status-grid-left">
+            <div>
+                <img src="~/media/local-images/icons/status-arrival.svg" />
+                <span id="unconfirmed">0</span>
+            </div>
+            <div>
+                <img src="~/media/local-images/icons/status-checkIn.svg" />
+                <span id="checkIn">0</span>
+            </div>
+            <div>
+                <img src="~/media/local-images/icons/status-noShow.svg" />
+                <span id=""></span>
+            </div>
+            <div>
+                <img src="~/media/local-images/icons/status-inHouse.svg" />
+                <span id="inHouse">0</span>
+            </div>
+            <div>
+                <img src="~/media/local-images/icons/status-nonArrival.svg" />
+                <span id="nonarrival">0</span>
+            </div>
+        </div>
+        <div class="room-status-grid-right">
+            <div>
+                <img src="~/media/local-images/icons/status-guarented.svg" />
+                <span id="noshow">0</span>
+            </div>
+            <div>
+                <img src="~/media/local-images/icons/status-cancel.svg" />
+                <span id="cancelled">0</span>
+            </div>
+            <div>
+                <img src="~/media/local-images/icons/status-confirm.svg" />
+                <span id="confirmed">0</span>
+            </div>
+            <div>
+                <img src="~/media/local-images/icons/status-waitingList.svg" />
+                <span id="waitingList">0</span>
+            </div>
+        </div>
+    </div>
+</div>

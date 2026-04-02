@@ -1,0 +1,117 @@
+﻿
+@model List<dynamic>
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content" id="myModalContent">
+            <div class="modal-header p-3">
+                <h2 id="Add" class="modal-heading">Post Service Charges</h2>
+                <div class="btn btn-sm btn-icon btn-active-color-primary"
+                     style="height:25px; width:25px;">
+                    <span class="svg-icon svg-icon-1 " onclick="closePostServiceModal()">
+                        <img src="~/media/local-images/icons/cancel_black.png" />
+
+                    </span>
+                </div>
+            </div>
+
+            <div class="modal-body m-0 p-3 pl-4">
+                <div class="row">
+                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                        @if (Model.Count != 0)
+                        {
+                        <div class="row mb-3">
+                            <div class="col-2">
+                                <label class="label-custom" for="">Reservation#</label>
+                            </div>
+                            <div class="col-4">
+                                <label class="label-custom" for="">@Model[0].ReservationNo</label>
+                            </div>
+                            <div class="col-2">
+                                <label class="label-custom" for="">Room#</label>
+                            </div>
+                            <div class="col-4">
+                                <label class="label-custom" for="">@Model[0].RoomNo</label>
+                            </div>
+                            <div class="col-2 mt-3">
+                                <label class="label-custom" for="">Guest Name#</label>
+                            </div>
+                            <div class="col-4 mt-3">
+                                <label class="label-custom" for="">@Model[0].DisplayName</label>
+                            </div>
+                            <div class="col-2 mt-3">
+                                <label class="label-custom" for="">Date#</label>
+                            </div>
+                            <div class="col-4 mt-3">
+                                <label class="label-custom" for=""><span data-convert-date="@Model[0].ActualCheckInDate">@Model[0].ActualCheckInDate</span> - <span data-convert-date="@Model[0].CheckOutDate">@Model[0].CheckOutDate</span></label>
+                            </div>
+                            <div class="col-2 mt-3">
+                                <label class="label-custom" for="">Item</label>
+                            </div>
+                            <div class="col-3 mt-3">
+                                @Html.DropDownList("ItemID", new SelectList(ViewBag.ItemList, "ItemID", "ItemName"), "Select Item", new { @class = "fselect-menu" })
+                            </div>
+                            <div class="col-1 mt-3">
+                                <label class="label-custom" for="">Date</label>
+                            </div>
+                            <div class="col-4 mt-3">
+                                <input type="text" class="input-field-custom width-250px" name="datetimes" id="servicedateRangePicker" />
+                            </div>
+                            <div class="col-2 mt-3">
+                                <button class="btn btn-primary searching-btns width-40px" onclick="GetSearchServiceCharge('@ViewBag.folioId','@ViewBag.reservationId','@ViewBag.roomId')">
+                                    <img src="~/media/local-images/icons/search-white-icon.svg" />
+                                </button>
+                            </div>
+                        </div>
+                        }
+                        
+                    </div>
+                </div>
+                <div class="table-responsive table-fix-height-430px">
+                    <table id="PostService" class="table table-dashboard dt-responsive nowrap" width="100%" cellspacing="0">
+                        <thead>
+                            <tr>
+                                <th><input id="selectAll" type="checkbox" onclick="selectAllPost()">Date</th>
+                                <th>Item</th>
+                                <th>Qty</th>
+                                <th>Amount</th>
+                                <th>Tax</th>
+                                <th>Total</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @{int iteration1 = 0;}
+                            @foreach (var item in Model)
+                            {
+                            <tr>
+                                <td><input id="servicecheck_@iteration1" class="mr-1" type="checkbox" data-serviceobject="@Model[iteration1]"> <span data-convert-date="@Model[iteration1].ServiceDate">@Model[iteration1].ServiceDate</span></td>
+                                <td>@Model[iteration1].ItemName</td>
+                                <td>@Model[iteration1].Qty</td>
+                                <td>
+                                    @Model[iteration1].Amt.ToString("0.00")
+                                </td>
+                                <td>
+                                    @Model[iteration1].TAX.ToString("0.00")
+                                </td>
+                                <td>
+                                    @Model[iteration1].Total.ToString("0.00")
+                                </td>
+                                <td>
+                                    <span class="labelColor" id="servicelabel_@iteration1"><a class="cursor-pointer" onclick="postService('@Model[iteration1].ReservationID','@ViewBag.counterId','@Model[iteration1].ResServiceID','@Model[iteration1].ServiceDate','@iteration1')">Post</a></span>
+                                </td>
+                            </tr>
+                                iteration1 = iteration1 + 1;
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <div class="no-reocrd-img hide mt-10" id="norecoadpage">
+                    <img src="~/media/Error-images/no-record-found.svg" />
+                </div>
+                <div class="row mt-3">
+                    <div class="col-12">
+                        <button id="btn_post_service_save" class="btn cstm-primary float-right" onclick="postBulkService();">Post Service</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>

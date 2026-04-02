@@ -1,0 +1,268 @@
+﻿
+@{
+    ViewData["Title"] = "RoomList";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item">
+            <a href="javascript:" onclick="clearPropertyCookie()">Properties</a>
+        </li>
+        <li class="breadcrumb-item">
+            <a class="cursor-pointer" onclick="SWitchDashbord()">Switchboard</a>
+        </li>
+        <li class="breadcrumb-item">Room List</li>
+    </ol>
+</nav>
+
+
+<div class="content d-flex flex-column flex-column-fluid"
+     id="kt_content">
+    <div class="container-fluid">
+        <div class="caption font-dark pull-left d-flex">
+            <h1 class="main-header-name">Room List</h1>
+            <a class="btn btn-circle btn-icon-only btn-default" onclick="openpage()"><i class="fas fa-plus-circle"></i></a>
+            @*<a class="btn btn-circle btn-icon-only btn-default" href="/EmailConfig/EmailConfigCreate/"><i class="fa fa-plus"></i></a>*@
+        </div>
+        <div class="table-responsive">
+            <table id="RoomTypeDatatable" class="table table-dashboard dt-responsive nowrap" width="100%" cellspacing="0">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Room</th>
+                        <th>Room Type</th>
+                        <th>Wing Floor</th>
+                        <th>Key#</th>
+                        <th>Ext#</th>
+                        <th>No.Beds</th>
+                        <th>Cur.Status</th>
+                        <th class="action-width">Action</th>
+                    </tr>
+
+
+                </thead>
+            </table>
+        </div>
+
+        <div class="no-reocrd-img hide" id="norecoadpage">
+            <img src="~/media/Error-images/no-record-found.svg" />
+        </div>
+    </div>
+</div>
+
+@section scripts
+    {
+    <script type="text/Javascript">
+        let baseURL = getBaseURL();
+        let tokenvalue = getToken();
+        
+        $(window).on('load', function () {
+            RoomList();
+        });
+
+        function RoomList() {
+            BindSkeleton('line', $("#RoomTypeDatatable").parent());
+            let data = {
+                CompanyID: getEncryptedCompanyID(),
+                PropertyID: gePropertyID(),
+                PageNum: 1,
+                PageSize: 1000,
+            }
+            $.ajax({
+                type: "POST",
+                data: JSON.stringify(data),
+                url: `${baseURL}/Room/GetRoomList`,
+                contentType: "application/json;charset=utf-8",
+                dataType: "json",
+                headers: {
+                    'Authorization': 'Bearer ' + tokenvalue
+                },
+                success: function (data) {
+                    if (data.statusCode == 401) {
+                        UnAuthorized();
+                    }
+                    else {
+                        RemoveSkeleton($("#RoomTypeDatatable").parent());
+                        if (data != null && data.data.length > 0) {
+                            var dataArray = [];
+                            for (key in data.data) {
+                                let RawNo = parseInt(key) + 1;
+                                var ActionToAppend = "";
+
+                                ActionToAppend += '<a class="btn table-btns table-update-button" onclick="editPage(\'' + data.data[key].roomID + '\')"></a> <a class="btn table-btns table-delete-button" onclick="DeleteRoom( event  ,\'' + data.data[key].roomID + '\',\'' + data.data[key].roomNo + '\',\'' + data.data[key].updateLog + '\',\'' + key + '\')"></a >'; /*<a class="btn table-btns table-view-button"></a > ';*/
+                                dataArray.push({
+                                    "Rownumber": RawNo, "Room": data.data[key].roomNo, "RoomTypeName": data.data[key].roomTypeName,
+                                    "WingFloor": data.data[key].wingName + "-" + data.data[key].floorNo, "Key": data.data[key].keyNo,
+                                    "ExtNo": data.data[key].extensionNo, "NoofBeds": data.data[key].noOfBeds, "CurStatus": data.data[key].currentStatus_Term,
+                                    "Action": ActionToAppend
+                                });
+
+                            }
+
+                            $('#RoomTypeDatatable').DataTable({
+                                data: dataArray,
+                                columns: [
+                                    { "data": "Rownumber" },
+                                    { "data": "Room" },
+                                    { "data": "RoomTypeName" },
+                                    { "data": "WingFloor" },
+                                    { "data": "Key" },
+                                    { "data": "ExtNo" },
+                                    { "data": "NoofBeds" },
+                                    { "data": "CurStatus" },
+                                    {
+                                        "data": "Action",
+                                        className: "text-align-right",
+                                        //defaultContent: '<a class="btn btn-primary pull-right" onclick = openModal("' + data.companyID + '","' + data.eMailTemplateID +'")>Update</a> <a class="btn btn-danger pull-right">Delete</a> ',
+                                        orderable: false
+                                    }
+                                ],
+                                retrieve:true
+                            });
+                        }
+                        else {
+                            $('#RoomTypeDatatable').hide();
+
+                            $('#norecoadpage').removeClass('hide');
+                        }
+                        let actionLogData = {
+                            CompanyID: getEncryptedCompanyID(),
+                            PropertyID: gePropertyID(),
+                            UserID: getUserID(),
+                            PageURL: window.location.href,
+                            AssociationType_Term: 'Room',
+                            OperationType_Term: 'SELECT',
+                            EntityName: 'pro_rooms',
+                            APIName: `${baseURL}/Room/GetRoomList`,
+                            MethodName: 'pro_rooms_GetList',
+                            Narration: 'Get List of Room'
+                        }
+                        actionLog(actionLogData);
+                    }
+                },
+                error: function (response) {
+                    //toastr.error('Error', response);
+                    notify("error", "Error", response.message);
+                }
+            });
+        }
+        function openpage() {
+            var base_url = window.location.origin;
+            var url = base_url + '/Room/RoomCreate';
+            window.location.href = url;
+        }
+
+        function editPage(roomId) {
+            var base_url = window.location.origin;
+            var url = base_url + `/Room/RoomEdit?${$.param({ "roomId": roomId })}`;
+            window.location.href = url;
+            showLoader();
+        }
+
+        //function DeleteRoom(roomId, updateLog) {
+        //    //   let Url = `${baseURL}/EmailTemplate/DeleteEmailTemplate?templateId=${EmailTemplateID}&updateLog=${updateLog}`;
+        //    $.ajax({
+        //        type: "GET",
+        //        url: `${baseURL}/Room/DeleteRoom?${$.param({ "RoomId": roomId, "updateLog": updateLog })}`,
+        //        contentType: "application/json;charset=utf-8",
+        //        dataType: "json",
+        //        headers: {
+        //            'Authorization': 'Bearer ' + tokenvalue
+        //        },
+        //        success: function (data) {
+        //            alert("Record Deleted Successfully");
+        //            window.location.reload();
+        //        },
+        //        error: function (response) {
+        //            //toastr.error('Error', response);
+        //            alert("Error Occure");
+        //        }
+        //    });
+        //}
+
+
+        function DeleteRoom(e, roomId, roomNo, updateLog, rowID) {
+            let item = $("#itemObject_" + rowID).data("itemobject");
+            e.preventDefault();
+            Swal.fire({
+                title: "<strong> Confirm ?  </strong>",
+                icon: "question",
+                html:
+                    "Are you sure want to delete  <b>" + roomNo + "</b> ?",
+                showCloseButton: true,
+                showCancelButton: true,
+                focusConfirm: false,
+                confirmButtonText: "Yes",
+                confirmButtonAriaLabel: "Thumbs up, great!",
+                cancelButtonText: "Cancel",
+                cancelButtonAriaLabel: "No",
+                iconColor: '#eb090b',
+                customClass: {
+                    confirmButton: 'swal2-deny' //insert class here
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    if (roomId != null && roomId != undefined && roomId != "") {
+                        $.ajax({
+                            type: "GET",
+                            url: `${baseURL}/Room/DeleteRoom?${$.param({ "RoomId": roomId, "updateLog": updateLog })}`,
+                            contentType: "application/json;charset=utf-8",
+                            dataType: "json",
+                            cache: false,
+                            beforeSend: function () {
+                                //showLoader();
+                                BindSkeleton('line', $("#RoomTypeDatatable").parent());
+                            },
+                            headers: {
+                                'Authorization': 'Bearer ' + tokenvalue
+                            },
+                            success: function (res) {
+                                if (res.statusCode == 401) {
+                                    UnAuthorized();
+                                }
+                                else {
+                                    if (res.success) {
+                                        notify("success", "Success", res.message);
+                                        let actionLogData = {
+                                            CompanyID: getEncryptedCompanyID(),
+                                            PropertyID: gePropertyID(),
+                                            AssociationID: roomId,
+                                            UserID: getUserID(),
+                                            PageURL: window.location.href,
+                                            AssociationType_Term: 'Room',
+                                            OperationType_Term: 'DELETE',
+                                            EntityName: 'pro_rooms',
+                                            APIName: `${baseURL}/Room/DeleteRoom`,
+                                            MethodName: 'pro_rooms_Delete',
+                                            OldJSON: JSON.stringify(item),
+                                            Narration: 'roomNo ' + roomNo + ' is Deleted'
+                                        }
+                                        actionLog(actionLogData);
+
+                                        //window.location.reload();
+                                        RemoveSkeleton($("#RoomTypeDatatable").parent());
+                                        $('#RoomTypeDatatable').DataTable().clear().destroy();
+                                        RoomList();
+                                    }
+                                    else {
+                                        //hideLoader();
+                                        RemoveSkeleton($("#RoomTypeDatatable").parent());
+                                        notify("error", "Error", res.message);
+                                    }
+                                }
+
+                            },
+                            error: function (err) {
+                                //hideLoader();
+                                RemoveSkeleton($("#RoomTypeDatatable").parent());
+                                notify("error", "Error", err.responseText);
+                            }
+                        });
+                    }
+                }
+            });
+        }
+    </script>
+}
+

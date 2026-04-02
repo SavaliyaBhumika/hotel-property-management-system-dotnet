@@ -1,0 +1,81 @@
+﻿@model List<DBconnection.Model.ItemModel>
+
+@{
+    @if (TempData.ContainsKey("ErrorMessage"))
+    {
+        <script type="text/javascript">
+            notify("error", "Error", @Html.Raw(Json.Serialize(TempData["ErrorMessage"].ToString())))
+        </script>
+    }
+}
+
+
+@if (Model != null && Model.Count > 0)
+{
+    <table id="itemtable" class="table table-dashboard dt-responsive nowrap" width="100%" cellspacing="0">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Code</th>
+                <th>Item Name</th>
+                <th>Item Detail</th>
+                <th>Item Type</th>
+                <th class="action-width">Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            @{
+                int iteration = 1;
+                foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@iteration</td>
+                        <td>@item.Code</td>
+                        <td>@item.ItemName</td>
+                        <td>@item.ItemDetail</td>
+                        <td>@item.ItemType_Term</td>
+                        <td class="text-align-right">
+                            @*<a class='btn table-btns table-update-button' href="@Url.Action("EditItem", "Item", new { item.CompanyID, item.PropertyID, item.ItemID }) "></a>*@
+                            <a class='btn table-btns table-update-button' onclick="EditItem( '@item.CompanyID','@item.PropertyID','@item.ItemID')"></a>
+
+                            &nbsp;
+                            <a class='btn table-btns table-delete-button' id="itemObject_@(iteration)" data-itemObject='@Html.Raw(Json.Serialize(item))' onclick="DeleteItemByID( event,'@item.ItemID','@item.ItemName','@item.UpdateLog','@iteration')"></a>
+                        </td>
+                    </tr>
+                    iteration = iteration + 1;
+                }
+            }
+        </tbody>
+    </table>
+
+}
+else
+{
+    <table id="dataNotFound" width="100%" cellspacing="0">
+        <tr>
+            <td>
+                <div class="no-reocrd-img " id="norecoadpage">
+                    <img src="~/media/Error-images/no-record-found.svg" />
+                </div>
+            </td>
+        </tr>
+    </table>
+}
+ 
+<script type="text/Javascript">
+    $(document).ready(function () {
+        if ($("#itemtable").length) {
+            $("#itemtable").DataTable({
+                columnDefs: [
+                    //{ orderable: false, targets: 0 },
+                    { orderable: false, targets: -1 }
+                ]
+            });
+        }
+    });
+</script>
+
+
+
+
+

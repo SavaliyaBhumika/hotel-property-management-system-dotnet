@@ -1,0 +1,38 @@
+﻿@model DBconnection.Model.ViewModel.HkpSelectHousekeeper
+<div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+
+        <!-- Modal Header -->
+        <div class="modal-header">
+            <h4 class="modal-title">Select Housekeeper</h4>
+            <button type="button" class="close" data-dismiss="modal">
+                <img src="/media/local-images/icons/cancel_black.png">
+            </button>
+        </div>
+
+        <!-- Modal body -->
+        <form id="frmScript" class="">
+            <div class="modal-body">
+                @Html.HiddenFor(c => c.AssignHouseKeeper.HKPReservationID)
+                @Html.HiddenFor(c => c.AssignHouseKeeper.CompanyID)
+                @Html.HiddenFor(c => c.AssignHouseKeeper.PropertyID)
+                @Html.HiddenFor(c => c.AssignHouseKeeper.HKPDate)
+                <div class="row align-items-center">
+                    <div class="col-2">
+                        <label class="label-custom">Assigned HKP</label>
+                    </div>
+                    <div class="col-4">
+                        @Html.DropDownListFor(c => c.AssignHouseKeeper.HouseKeeperID, new SelectList(Model.AssignedSelectHousekeeper.Select(x => new { Value = x.UserID, Text = x.DisplayName }), "Value", "Text"), "Select  Assigned housekeeping  Name", new { @class = "select-menu", id = "SeleteAssignedhousekeeping", @required = "required" })
+                    </div>
+                </div>
+
+            </div>
+
+            </form>
+            <!-- Modal footer -->
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" data-dismiss="modal" id="btn_save" onclick="SaveSelectHousekeeper();">Save</button>
+            </div>
+
+    </div>
+</div>

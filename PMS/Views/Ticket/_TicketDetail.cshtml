@@ -1,0 +1,244 @@
+﻿@model DBconnection.Model.TicketViewModel
+
+<div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content">
+        <!-- Modal Header -->
+        <div class="modal-header">
+            @if (@ViewBag.isNew)
+            {
+                <h2 id="Add" class="modal-heading"><span>Add</span> | Ticket</h2>
+            }
+            else
+            {
+                <h2 id="Add" class="modal-heading"><span>Edit</span> | Ticket</h2>
+            }
+            @*<h2 id="Add" class="modal-heading"><span>Add</span> | Ticket</h2>*@
+            <div class="btn btn-sm btn-icon btn-active-color-primary popup-close-img">
+                <span class="svg-icon svg-icon-1 " onclick="closeTicketModal()">
+                    <img src="~/media/local-images/icons/cancel_black.png" />
+                </span>
+            </div>
+        </div>
+
+        <!-- Modal body -->
+        <div class="modal-body">
+            <form id="ticketForm">
+                <div class="row mt-1">
+                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                        <h2 class="header-with-bg">Ticket Detail</h2>
+                        <div class="row mt-4">
+                            <div class="col-1 mb-3">
+                                @Html.HiddenFor(c => c.ticketModel.TicketID)
+                                @Html.HiddenFor(c => c.ticketModel.TicketNo)
+                                @Html.HiddenFor(c => c.ticketModel.IsVarified)
+                                @Html.HiddenFor(c => c.ticketModel.VarifiedBy)
+                                @Html.HiddenFor(c => c.ticketModel.VarifiedOn)
+                                @Html.HiddenFor(c => c.ticketModel.VarifyNote)
+                                <label class="label-custom">Title</label>
+                            </div>
+                            <div class="col-3 mb-3">
+                                @Html.TextBoxFor(c => c.ticketModel.TicketTitle, new { @class = "input-field-custom", @tabindex = "3" })
+                                @Html.ValidationMessageFor(c => c.ticketModel.TicketTitle, "", new { @class = "text-danger" })
+                            </div>
+                            <div class="col-1 mb-3">
+                                <label class="label-custom">Category</label>
+                            </div>
+                            <div class="col-3 mb-3">
+                                @Html.DropDownListFor(c => c.ticketModel.TicketCategory_Term, new SelectList(ViewBag.lstTicketCategory, "Value", "Text"), "Select Category", new { @tabindex = "5" })
+                                @Html.ValidationMessageFor(c => c.ticketModel.TicketCategory_Term, "", new { @class = "text-danger" })
+                            </div>
+                            <div class="col-1 mb-3">
+                                <label class="label-custom">RoomType</label>
+                            </div>
+                            <div class="col-3 mb-3">
+                                @Html.DropDownListFor(c => c.ticketModel.RoomTypeID, new SelectList(ViewBag.lstRoomType, "RoomTypeID", "RoomTypeName"), "Select RoomType", new { @onchange = "getRoomListFromRoomType()", @tabindex = "5" })
+                                @Html.ValidationMessageFor(c => c.ticketModel.RoomTypeID, "", new { @class = "text-danger" })
+                            </div>
+                            <div class="col-1 mb-3">
+                                <label class="label-custom">Room#</label>
+                            </div>
+                            <div class="col-3 mb-3">
+                                @if (@ViewBag.isNew)
+                                {
+                                    <select id="ticketModel_RoomID">
+                                        <option value="">Select Room</option>
+                                    </select>
+                                }
+                                else
+                                {
+                                    @Html.DropDownListFor(c => c.ticketModel.RoomID, new SelectList(ViewBag.lstRoom, "RoomID", "RoomNo"), "Select Room", new { @tabindex = "5" })
+                                }
+                                @Html.ValidationMessageFor(c => c.ticketModel.RoomID, "", new { @class = "text-danger" })
+                            </div>
+                            <div class="col-1 mb-3">
+                                <label class="label-custom">Generate</label>
+                            </div>
+                            <div class="col-3 mb-3">
+                                @Html.DropDownListFor(c => c.ticketModel.TicketBy_Term, new SelectList(ViewBag.lstTicketTerm, "Value", "Text"), "Select Generate From", new { @tabindex = "5" })
+                                @Html.ValidationMessageFor(c => c.ticketModel.TicketCategory_Term, "", new { @class = "text-danger" })
+                            </div>
+                            <div class="col-1 mb-3">
+                                <label class="label-custom">Related To</label>
+                            </div>
+                            <div class="col-3 mb-3">
+                                @Html.DropDownListFor(c => c.ticketModel.IssueRelatedType_Term, new SelectList(ViewBag.lstTicketIssueTerm, "Value", "Text"), "Select Related", new { @tabindex = "5" })
+                                @Html.ValidationMessageFor(c => c.ticketModel.IssueRelatedType_Term, "", new { @class = "text-danger" })
+                            </div>
+                            <div class="col-1 mb-3">
+                                <label class="label-custom">Description</label>
+                            </div>
+                            <div class="col-7 mb-3">
+                                @Html.TextAreaFor(c => c.ticketModel.TicketNote, new { @class = "input-field-custom-textarea", @rows = "3", @tabindex = "27" })
+                            </div>
+                            <div class="col-4">
+                                <div class="row">
+                                    <div class="col-3 mb-3">
+                                        <label class="label-custom">Priority</label>
+                                    </div>
+                                    <div class="col-9 mb-3">
+                                        @Html.HiddenFor(c => c.ticketModel.TicketStatus_Term)
+                                        @Html.DropDownListFor(c => c.ticketModel.Priority_Term, new SelectList(ViewBag.lstTicketPriority, "Value", "Text"), "Select Priority", new { @tabindex = "5" })
+                                        @Html.ValidationMessageFor(c => c.ticketModel.Priority_Term, "", new { @class = "text-danger" })
+                                    </div>
+
+                                </div>
+                                <div class="row">
+                                    <div class="col-6">
+                                        <label class="label-custom">Do You Want To Assign :</label>
+                                    </div>
+                                    @if (Model.ticketDetailModel.Count > 0)
+                                    {
+                                        <div class="col-1"><label class="label-custom">YES</label></div>
+                                        <div class="col-1"> <input name="allocate" type="radio" id="allocateYes" checked onclick="fnShowHideAssign()" /></div>
+                                        <div class="col-1"><label class="label-custom">NO</label></div>
+                                        <div class="col-1"> <input name="allocate" type="radio" id="allocateNo" onclick="fnShowHideAssign()" /></div>
+                                    }
+                                    else
+                                    {
+                                        <div class="col-1"><label class="label-custom">YES</label></div>
+                                        <div class="col-1"> <input name="allocate" type="radio" id="allocateYes" onclick="fnShowHideAssign()" /></div>
+                                        <div class="col-1"><label class="label-custom">NO</label></div>
+                                        <div class="col-1"> <input name="allocate" type="radio" id="allocateNo" checked onclick="fnShowHideAssign()" /></div>
+                                    }
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                    <div id="divAssign" @(@Model.ticketDetailModel.Count > 0? Html.Raw(" class=\"col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12\""):Html.Raw(" class=\"col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 hide\""))>
+                        <div class="row">
+                            <div class="col-6">
+                                <h2 class="header-with-bg">
+                                    Ticket Assign Info
+                                </h2>
+
+                                <div class="row mt-4">
+                                    <div class="col-12 mb-3">
+                                        <div class="row">
+                                            <div class="col-3">
+                                                <label class="label-custom">Type :</label>
+                                            </div>
+                                            <input type="hidden" id="assignType" />
+                                            <div class="col-1"><label class="label-custom">User</label></div>
+                                            <div class="col-1"> <input name="assignType" type="radio" id="User" checked onclick="getUserandVendorList()"/></div>
+                                            <div class="col-1"><label class="label-custom">Vender</label></div>
+                                            <div class="col-1"> <input name="assignType" type="radio" id="Vendor" onclick="getUserandVendorList()"/></div>
+                                        </div>
+                                    </div>
+                                    <div class="col-3 mb-3">
+                                        <label class="label-custom">Assign To</label>
+                                    </div>
+                                    <div class="col-9 mb-3">
+                                        <select id="TicketAssignTo">
+                                            <option value="">Select Assign</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-3 mb-3">
+                                        <label class="label-custom">Start Date</label>
+                                    </div>
+                                    <div class="col-9 mb-3">
+                                        <input type="text" id="startDate" class="input-field-custom datepicker" />
+                                        @*@Html.TextBox("startDate", ,new { @class = "input-field-custom datepicker", @tabindex = "6" })*@
+                                    </div>
+                                    <div class="col-3 mb-3">
+                                        <label class="label-custom">Due Date</label>
+                                    </div>
+                                    <div class="col-9 mb-3">
+                                        <input type="text" id="endDate" class="input-field-custom datepicker" />
+                                        @*@Html.TextBox("endDate", , new { @class = "input-field-custom datepicker", @tabindex = "6" })*@
+                                    </div>
+                                    <div class="col-3 mb-3">
+                                        <label class="label-custom">Remark</label>
+                                    </div>
+                                    <div class="col-9 mb-3">
+                                        <input type="text" id="Remarks" class="input-field-custom" />
+                                        @*@Html.TextBox("Remarks", new { @class = "input-field-custom", @tabindex = "3" })*@
+                                    </div>
+                                    <div class="col-12">
+                                        <a id="addRecord" class="btn cstm-primary float-right" onclick="addNewRecord()">
+                                            Add
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="table-responsive">
+                                    <table id="TicketAssignTable" class="table table-dashboard dt-responsive nowrap" width="100%" cellspacing="0">
+                                        <thead>
+                                            <tr>
+                                                <th>Assign To</th>
+                                                <th>Start Date</th>
+                                                <th>End Date</th>
+                                                <th>Status</th>
+                                                <th>Type</th>
+                                                <th></th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @{int interation = 0;}
+                                            @foreach (var item in Model.ticketDetailModel)
+                                            {
+                                            <tr id="RawID_@interation">
+                                                <td>@Model.ticketDetailModel[interation].AssignName</td>
+                                                <td data-convert-date="@Model.ticketDetailModel[interation].StartDate">@Model.ticketDetailModel[interation].StartDate</td>
+                                                <td data-convert-date="@Model.ticketDetailModel[interation].EndDate">@Model.ticketDetailModel[interation].EndDate</td>
+                                                <td>@Model.ticketModel.TicketStatus_Term</td>
+                                                <td class="text-center">@Model.ticketDetailModel[interation].AssignType_Term</td>
+                                                <td><a id="delete" class="btn table-btns table-delete-button" onclick="deleteRaw(@interation)"></a></td>
+                                                <input type="hidden" id="assignId_@interation" value="@Model.ticketDetailModel[interation].AssignTo">
+                                                <input type="hidden" id="ticketStartDate_@interation" value="@Model.ticketDetailModel[interation].StartDate">
+                                                <input type="hidden" id="ticketEndDate_@interation" value="@Model.ticketDetailModel[interation].EndDate">
+                                                <input type="hidden" id="ticketStatus_@interation" value="@Model.ticketModel.TicketStatus_Term">
+                                                <input type="hidden" id="ticketType_@interation" value="@Model.ticketDetailModel[interation].AssignType_Term">
+                                                <input type="hidden" id="ticketRemarks_@interation" value="@Model.ticketDetailModel[interation].Remarks">
+                                            </tr>
+                                                interation = interation + 1;
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+        <!-- Modal footer -->
+        <div class="modal-footer">
+            <button type="button" class="btn cstm-secondary" onclick="closeTicketModal()">Cancel</button>
+            @if (@ViewBag.isNew)
+            {
+                <button id="btn_Ticket_save" class="btn cstm-primary" onclick="InsertTicket(true)">
+                    Save
+                </button>
+            }
+            else
+            {
+                <button id="btn_Ticket_save" class="btn cstm-primary" onclick="InsertTicket(false)">
+                    Save
+                </button>
+            }
+        </div>
+    </div>
+</div>

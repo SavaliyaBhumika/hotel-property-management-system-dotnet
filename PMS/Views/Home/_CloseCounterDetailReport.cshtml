@@ -1,0 +1,322 @@
+﻿@model List<dynamic>
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-size: 0.9rem !important;
+    }
+
+    .padding-50px {
+        margin: 50px 50px;
+        padding: 1.5rem;
+    }
+
+    .outline-main {
+        outline: 3px solid black;
+    }
+
+    .table td, .table th {
+        padding: 0 !important;
+        vertical-align: middle;
+        border: none !important;
+    }
+
+    .table tbody tr {
+        height: 40px;
+    }
+
+    .height-25px {
+        height: 25px !important;
+    }
+
+    .table thead th, .table tfoot th {
+        vertical-align: middle;
+        border-bottom: 2px solid #dee2e6 !important;
+        border-top: 2px solid #dee2e6 !important;
+    }
+
+    .table.table-dashboard > thead > tr > th, .table.table-dashboard > tbody > tr > td, .table.table-dashboard > tfoot > tr > th {
+        padding: 0 10px !important;
+    }
+
+    .border-bottom {
+        border: none !important;
+    }
+
+    .printable {
+        position: absolute;
+        z-index: -3000;
+    }
+
+    .footerFix {
+        position: fixed;
+    }
+
+    .div-background {
+        background-color: #CFD2E3;
+    }
+
+        .div-background h4 {
+            line-height: 2;
+        }
+
+
+    @@media print {
+        /*.modal * {
+            overflow: visible !important;
+        }*/
+        /*@@page {
+            size: landscape;
+        }*/
+        /*.printable {
+            position: static;
+            z-index: inherit;
+        }
+
+        .non-printable {
+            display: none !important;
+        }
+
+        .modal {
+            position: absolute;
+            left: 0;
+            top: 0;
+            margin: 0;
+            padding: 0;
+            visibility: visible;
+            overflow: visible !important;
+        }
+
+        .modal-dialog {
+            visibility: visible !important;
+            overflow: visible !important;
+        }
+
+        .prevent-body-scroll-popup {
+            height: 100%;
+        }
+
+        header, footer {
+            visibility: hidden;
+        }*/
+        /*.modal-body {
+            outline: 3px solid black;
+        }*/
+        /*.modal-dialog.modal-xl {
+            width: 100% !important;
+            max-width: 100% !important;
+        }*/
+    }
+
+    @@page {
+        margin-top: 5cm;
+        margin-bottom: 5cm;
+    }
+</style>
+<div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content" id="myModalContent">
+        <div class="modal-header p-3 non-printable">
+            <h2 id="Add" class="modal-heading">Counter Detail</h2>
+            <div class="btn btn-sm btn-icon btn-active-color-primary"
+                 style="height:25px; width:25px;">
+                <span class="svg-icon svg-icon-1 " onclick="CounterDetailModal()">
+                    <img src="~/media/local-images/icons/cancel_black.png" />
+                </span>
+            </div>
+        </div>
+
+        <div class="modal-body m-0 p-3 pl-4  prevent-body-scroll-popup">
+            <table class="table" style="max-width:100%">
+                <tbody>
+                    <tr class="printable">
+                        <td colspan="4">
+                            <table class="table">
+                                <tbody>
+                                    <tr>
+                                        <td colspan="3">
+                                            <h2 class="text-center"> Counter Detail </h2>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="2" style="vertical-align: top;">
+                                            <img src="~/media/logos/logo-2-dark.svg" />
+                                        </td>
+                                        <td colspan="1">
+                                            <table class="table" style="max-width: 300px; min-width: 200px; margin-left: auto;">
+                                                <tbody>
+                                                    <tr class="height-25px">
+                                                        <td colspan="2">
+                                                            <h5><label class="label-Color">@ViewBag.PropertyName<span> Property</span></label></h5>
+                                                        </td>
+                                                    </tr>
+                                                    <tr class="height-25px">
+                                                        <td>
+                                                            <b>User Name : </b>
+                                                        </td>
+                                                        <td>
+                                                            <p class="m-0">@ViewBag.UserName</p>
+                                                        </td>
+                                                    </tr>
+                                                    <tr class="height-25px">
+                                                        <td>
+                                                            <b>Login Time : </b>
+                                                        </td>
+                                                        <td>
+                                                            <p class="m-0">@ViewBag.logintime</p>
+                                                        </td>
+                                                    </tr>
+                                                    <tr class="height-25px">
+                                                        <td>
+                                                            <b>Counter# : </b>
+                                                        </td>
+                                                        <td>
+                                                            <p class="m-0">@ViewBag.counterno</p>
+                                                        </td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </td>
+                    </tr>
+                    <tr class="non-printable">
+                        <td><b>UserName :</b></td>
+                        <td><b><label class="label-custom" for="">@ViewBag.UserName</label></b></td>
+                        <td class="width-100px"><b>Login Time :</b></td>
+                        <td><label class="label-custom" for="">@ViewBag.logintime</label></td>
+                    </tr>
+                    <tr class="non-printable">
+                        <td><b>Counter# :</b></td>
+                        <td>
+                            <b><label class="label-custom" for="">@ViewBag.counterno</label></b>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="4">
+                            <div class="table-responsive">
+                                <table id="CloseCounterTable" class="table table-dashboard dt-responsive nowrap" width="100%" cellspacing="0">
+                                    <tbody>
+                                        <tr>
+                                            <th class="width-250px"><b>Type</b></th>
+                                            <th class="width-150px"><b>Book#</b></th>
+                                            <th><b>Entry Date</b></th>
+                                            <th><b>Narration</b></th>
+                                            <th class="text-align-right"><lable class="mr-2"><b>Amount</b></lable></th>
+                                            <th class="text-align-right"><lable class="mr-2"><b>Net</b></lable></th>
+                                            <th class="text-align-right"><lable class="mr-2"><b>Adjustment</b></lable></th>
+                                        </tr>
+                                        @{
+                                            decimal amtTotal = 0m;
+                                            decimal netTotal = 0m;
+                                            decimal adjustTotal = 0m;
+                                            var payType = "";
+                                        }
+                                        @{int iteration1 = 0;}
+                                        @foreach (var item in Model)
+                                        {
+                                            if (Model[iteration1].AcctID == null)
+                                            {
+                                                payType = @Model[iteration1].PayType;
+                                            }
+                                            if (Model[iteration1].Code == null)
+                                            {
+                                                <tr>
+                                                    <td class="width-250px"><b>@Model[iteration1].PayType</b></td>
+                                                </tr>
+
+                                            }
+                                            else if (Model[iteration1].Code != null && Model[iteration1].AcctID == null)
+                                            {
+                                                <tr>
+                                                    <td class="width-250px"><b>@Model[iteration1].PayType</b></td>
+                                                    <td class="width-150px"></td>
+                                                    <td></td>
+                                                    <td></td>
+                                                    <td class="text-align-right">
+                                                        <lable class="mr-2">@Model[iteration1].System_Amount.ToString("0.00")</lable>
+                                                    </td>
+                                                    <td class="text-align-right">
+                                                        <lable class="mr-2">@Model[iteration1].System_Amount.ToString("0.00")</lable>
+                                                    </td>
+                                                    <td class="text-align-right">
+                                                        <lable class="mr-2">@Model[iteration1].AdjustedAmount.ToString("0.00")</lable>
+                                                    </td>
+                                                </tr>
+                                            }
+                                            else
+                                            {
+                                                <tr>
+                                                    <td class="width-250px">@Model[iteration1].PayType</td>
+                                                    <td class="width-150px">@Model[iteration1].BookNo</td>
+                                                    <td>@Model[iteration1].EntryDate.ToString("dd/MM/yyyy")</td>
+                                                    <td>@Model[iteration1].Narration</td>
+                                                    <td class="text-align-right">
+                                                        <lable class="mr-2">@Model[iteration1].System_Amount.ToString("0.00")</lable>
+                                                    </td>
+                                                    @*<td class="div-hide">
+                                                            <lable id="adjustmentAmt_@iteration1" class="mr-2">@Model.counterAccountList[iteration1].AdjustedAmount.ToString("0.00")</lable>
+                                                        </td>*@
+                                                    <td class="text-align-right">
+                                                        <lable class="mr-2">@Model[iteration1].System_Amount.ToString("0.00")</lable>
+                                                    </td>
+                                                    <td class="text-align-right">
+                                                        <lable class="mr-2">@Model[iteration1].AdjustedAmount.ToString("0.00")</lable>
+                                                    </td>
+                                                </tr>
+                                                if (payType == "****** PAYMENTS ******")
+                                                {
+                                                    amtTotal += decimal.Parse((Model[iteration1].System_Amount == null ? "0.00" : Model[iteration1].System_Amount.ToString()), System.Globalization.NumberStyles.Any);
+                                                    netTotal += decimal.Parse((Model[iteration1].System_Amount == null ? "0.00" : Model[iteration1].System_Amount.ToString()), System.Globalization.NumberStyles.Any);
+                                                    adjustTotal += decimal.Parse((Model[iteration1].AdjustedAmount == null ? "0.00" : Model[iteration1].AdjustedAmount.ToString()), System.Globalization.NumberStyles.Any);
+                                                }
+                                                else if (payType == "****** PAID OUT ******")
+                                                {
+                                                    amtTotal -= decimal.Parse((Model[iteration1].System_Amount == null ? "0.00" : Model[iteration1].System_Amount.ToString()), System.Globalization.NumberStyles.Any);
+                                                    netTotal -= decimal.Parse((Model[iteration1].System_Amount == null ? "0.00" : Model[iteration1].System_Amount.ToString()), System.Globalization.NumberStyles.Any);
+                                                    adjustTotal -= decimal.Parse((Model[iteration1].AdjustedAmount == null ? "0.00" : Model[iteration1].AdjustedAmount.ToString()), System.Globalization.NumberStyles.Any);
+                                                }
+                                            }
+
+
+                                            iteration1 = iteration1 + 1;
+                                        }
+                                        <tr>
+                                            <td colspan="4"><b>Total</b></td>
+                                            <td class="text-align-right"><lable class="mr-2"><b>@amtTotal</b></lable></td>
+                                            <td class="text-align-right"><lable class="mr-2"><b>@netTotal</b></lable></td>
+                                            <td class="text-align-right"><lable class="mr-2"><b>@adjustTotal.ToString("0.00")</b></lable></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="no-reocrd-img hide mt-10" id="norecoadpage">
+                                <img src="~/media/Error-images/no-record-found.svg" />
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="modal-footer non-printable">
+            <a href="javascript:" class="btn cstm-primary float-right" onclick="counterDetailReportPrint('@ViewBag.counterId','@ViewBag.logintime','@ViewBag.counterno')">Print Summary</a>
+            @*<a href="javascript:" class="btn cstm-primary float-right" onclick="window.print();">Print Summary</a>*@
+        </div>
+    </div>
+</div>
+
+<script>
+
+    function counterDetailReportPrint(counterId,logintime, counterno) {
+        if (counterId != null && counterId != "" && logintime != null && logintime != "" && counterno != null && counterno != "") {
+            var base_url = window.location.origin;
+            var url = base_url + `/home/CloseCounterDetailReportPrint?${$.param({ "data": getToken(), "loginTime": logintime, "counterNo": counterno, "counterId": counterId})}`;
+            window.open(url, '_blank');
+        }
+    }
+</script>

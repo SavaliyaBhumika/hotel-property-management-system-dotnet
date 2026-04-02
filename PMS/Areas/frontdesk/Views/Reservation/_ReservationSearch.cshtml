@@ -1,0 +1,335 @@
+﻿<div class="modal-dialog modal-dialog-centered modal-xl" id="divReservationSearchReservation">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h4 class="modal-title"><b>@ViewBag.header</b></h4>
+            <div class="btn btn-sm btn-icon btn-active-color-primary popup-close-img">
+                <span class="svg-icon svg-icon-1 " onclick="$('#modalSearchReservation').html('');$('#modalSearchReservation').modal('hide');">
+                    <img src="~/media/local-images/icons/cancel_black.png" />
+                </span>
+            </div>
+        </div>
+        <div class="modal-body prevent-body-scroll-popup">
+            <div class="row">
+                <div class="col-2">
+                    <input class="input-field-listing" type="text" placeholder="First name / Last name" name="txtReservationSearchMemberName" id="txtReservationSearchMemberName">
+                </div>
+                <div class="col-2">
+                    <input class="input-field-listing" type="text" placeholder="RES No." name="txtReservationSearchReservationNo" id="txtReservationSearchReservationNo">
+                </div>
+                <div class="col-2">
+                    <input class="input-field-listing" type="text" placeholder="Room No." name="txtReservationSearchRoomNo" id="txtReservationSearchRoomNo">
+                </div>
+                <div class="col-2">
+                    <input class="input-field-listing datetimepicker" type="text" placeholder="Today" name="txtReservationSearchCheckInDate" id="txtReservationSearchCheckInDate">
+                </div>
+                <div class="col-2">
+                    <input class="input-field-listing datetimepicker" type="text" placeholder="Upto" name="txtReservationSearchCheckOutDate" id="txtReservationSearchCheckOutDate">
+                </div>
+                <div class="col-2">
+                    <button onclick="fnReservationSearchSearch();" class="btn btn-primary searching-btns">
+                        <img src="~/media/local-images/icons/search-white-icon.svg" />
+                    </button>
+                    <button onclick="fnReservationSearchClearSearch();" class="btn btn-primary searching-btns">
+                        <img src="~/media/local-images/icons/rotate-icon.svg" />
+                    </button>
+                </div>
+            </div>
+            <div class="row">
+                <div class="table-responsive min-height-for-table-with-actionmenu mt-3">
+                    <table id="ReservationSearchReservationListTable" class="table table-dashboard dt-responsive nowrap tableWithLessHeightForRow">
+                        <thead>
+                            <tr>
+                                <th class="width-35px">Status</th>
+                                <th class="width-100px">RES#</th>
+                                <th class="width-250px">Guest </th>
+                                <th class="width-35px">Room#</th>
+                                <th class="width-35px">Type</th>
+                                <th class="width-115px">Arrival - Departure</th>
+                                <th class="width-35px">#Stay</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+
+        </div>
+    </div>
+</div>
+
+<div class="modal" id="modalReservationSearchMoveRoom" role="dialog" data-backdrop="false" data-keyboard="false">
+
+</div>
+
+<div class="modal" id="modalReservationSearchExtendReservation" role="dialog" data-backdrop="false" data-keyboard="false">
+
+</div>
+
+<div class="modal" id="modalReservationSearchCheckOutReservation" role="dialog" data-backdrop="false" data-keyboard="false">
+
+</div>
+
+<div class="modal" id="modalReservationSearchCancelReservation" role="dialog" data-backdrop="false" data-keyboard="false">
+
+</div>
+<script>
+    $('#txtReservationSearchCheckInDate, #txtReservationSearchCheckOutDate').datetimepicker({
+        format: getDateFormat(),
+        todayHighlight: true,
+        weekStart: 0,
+        autoclose: true,
+        multidate: false,
+        minView: 2,
+        pickTime: false,
+    });
+
+    function fnReservationSearchClearSearch() {
+        $("#txtReservationSearchMemberName").val("");
+        $("#txtReservationSearchReservationNo").val("");
+        $("#txtReservationSearchCheckInDate").val("");
+        $("#txtReservationSearchCheckOutDate").val("");
+        $("#txtReservationSearchRoomNo").val("");
+        fnReservationSearchSearch();
+    }
+
+    function fnReservationSearchSearch() {
+        var ReservationStatus_Term = "";
+        if (("@ViewBag.operation").toUpperCase() == "RESERVATIONEXTEND") {
+            ReservationStatus_Term = "CheckIn";
+        }
+        else if (("@ViewBag.operation").toUpperCase() == "RESERVATIONMOVEROOM") {
+            ReservationStatus_Term = "CheckIn";
+        }
+        else if (("@ViewBag.operation").toUpperCase() == "CHECKOUT") {
+            ReservationStatus_Term = "CheckIn";
+        }
+        else if (("@ViewBag.operation").toUpperCase() == "CANCELRESERVATION") {
+            ReservationStatus_Term = "UnConfirmed,Confirmed,No Show,Non Arrival,Waiting,In House";
+        }
+
+        let data = {
+            MemberName: $("#txtReservationSearchMemberName").val(),
+            ReservationNo: $("#txtReservationSearchReservationNo").val(),
+            CheckInDate: $("#txtReservationSearchCheckInDate").val(),
+            CheckOutDate: $("#txtReservationSearchCheckOutDate").val(),
+            RoomNo: $("#txtReservationSearchRoomNo").val(),
+            ReservationStatus_Term: ReservationStatus_Term,
+        };
+
+        $("#ReservationSearchReservationListTable").DataTable({
+            "pageLength": 100,
+            "processing": false,
+            "serverSide": true,
+            "orderMulti": false,
+            "destroy": true,
+            "bAutoWidth": true,
+            "responsive": true,
+            "dom": "rtip",
+            "order": [[1, "desc"]],
+            "ajax": {
+                "url": `${getBaseURL()}/Reservation/GetReservationList`,
+                "type": "POST",
+                'data': data,
+                "datatype": "json",
+                "headers": {
+                    'Authorization': 'Bearer ' + getToken()
+                },
+                "beforeSend": function () {
+                    BindSkeleton('line', $("#ReservationSearchReservationListTable").parent());
+                },
+                "error": function () {
+                    RemoveSkeleton($("#ReservationSearchReservationListTable").parent());
+                },
+                "dataFilter": function (data) {
+                    RemoveSkeleton($("#ReservationSearchReservationListTable").parent());
+                    data = jQuery.parseJSON(data);
+                    var TotalRecords = 0;
+                    if (data.data.list.length > 0) {
+                        TotalRecords = data.data.list[0].TotalRecords;
+                    }
+                    var json = {
+                        recordsTotal: TotalRecords,
+                        recordsFiltered: TotalRecords,
+                        data: data.data.list
+                    };
+                    return JSON.stringify(json);
+                }
+            },
+            "columns": [
+                {
+                    "data": "ReservationStatus_Term", "name": "ReservationStatus_Term",
+                    "render": function (data) {
+                        var SvgName = "";
+                        if (data === "UnConfirmed" || data === "Cancelled") {
+                            SvgName = "status-unConfirm";
+                        }
+                        else if (data === "Confirmed") {
+                            SvgName = "status-confirm";
+                        }
+                        else if (data === "No Show") {
+                            SvgName = "status-guarented";
+                        }
+                        else if (data === "Non Arrival") {
+                            SvgName = "status-nonArrival";
+                        }
+                        else if (data === "CheckIn") {
+                            SvgName = "status-checkIn";
+                        }
+                        else if (data === "CheckOut") {
+                            SvgName = "status-checkOut";
+                        }
+                        else if (data === "Waiting") {
+                            SvgName = "status-waitingList";
+                        }
+                        else if (data === "In House") {
+                            SvgName = "status-inHouse";
+                        }
+                        //return '<img src="../../media/local-images/icons/' + SvgName + '.svg" title="' + data + '"/>';
+                        return '<label class="status-label-alignment status-bg-img-' + data.replace(" ", "") + '" title = "' + data + '" ></label >';
+                    }
+                },
+                {
+                    "data": "ReservationNo", "name": "ReservationNo",
+                    "render": function (data, type, row, meta) {
+                        var fnName = "fnSearchReservationNoAnyOprationAreSelected()";
+                        if (('@ViewBag.operation').toUpperCase() == "RESERVATIONEXTEND") {
+                            fnName = "fnSearchReservationExtendReservation('" + row.ReservationID +"')";
+                        }
+                        else if (('@ViewBag.operation').toUpperCase() == "RESERVATIONMOVEROOM"){
+                            fnName = "fnSearchReservationMoveRoomReservation('" + row.ReservationID+"')";
+                        }
+                        else if (('@ViewBag.operation').toUpperCase() == "CHECKOUT"){
+                            fnName = "fnSearchReservationCheckoutReservation('" + row.MemberFolioID + "','" + row.ReservationID + "','" + row.MemberID+"')";
+                        }
+                        else if (('@ViewBag.operation').toUpperCase() == "CANCELRESERVATION"){
+                            fnName = "fnSearchReservationCancelReservation('" + row.ReservationID + "')";
+                        }
+                         return '<a href="javascript:;" onclick=' + fnName + ' title="@ViewBag.header">' + data +'</a>';
+                    }
+                },
+                { "data": "MemberName", "name": "MemberName" },
+                { "data": "RoomNo", "name": "RoomNo" },
+                { "data": "RoomTypeName", "name": "RoomTypeName" },
+                {
+                    "data": "CheckInDate", "name": "CheckInDate",
+                    "render": function (data, type, row, meta) {
+                        return $.fn.datepicker.DPGlobal.formatDate(new Date(data.split("T")[0]), getDateFormat(), "en") + " - " + $.fn.datepicker.DPGlobal.formatDate(new Date(row.CheckOutDate.split("T")[0]), getDateFormat(), "en");
+                    }
+                },
+                {
+                    "data": "NoOfStay", "name": "NoOfStay",
+                    "render": function (data, type, row, meta) {
+                        return data + " (" + row.StayType_Term.substr(0, 1) + ")";
+                    }
+                }
+            ],
+            'columnDefs': [
+                {
+                    'targets': [3],
+                    "className": "fw-boldest",
+                }
+            ]
+        });
+    }
+    fnReservationSearchSearch();
+    function fnSearchReservationNoAnyOprationAreSelected() {
+        notify("error", "Error", "No any operation type is selected");
+    }
+
+    function fnSearchReservationExtendReservation(rid) {
+        $("#modalReservationSearchExtendReservation").html("");
+        let data = {
+            'id': rid,
+            'data': getToken(),
+        };
+        BindSkeleton('line', $("#ReservationSearchReservationListTable"));
+        $.ajax({
+            type: "POST",
+            url: '/frontdesk/Reservation/ExtendReservation',
+            data: data,
+            success: function (data) {
+                $("#modalReservationSearchExtendReservation").html(data);
+                $("#modalReservationSearchExtendReservation").modal();
+                RemoveSkeleton($("#ReservationSearchReservationListTable"));
+            },
+            error: function () {
+                RemoveSkeleton($("#ReservationSearchReservationListTable"));
+                notify("error", "Error", "Content Load Fail");
+            }
+        });
+    }
+
+    function fnSearchReservationMoveRoomReservation(rid) {
+        $("#modalReservationSearchMoveRoom").html("");
+        let data = {
+            'id': rid,
+            'data': getToken(),
+        };
+        BindSkeleton('line', $("#ReservationSearchReservationListTable"));
+        $.ajax({
+            type: "POST",
+            url: '/frontdesk/Reservation/MoveRoom',
+            data: data,
+            success: function (data) {
+                $("#modalReservationSearchMoveRoom").html(data);
+                $("#modalReservationSearchMoveRoom").modal();
+                RemoveSkeleton($("#ReservationSearchReservationListTable"));
+            },
+            error: function () {
+                RemoveSkeleton($("#ReservationSearchReservationListTable"));
+                notify("error", "Error", "Content Load Fail");
+            }
+        });
+    }
+
+    function fnSearchReservationCheckoutReservation(FolioID, ReservationID, MemberID) {
+        $("#modalReservationSearchCheckOutReservation").html("");
+        let data = {
+            'FolioID': FolioID,
+            'ReservationID': ReservationID,
+            'MemberID': MemberID,
+            'data': getToken(),
+        };
+        BindSkeleton('line', $("#ReservationSearchReservationListTable"));
+        $.ajax({
+            type: "POST",
+            url: '/frontdesk/Reservation/CheckOutReservation',
+            data: data,
+            success: function (data) {
+                $("#modalReservationSearchCheckOutReservation").html(data);
+                $("#modalReservationSearchCheckOutReservation").modal();
+                RemoveSkeleton($("#ReservationSearchReservationListTable").parent());
+            },
+            error: function () {
+                RemoveSkeleton($("#ReservationSearchReservationListTable").parent());
+                notify("error", "Error", "Content Load Fail");
+            }
+        });
+    }
+
+    function fnSearchReservationCancelReservation(rid) {
+        $("#modalReservationSearchCancelReservation").html("");
+        let data = {
+            'id': rid,
+            'data': getToken(),
+        };
+        BindSkeleton('line', $("#ReservationSearchReservationListTable").parent());
+        $.ajax({
+            type: "POST",
+            url: '/frontdesk/Reservation/CancelReservation',
+            data: data,
+            success: function (data) {
+                $("#modalReservationSearchCancelReservation").html(data);
+                $("#modalReservationSearchCancelReservation").modal();
+                RemoveSkeleton($("#ReservationSearchReservationListTable").parent());
+            },
+            error: function () {
+                RemoveSkeleton($("#ReservationSearchReservationListTable").parent());
+                notify("error", "Error", "Content Load Fail");
+            }
+        });
+    }
+</script>

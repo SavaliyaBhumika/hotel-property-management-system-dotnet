@@ -1,0 +1,155 @@
+﻿@{
+    ViewData["Title"] = "Reservation List";
+    Layout = "~/Views/Shared/_ReservationHeaderMenu.cshtml";
+}
+
+<div class="content d-flex flex-column flex-column-fluid">
+    <div class="container-fluid">
+        <div class="caption font-dark pull-left d-flex">
+            <h1 class="main-header-name">Reservation List</h1>
+            <a class="btn btn-circle btn-icon-only btn-default" href="/frontdesk/Reservation/Details" id="aAddNewReservation"><i class="fas fa-plus-circle"></i></a>
+        </div>
+
+        <div class="container-fluid pt-4">
+            <div class="position-relative">
+                <div class="row mx-0">
+                    <div class="col-2 pl-0 pr-2">
+                        <input class="input-field-listing" type="text" placeholder="First name / Last name" name="txtMemberName" id="txtMemberName">
+                    </div>
+                    <div class="col-3 grid-with2-gap px-2">
+                        <input class="input-field-listing" type="text" placeholder="RES No." name="txtReservationNo" id="txtReservationNo">
+                        <input class="input-field-listing" type="text" placeholder="Room No." name="txtRoomNo" id="txtRoomNo">
+                    </div>
+                    <div class="col-2 px-2">
+                        <label class="listing-labels">Today</label>
+                        <input class="input-field-listing-date datetimepicker" type="text" placeholder="Today" name="txtCheckInDate" id="txtCheckInDate">
+                    </div>
+                    <div class="col-2 px-2">
+                        <label class="listing-labels">Upto</label>
+                        <input class="input-field-listing-date datetimepicker" type="text" placeholder="Upto" name="txtCheckOutDate" id="txtCheckOutDate">
+                    </div>
+                    <div class="col-3 px-2">
+                        <button onclick="fnAdvSearch();" class="select-listing-date" id="advanceSreach">Adv. Search</button>
+                        <button onclick="fnSearch();" class="btn btn-primary searching-btns">
+                            <img src="~/media/local-images/icons/search-white-icon.svg" />
+                        </button>
+                        <button onclick="fnClearSearch();" class="btn btn-primary searching-btns">
+                            <img src="~/media/local-images/icons/rotate-icon.svg" />
+                        </button>
+                    </div>
+                </div>
+                <div id="divAdvSearch" class="advserach">
+                    <div class="row my-3">
+                        <div class="col-7"></div>
+                        <div class="col-5 pl-0 grid-with-three">
+
+                            <select name="ddlDiscount" id="ddlDiscount">
+                                <option value="">Discount Type</option>
+                            </select>
+                            <select name="ddlRateCard" id="ddlRateCard">
+                                <option value="">Rate Card</option>
+                            </select>
+                            @*<select name="ddlAgent" id="ddlAgent">
+            <option value="">Agent</option>
+        </select>*@
+                            <select name="ddlRoomType" id="ddlRoomType">
+                                <option value="">Room Type</option>
+                            </select>
+                            <select name="ddlStatus" id="ddlStatus">
+                                <option value="">Status</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="container-fluid p-0">
+                <div class="table-responsive min-height-for-table-with-actionmenu mt-3">
+                    <table id="reservationListTable" class="table table-dashboard dt-responsive nowrap tableWithLessHeightForRow">
+                        <thead>
+                            <tr>
+                                <th class="width-35px">Status</th>
+                                <th class="width-100px">RES#</th>
+                                <th class="width-250px">Guest </th>
+                                <th class="width-35px">Room#</th>
+                                <th class="width-35px">Type</th>
+                                <th class="width-115px">Arrival - Departure</th>
+                                <th class="width-35px">#Stay</th>
+                                <th class="width-60px">Payment</th>
+                                <th class="width-35px">Discount</th>
+                                <th class="width-60px">RateCard</th>
+                                <th class="width-60px pr-4">BAL</th>
+                                @*<th class="width-35px">LDY</th>
+                                <th class="width-35px">MSG</th>*@
+                                <th class="width-35px">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal" id="modalCheckInReservation" role="dialog" data-backdrop="false" data-keyboard="false">
+
+</div>
+
+<div class="modal" id="modalCheckOutReservation" role="dialog" data-backdrop="false" data-keyboard="false">
+
+</div>
+
+<div class="modal" id="modalCancelReservation" role="dialog" data-backdrop="false" data-keyboard="false">
+
+</div>
+
+<div class="modal" id="modalReservationAdvancedPayment" role="dialog" data-backdrop="false" data-keyboard="false">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form action="javascript:;" id="frmPayment" name="frmPayment">
+
+                <div class="modal-header">
+                    <h4 class="modal-title">Add Payment</h4>
+                    <button type="button" class="close" onclick="$('#modalReservationAdvancedPayment').modal('hide');"><img src="/media/local-images/icons/cancel_black.png"></button>
+                </div>
+
+                <div class="modal-body">
+                    <input type="hidden" id="reservationList_reservationId" value="" />
+                    <input type="hidden" id="reservationList_folioId" value="" />
+                    <input type="hidden" id="reservationList_memberId" value="" />
+                    <input type="hidden" id="reservationList_reservationNo" value="" />
+                    @Html.Partial("_ReservationPayment")
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="$('#modalReservationAdvancedPayment').modal('hide');">Cancel</button>
+                    <button id="btn_res_payment_save" type="button" class="btn btn-primary" onclick="fnCallSaveAdvancedPaymentFunction();">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<div class="modal" id="modalReservationDeposit" role="dialog" data-backdrop="false" data-keyboard="false">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content">
+            <form action="javascript:;" id="frmDeposit" name="frmDeposit">
+                <!-- Modal Header -->
+                <div class="modal-header">
+                    <h4 class="modal-title">Add Deposit</h4>
+                    <button type="button" class="close" data-dismiss="modal"><img src="~/media/local-images/icons/cancel_black.png" /></button>
+                </div>
+                <!-- Modal body -->
+                <div class="modal-body">
+                    @Html.Partial("~/Areas/frontdesk/Views/Reservation/_ReservationDeposit.cshtml")
+                </div>
+                <!-- Modal footer -->
+                <div class="modal-footer">
+                    <button type="button" id="btn_res_deposit_save" class="btn btn-primary" onclick="fnCallSaveDepositFunctionFromBasePageWithPara();">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+
+<script src="~/view_Js/ReservationList.js"></script>

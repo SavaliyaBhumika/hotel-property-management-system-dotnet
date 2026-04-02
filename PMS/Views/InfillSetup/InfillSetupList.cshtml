@@ -1,0 +1,533 @@
+﻿@model List<DBconnection.Model.ProjectTermCategoryModel>
+@{
+    ViewData["Title"] = "InfillSetupList";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<!--begin::Content-->
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item">
+            <a href="#">General Settings</a>
+        </li>
+        <li class="breadcrumb-item">Infill Setup</li>
+    </ol>
+</nav>
+@*<div class="caption font-dark pull-left d-flex justify-content-end">
+        <a class="btn btn-circle btn-icon-only btn-default" onclick="openModal('', true)"></a>
+    </div>*@
+
+@Html.Hidden("TermCategoryID", new { @id = "TermCategoryID" })
+@*@Html.Hidden("TermCategoryName", new { @id = "TermCategoryName" })*@
+
+<div class="content d-flex flex-column flex-column-fluid"
+     id="kt_content">
+    <div class="container-fluid">
+        <div class="caption font-dark">
+            <div class="row">
+                <div class="col-4">
+                    <h1 class="main-header-name">Infill Setup List</h1>
+                </div>
+                <div class="col-8">
+                    <h1 id="categoryHeader" class="main-header-name"></h1>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-4 table-small-scroll">
+                <div class="table-responsive">
+                    <table id="categorytable" class="table table-dashboard dt-responsive nowrap" width="100%" cellspacing="0">
+                        <thead>
+                            <tr>
+                                <th></th>
+                                <th>Category</th>
+                                <th class="width-50px"></th>
+                            </tr>
+                        </thead>
+                    </table>
+                </div>
+                <div class="no-reocrd-img hide" id="norecoadpage1">
+                    <img src="~/media/Error-images/no-record-found.svg" />
+                </div>
+            </div>
+            <div class="col-8">
+                <div class="table-responsive">
+                    <table id="ProjectTermtable" class="table table-dashboard dt-responsive nowrap" width="100%" cellspacing="0">
+                        <thead>
+                            <tr>
+                                <th style="display:none"></th>
+                                <th>Term Code</th>
+                                <th>Term Name</th>
+                                <th class="action-width">Actions</th>
+                            </tr>
+                        </thead>
+                    </table>
+                </div>
+
+                <div class="no-reocrd-img hide" id="norecoadpage">
+                    <img src="~/media/Error-images/no-record-found.svg" />
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@*<div class="row">
+        <div class="col-4">
+            <div class="table-responsive">
+                <table id="categorytable" class="table table-dashboard dt-responsive nowrap" width="100%" cellspacing="0">
+                    <thead>
+                        <tr>
+                            <th></th>
+                            <th>Category</th>
+                            <th class="action-width"></th>
+                        </tr>
+                    </thead>
+                </table>
+            </div>
+        </div>
+        <div class="col-8">
+            <div class="table-responsive">
+                <table id="ProjectTermtable" class="table table-dashboard dt-responsive nowrap" width="100%" cellspacing="0">
+                    <thead>
+                        <tr>
+                            <th style="display:none"></th>
+                            <th>TermCode</th>
+                            <th>TermName</th>
+                            <th class="action-width">Actions</th>
+                        </tr>
+                    </thead>
+                </table>
+            </div>
+        </div>
+    </div>*@
+
+
+<div class="modal fade" id="myModal" role="dialog" data-backdrop="false">
+</div>
+
+
+
+<!--end::Content-->
+@section scripts
+    {
+    <script src="~/view_Js/InfillSetup.js"></script>
+    @*<script src="~/view_Js/Property.js"></script>*@
+    @*<script src="~/view_Js/EmailConfig.js"></script>*@
+    <script type="text/Javascript">
+                    // let baseURL = "https://localhost:44384/api/v1";
+                    //let baseURL = getBaseURL();
+                    //let tokenvalue = getToken();
+                    //BindSkeleton('line', $("#categorytable").parent());
+                    //BindSkeleton('line', $("#ProjectTermtable").parent());
+                    //$(document).ready(function () {
+                    //    // $(window).on('load', function () {
+                    //    let input = {
+                    //        //CompanyID: 'c64492ec-b9ff-11eb-9273-1866da8a03e9',
+                    //        PageNum: 1,
+                    //        PageSize: 100
+                    //    }
+                    //    $.ajax({
+                    //        type: "POST",
+                    //        data: JSON.stringify(input),
+                    //        url: `${baseURL}/ProjectTermCategory/GetProjectTermCategoryList`,
+                    //        contentType: "application/json;charset=utf-8",
+                    //        dataType: "json",
+                    //        headers: {
+                    //            'Authorization': 'Bearer ' + tokenvalue
+                    //        },
+                    //        success: function (data) {
+                    //            RemoveSkeleton($("#categorytable").parent());
+                    //            if (data != null && data.data.length > 0) {
+                    //                var dataArray = [];
+                    //                for (key in data.data) {
+                    //                    var ActionToAppend = "";
+
+                    //                    ActionToAppend += '<a class="btn table-btns table-new-button"onclick="openModal(\'' + '' + '\',\'' + true + '\',\'' + data.data[key].termCategoryID + '\')"><i class="fas fa-plus-circle green-color"></i></a>';
+
+                    //                    dataArray.push({ "termCategoryID": data.data[key].termCategoryID, "categoryName": data.data[key].categoryName, "Action": ActionToAppend });
+
+                    //                }
+
+                    //                $('#categorytable').DataTable({
+                    //                    data: dataArray,
+                    //                    columns: [
+                    //                        {
+                    //                            "data": "termCategoryID",
+                    //                            visible: false
+                    //                        },
+                    //                        { "data": "categoryName" },
+                    //                        //{ "data": "termName" },
+                    //                        {
+                    //                            "data": "Action",
+                    //                            orderable: false
+                    //                        }
+                    //                    ],
+                    //                    "bDestroy": false,
+                    //                    "paging": false,
+                    //                    "searching": true,
+                    //                    "bPaginate": false
+                    //                });
+                    //            }
+                    //            else {
+                    //                $('#categorytable').hide();
+
+                    //                $('#norecoadpage').removeClass('hide');
+                    //            }
+                    //            let actionLogData = {
+                    //                CompanyID: getEncryptedCompanyID(),
+                    //                PropertyID: gePropertyID(),
+                    //                UserID: getUserID(),
+                    //                PageURL: window.location.href,
+                    //                AssociationType_Term: 'ProjectTermCategory',
+                    //                OperationType_Term: 'SELECT',
+                    //                EntityName: 'con_termcategory',
+                    //                APIName: `${baseURL}/ProjectTermCategory/GetProjectTermCategoryList`,
+                    //                MethodName: 'con_ProjectTermCategory_GetList',
+                    //                Narration: 'Get List of ProjectTermCategory'
+                    //            }
+                    //            actionLog(actionLogData);
+
+                    //        },
+                    //        error: function (response) {
+                    //            notify("error", "Error", response.message);
+                    //        }
+                    //    });
+
+
+
+                    //    $("#categorytable").on("click", "tr", function () {
+
+                    //        let employeetable = $('#categorytable').dataTable();
+                    //        let rowdata = employeetable.fnGetData($(this).closest("tr"));
+                    //        let termCategoryID = rowdata["termCategoryID"];
+                    //        let termCategoryName = rowdata["categoryName"];
+                    //        $("#TermCategoryID").val(termCategoryID);
+                    //        $("#categoryHeader").text(termCategoryName);
+                    //        //$("#TermCategoryName").val(termCategoryName);
+                    //        listofproject(termCategoryID);
+                    //    });
+                    //});
+
+
+                    //function listofproject(termCategoryID) {
+                    //    $('#ProjectTermtable').DataTable().clear().destroy();
+                    //    let data = {
+                    //        CompanyID: getEncryptedCompanyID(),
+                    //        //CompanyID: 'c64492ec-b9ff-11eb-9273-1866da8a03e9',
+                    //        TermCategoryID: termCategoryID,
+                    //        PageNum: 1,
+                    //        PageSize: 100
+                    //    }
+                    //    $.ajax({
+                    //        type: "POST",
+                    //        data: JSON.stringify(data),
+                    //        url: `${baseURL}/ProjectTerm/GetProjectTermList`,
+                    //        contentType: "application/json;charset=utf-8",
+                    //        dataType: "json",
+                    //        headers: {
+                    //            'Authorization': 'Bearer ' + tokenvalue
+                    //        },
+                    //        success: function (data) {
+                    //            RemoveSkeleton($("#ProjectTermtable").parent());
+                    //            if (data != null && data.data.length > 0) {
+                    //                var dataArray = [];
+                    //                for (key in data.data) {
+                    //                    var ActionToAppend = "";
+
+                    //                    ActionToAppend += '<a class="btn table-btns table-update-button"onclick="openModal(\'' + data.data[key].termID + '\',\'' + false + '\',\'' + data.data[key].termCategoryID + '\')"><i class="btn-xs fa fa-pencil padding0"></i></a><a class="btn table-btns table-delete-button" id="itemObject_' + key + '" data-itemObject=' + JSON.stringify(data.data[key]) + '  onclick="DeletetermID( event  ,\'' + data.data[key].termID + '\',\'' + data.data[key].termName + '\',\'' + data.data[key].updateLog + '\')"></a>';
+
+                    //                    dataArray.push({ "termID": data.data[key].termID, "termCode": data.data[key].termCode, "termName": data.data[key].termName, "Action": ActionToAppend });
+
+                    //                }
+                    //                $('#ProjectTermtable').DataTable({
+                    //                    data: dataArray,
+                    //                    columns: [
+                    //                        {
+                    //                            "data": "termID",
+                    //                            "visible": false
+                    //                        },
+
+                    //                        { "data": "termCode" },
+                    //                        { "data": "termName" },
+
+
+                    //                        {
+                    //                            "data": "Action",
+                    //                            className: "text-align-right",
+                    //                            orderable: false
+                    //                        }
+                    //                    ],
+                    //                    retrieve: true,
+                    //                });
+                    //            }
+                    //            else {
+                    //                $('#ProjectTermtable').hide();
+
+                    //                $('#norecoadpage').removeClass('hide');
+                    //            }
+                    //            let actionLogData = {
+                    //                CompanyID: getEncryptedCompanyID(),
+                    //                PropertyID: gePropertyID(),
+                    //                UserID: getUserID(),
+                    //                PageURL: window.location.href,
+                    //                AssociationType_Term: 'ProjectTerm',
+                    //                OperationType_Term: 'SELECT',
+                    //                EntityName: 'con_term',
+                    //                APIName: `${baseURL}/ProjectTerm/GetProjectTermList`,
+                    //                MethodName: 'con_Term_GetList',
+                    //                Narration: 'Get List of ProjectTerm'
+                    //            }
+                    //            actionLog(actionLogData);
+                    //        },
+                    //        error: function (response) {
+                    //            notify("error", "Error", response.message);
+                    //        }
+                    //    });
+                    //}
+                    ////function Editteamdata(termID) {
+                    ////    let TermID = termID;
+                    ////    let TermCategoryID = $("#TermCategoryID").val();
+                    ////    let url = `../InfillSetup/Editeteam?TermID=${TermID}&TermCategoryID=${TermCategoryID}`;
+                    ////    window.location.href = url;
+                    ////}
+
+                    ////function EditeProjectTerm(termID) {
+                    ////    var CompanyID = getEncryptedCompanyID();
+                    ////    // var PropertyID = gePropertyID();
+
+                    ////    window.location.href = `/../InfillSetup/InfillSetupEdit?${$.param({ "termID": termID, "CompanyID": CompanyID })}`;
+                    ////}
+
+                    ////function DeletetermID(termID, updateLog) {
+                    ////    let data = {
+                    ////        termID: termID,
+                    ////        updateLog: updateLog,
+                    ////    }
+                    ////    $.ajax({
+                    ////        type: "GET",
+                    ////        url: `${baseURL}/ProjectTerm/DeleteProjectTerm?${$.param({ "termID": termID, "updateLog": updateLog })}`,
+                    ////        contentType: "application/json;charset=utf-8",
+                    ////        dataType: "json",
+                    ////        headers: {
+                    ////            'Authorization': 'Bearer ' + tokenvalue
+                    ////        },
+                    ////        success: function (data) {
+                    ////            window.location.reload();
+                    ////            notify("success", "Success", data.message);
+                    ////        },
+                    ////        error: function (response) {
+                    ////            notify("error", "Error", response.message);
+                    ////        }
+                    ////    });
+                    ////}
+
+
+                    //function DeletetermID(e, termID, termName, updateLog, rowID) {
+                    //    let item = $("#itemObject_" + rowID).data("itemobject");
+                    //    e.preventDefault();
+                    //    Swal.fire({
+                    //        title: "<strong> Confirm ?  </strong>",
+                    //        icon: "question",
+                    //        html:
+                    //            "Are you sure want to delete  <b>" + termName + "</b> ?",
+                    //        showCloseButton: true,
+                    //        showCancelButton: true,
+                    //        focusConfirm: false,
+                    //        confirmButtonText: "Yes",
+                    //        confirmButtonAriaLabel: "Thumbs up, great!",
+                    //        cancelButtonText: "Cancle",
+                    //        cancelButtonAriaLabel: "No",
+                    //        customClass: {
+                    //            confirmButton: 'swal2-deny' //insert class here
+                    //        }
+                    //    }).then((result) => {
+                    //        if (result.isConfirmed) {
+                    //            if (termID != null && termID != undefined && termID != "") {
+                    //                $.ajax({
+                    //                    type: "GET",
+                    //                    url: `${baseURL}/ProjectTerm/DeleteProjectTerm?${$.param({ "termID": termID, "updateLog": updateLog })}`,
+                    //                    contentType: "application/json;charset=utf-8",
+                    //                    dataType: "json",
+                    //                    cache: false,
+                    //                    beforeSend: function () {
+                    //                        showLoader();
+                    //                    },
+                    //                    headers: {
+                    //                        'Authorization': 'Bearer ' + tokenvalue
+                    //                    },
+                    //                    success: function (res) {
+                    //                        if (res.success) {
+                    //                            notify("success", "Success", res.message);
+                    //                            let actionLogData = {
+                    //                                CompanyID: getEncryptedCompanyID(),
+                    //                                PropertyID: gePropertyID(),
+                    //                                AssociationID: termID,
+                    //                                UserID: getUserID(),
+                    //                                PageURL: window.location.href,
+                    //                                AssociationType_Term: 'ProjectTerm',
+                    //                                OperationType_Term: 'DELETE',
+                    //                                EntityName: 'con_term',
+                    //                                APIName: `${baseURL}/ProjectTerm/DeleteProjectTerm`,
+                    //                                MethodName: 'con_Term_Delete',
+                    //                                OldJSON: JSON.stringify(item),
+                    //                                Narration: 'term ' + termID + ' is Deleted'
+                    //                            }
+                    //                            actionLog(actionLogData);
+                    //                            window.location.reload();
+                    //                        }
+                    //                        else {
+                    //                            hideLoader();
+                    //                            notify("error", "Error", res.message);
+                    //                        }
+                    //                    },
+                    //                    error: function (err) {
+                    //                        hideLoader();
+                    //                        notify("error", "Error", err.responseText);
+                    //                    }
+                    //                });
+                    //            }
+                    //        }
+                    //    });
+                    //}
+
+                    ////function Createterm(TermCategoryID) {
+                    ////    let url = `/../InfillSetup/InfillSetupCreate?TermCategoryID=${TermCategoryID}`;
+                    ////    window.location.href = url;
+                    ////}
+
+
+                    //function openModal(termID, isNew, termCategoryID) {
+                    //    let data = {
+                    //        'companyId': getEncryptedCompanyID(),
+                    //        'termID': termID,
+                    //        'isNew': isNew,
+                    //        'termCategoryId': termCategoryID
+                    //    };
+                    //    showLoader();
+                    //    $.ajax({
+                    //        type: "POST",
+                    //        url: '/InfillSetup/AddInfillSetup',
+                    //        //contentType: "application/json;charset=utf-8",
+                    //        data: data,
+                    //        //datatype: "json",
+                    //        headers: {
+                    //            'Authorization': 'Bearer ' + tokenvalue
+                    //        },
+                    //        success: function (data) {
+                    //            $('#myModal').html(data);
+                    //            $("#myModal").modal('show');
+                    //            $("#frmTerm").removeData('validator');
+                    //            $("#frmTerm").removeData('unobtrusiveValidation');
+                    //            $.validator.unobtrusive.parse("#frmTerm");
+                    //            if (isNew =='true') {
+                    //                $("#Edit").addClass('hide');
+                    //                $("#Add").removeClass('hide');
+                    //            }
+                    //            else {
+                    //                $("#Add").addClass('hide');
+                    //                $("#Edit").removeClass('hide');
+                    //            }
+                    //            hideLoader();
+                    //        },
+                    //        error: function () {
+                    //            notify("error", "Error", "Contail Load Fail");
+                    //            hideLoader();
+                    //        }
+                    //    });
+                    //}
+                    //function closeModal() {
+                    //    $('#myModal').html('');
+                    //    $("#myModal").modal('hide');
+                    //}
+
+                    //function submit() {
+                    //    let data = $("#frmTerm").serialize();
+                    //    let TermID = $("#TermID").val();
+
+                    //    if ($("#frmTerm").valid()) {
+                    //        if (TermID == null || TermID == '') {
+                    //            showLoader();
+                    //            $.ajax({
+                    //                type: "POST",
+                    //                url: `${baseURL}/ProjectTerm/InsertProjectTerm`,
+                    //                //url: `${baseURL}/Department/InsertDepartment`,
+                    //                contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+                    //                // contentType: "application/json;charset=utf-8",
+                    //                dataType: 'json',
+                    //                //contentType: 'application/json',baseURL
+                    //                data: data,
+                    //                headers: {
+                    //                    'Authorization': 'Bearer ' + tokenvalue
+                    //                },
+                    //                success: function (data) {
+                    //                    let actionData = {
+                    //                        CompanyID: getEncryptedCompanyID(),
+                    //                        PropertyID: gePropertyID(),
+                    //                        AssociationID: data.data,
+                    //                        UserID: getUserID(),
+                    //                        PageURL: window.location.href,
+                    //                        AssociationType_Term: 'ProjectTerm',
+                    //                        OperationType_Term: 'INSERT',
+                    //                        EntityName: 'con_term',
+                    //                        APIName: `${baseURL}/ProjectTerm/InsertProjectTerm`,
+                    //                        MethodName: 'con_Term_Insert',
+                    //                        NewJSON: JSON.stringify(data),
+                    //                        Narration: 'Term ' + $("#TermID").val() + ' is Inserted'
+                    //                    }
+                    //                    actionLog(actionData);
+                    //                    closeModal();
+                    //                    listofproject($("#TermCategoryID").val());
+                    //                    hideLoader();
+                    //                    notify("success", "Success", data.message);
+                    //                },
+                    //                error: function (response) {
+                    //                    notify("error", "Error", response.message);
+                    //                    hideLoader();
+                    //                }
+                    //            });
+                    //        }
+                    //        else {
+                    //            showLoader();
+                    //            $.ajax({
+                    //                type: "POST",
+                    //                url: `${baseURL}/ProjectTerm/UpdateProjectTerm`,
+                    //                dataType: 'json',
+                    //                contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+                    //                data: data,
+                    //                headers: {
+                    //                    'Authorization': 'Bearer ' + tokenvalue
+                    //                },
+                    //                success: function (data) {
+                    //                    let actionData = {
+                    //                        CompanyID: getEncryptedCompanyID(),
+                    //                        PropertyID: gePropertyID(),
+                    //                        AssociationID: $("#TermID").val(),
+                    //                        UserID: getUserID(),
+                    //                        PageURL: window.location.href,
+                    //                        AssociationType_Term: 'ProjectTerm',
+                    //                        OperationType_Term: 'UPDATE',
+                    //                        EntityName: 'con_term',
+                    //                        APIName: `${baseURL}/ProjectTerm/UpdateProjectTerm`,
+                    //                        MethodName: 'con_Term_Update',
+                    //                        NewJSON: JSON.stringify(data),
+                    //                        OldJSON: $("#jsonOldData").val(),
+                    //                        Narration: 'Term ' + $("#TermID").val() + ' is Updated'
+                    //                    }
+                    //                    actionLog(actionData);
+                    //                    closeModal();
+                    //                    listofproject($("#TermCategoryID").val());
+                    //                    hideLoader();
+                    //                    notify("success", "Success", data.message);
+                    //                },
+                    //                error: function () {
+                    //                    notify("error", "Error", response.message);
+                    //                    hideLoader();
+                    //                }
+                    //            });
+                    //        }
+                    //    }
+
+                    //}
+
+    </script>
+}
+

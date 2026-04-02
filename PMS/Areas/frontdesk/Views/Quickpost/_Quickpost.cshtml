@@ -1,0 +1,388 @@
+﻿@model DBconnection.Model.ViewModel.FolioViewModel
+<div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content">
+
+        <!-- Modal Header -->
+        <div class="modal-header">
+            <h4 class="modal-title">Quick Post</h4>
+            <div class="btn btn-sm btn-icon btn-active-color-primary popup-close-img">
+                <span class="svg-icon svg-icon-1 " data-dismiss="modal">
+                    <img src="~/media/local-images/icons/cancel_black.png" />
+
+                </span>
+            </div>
+        </div>
+        @Html.HiddenFor(m => m.folio.FolioID)
+        @Html.HiddenFor(m => m.folio.ReservationID)
+        @Html.HiddenFor(m => m.folio.MemberID)
+        <!-- Modal body -->
+        <div class="modal-body">
+            <div class="heading-popup d-flex align-items-center justify-content-between">
+                <div class="font-18px">
+                    <label class="label-custom opacity-50">Folio# : </label>
+                    <span class="font-weight-500">@Model.folio.FolioNo</span>
+                </div>
+                <div class="font-18px">
+                    <label class="label-custom opacity-50">Room# : </label>
+                    <span class="font-weight-500">@Model.folio.RoomNo</span>
+                </div>
+                <div class="font-18px">
+                    <label class="label-custom opacity-50">Name : </label>
+                    <span class="font-weight-500">@Model.folio.DisplayName</span>
+                </div>
+                <div class="font-18px text-danger">
+                    <label class="label-custom text-danger">Folio Balance : </label>
+                    <span class="font-weight-500">@Model.folio.Balance</span>
+                </div>
+            </div>
+
+            <div class="row mt-3">
+                <div class="col-6">
+                    <div class="table-responsive table-height-250px">
+                        <table id="folioQuickPostTable" class="table table-dashboard dt-responsive nowrap">
+                            <thead>
+                                <tr>
+                                    <th>Account / Item</th>
+                                    <th>QTY</th>
+                                    <th>AMT</th>
+                                    <th>TAX</th>
+                                    <th>Total</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @*<tr>
+                                    <td>BEVERAGE - 4003</td>
+                                    <td>2</td>
+                                    <td>13.00</td>
+                                </tr>
+                                <tr>
+                                    <td>Bar Food </td>
+                                    <td>2</td>
+                                    <td>23.00</td>
+                                </tr>*@
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <h2 class="header-with-bg">Post Charges A/C. Info.</h2>
+                    <div class="row">
+                        <div class="col-4 mb-2">
+                            <label class="label-custom">M O P</label>
+                        </div>
+                        <div class="col-8 mb-2">
+                            <label class="label-custom d-block">DirectBill</label>
+                            <div class="d-flex">
+                                <div class="mr-3">
+                                    <input type="radio" name="radiolist" id="accountLabel" onchange="fnloadlist();" value="Account" />
+                                    <label class="label-custom" for="accountLabel">Account</label>
+                                </div>
+                                <div>
+                                    <input type="radio" name="radiolist" id="itemLabel" onchange="fnloadlist();" value="Item" checked/>
+                                    <label class="label-custom" for="itemLabel">Item</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-4 mb-2">
+                            <label class="label-custom">Charge Account / Item</label>
+                        </div>
+                        <div class="col-8 mb-2">
+                            <select id="ddlAcclist" name="ddlAcclist" type="ACCOUNT" onchange="getAccountdetails(this);">
+                                <option value="">Select Account</option>
+                                @foreach (var item in Model.Accountlist)
+                                {
+                                    <option value="@item.AcctID" amount="0.00" qty="1">@item.AccountName</option>
+                                }
+                            </select>
+                            <select id="ddlItemlist" name="ddlItemlist" type="ITEM" onchange="getAccountdetails(this);">
+                                <option value="">Select Item</option>
+                                @foreach (var item in Model.Itemlist)
+                                {
+                                    <option value="@item.ItemID" amount="@item.SalesPrice" qty="1">@item.ItemName</option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="col-4 mb-2">
+                            <label class="label-custom">Amount [£]  *</label>
+                        </div>
+                        <div class="col-8 mb-2">
+                            <div class="row">
+                                <div class="col-6 pr-2">
+                                    <input class="input-type-number text-align-right" type="number" name="amount" id="amount" item="">
+                                </div>
+                                <div class="col-6 pl-2 d-flex align-items-center" id="divQty">
+                                    <label class="label-custom mr-2">*Qty</label>
+                                    <input class="input-type-number text-align-right" type="number" name="Qty" min="0" id="Qty">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-4 mb-2">
+                            <label class="label-custom">Tax</label>
+                        </div>
+                        <div class="col-8 mb-2">
+                            <div class="row">
+                                <div class="col-6 pr-2">
+                                    <input class="input-field-number " type="text" name="Tax" id="Tax" value="" readonly>
+                                </div>
+                                <div class="col-6 pl-2">
+                                    <input type="button" class="btn btn-primary w-100" value="Add" onclick="addQuickpost();" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-4 mb-2">
+                            <label class="label-custom">Payment</label>
+                        </div>
+                        <div class="col-8 mb-2">
+                            <select id="ddlPaymentAcc" name="ddlPaymentAcc">
+                                <option value="">Select Payment</option>
+                                @foreach (var item in Model.Paymentlist)
+                                {
+                                    <option value="@item.AcctID">@item.AccountName</option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="col-4 mb-2">
+                            <label class="label-custom">Notes</label>
+                        </div>
+                        <div class="col-8 mb-2">
+                            <textarea class="input-field-custom-textarea" name="Notes" id="Notes" rows="2"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal footer -->
+        <div class="modal-footer">
+            <p class="amount-for-deposit m-0 mx-3">₹ <span id="totalPayment">00.00</span></p>
+            <input type="button" class="btn btn-secondary" onclick="openBankDetailModal('@Model.folio.MemberID')" value="Bank Info." />
+            <button id="btn_quik_post" type="button" class="btn btn-primary" onclick="SubmitForm();">Save</button>
+        </div>
+
+    </div>
+</div>
+<script>
+    $(document).ready(function () {
+        fnloadlist()
+    });
+
+    function fnloadlist() {
+        var ele = document.getElementsByName('radiolist');
+        var value = "";
+        for (i = 0; i < ele.length; i++) {
+            if (ele[i].checked)
+                value = ele[i].value
+        }
+
+        if (value.toUpperCase() == "ACCOUNT") {
+            $("#ddlItemlist").hide();
+            $("#ddlAcclist").show();
+            $("#divQty").hide();
+        } else {
+            $("#ddlItemlist").show();
+            $("#ddlAcclist").hide();
+        }
+    }
+
+    function getAccountdetails(sel) {
+        $("#Qty").val($(sel).find('option:selected').attr("Qty"));
+        $("#amount").val($(sel).find('option:selected').attr("amount"));
+        $("#amount").attr('ddltype', $(sel).attr('type'));
+        $("#amount").attr('itemval', $(sel).val());
+        $("#amount").attr('itemtxt', $(sel).find('option:selected').text());
+        GetTax($(sel).attr('type'));
+    }
+
+    $("#amount").on('change', function () {
+        GetTax($(this).attr('ddltype'));
+    });
+
+    function addQuickpost() {
+        if ($("#Qty").val() > 0 && $("#amount").val() > 0 && ($("#ddlAcclist").val() != '' || $("#ddlItemlist").val() != '')) {
+            var strAppend = "";
+            strAppend += "<tr type='" + $("#amount").attr('ddltype') + "'>";
+            strAppend += "<td val='" + $("#amount").attr('itemval') + "'>" + $("#amount").attr('itemtxt') + "</td>";
+            strAppend += "<td>" + $("#Qty").val() + "</td>";
+            strAppend += "<td>" + $("#amount").val() + "</td>";
+            strAppend += "<td>" + $("#Tax").val() + "</td>";
+            strAppend += "<td>" + parseFloat(parseFloat($("#amount").val()) + parseFloat(($("#Tax").val() == '' ? '0.00' : $("#Tax").val()))) * parseFloat($("#Qty").val()) + "</td>";
+            strAppend += "</tr>";
+            var totAmt = parseFloat(parseFloat($("#amount").val()) + parseFloat(($("#Tax").val() == '' ? '0.00' : $("#Tax").val()))) * parseFloat($("#Qty").val())
+            var displayAmt = totAmt + parseFloat($("#totalPayment").text());
+            $("#folioQuickPostTable tbody").append(strAppend);
+            $("#totalPayment").text(parseFloat(displayAmt).toFixed(2));
+            $("#amount").val('');
+            $("#Qty").val('');
+            $("#Tax").val('');
+            $("#Tax").val('');
+        }
+        else {
+            notify("error", "Error", "Item, Qty and Amount Should not be Zero or Minus.");
+        }
+        
+    }
+
+    function GetTax(typeval) {
+        if (typeval == "ACCOUNT") {
+            URL = `${baseURL}/ReservationTransaction/GetAccountTax?${$.param({ "AccountID": $("#ddlAcclist").val(), "Amt": $("#amount").val() })}`;
+        } else {
+            URL = `${baseURL}/ReservationTransaction/GetItemTax?${$.param({ "ItemID": $("#ddlItemlist").val(), "ItemAmt": $("#amount").val() })}`;
+        }
+
+        $.ajax({
+            url: URL,
+            type: "POST",
+            enctype: 'multipart/form-data',
+            processData: false,
+            contentType: false,
+            cache: false,
+            headers: {
+                'Authorization': 'Bearer ' + tokenvalue
+            },
+            success: function (res) {
+                if (res.statusCode == 401) {
+                    UnAuthorized();
+                } else if (res.success) {
+                    if (res.data.taxAmount != null && res.data.taxAmount != "" && typeof (res.data.taxAmount) != undefined) {
+                        $("#Tax").val(res.data.taxAmount);
+                    } else {
+                        $("#Tax").val(0.00);
+                    }
+                } else {
+                    if (res.statusValueCode != 1) {
+                        errorMeassgaeAlert(res.message);
+                    } else {
+                        notify("error", "Error", res.message);
+                    }
+                }
+            },
+            error: function (err) { }
+        });
+    }
+
+    function SubmitForm() {
+        //if ($('#ddlPaymentAcc').val() == '' || $('#ddlPaymentAcc').val() == null) {
+        //    notify("error", "Error", "Please Select Payment");
+        //    return false
+        //}
+        showSpinner("#btn_quik_post");
+        let accountList = [];
+        let serviceList = [];
+        let jsonData = [];
+        $("#folioQuickPostTable tbody tr").each(function () {
+            if ($(this).attr('type') == "ACCOUNT") {
+                let addWarehouse = {
+                    "Amt": $(this).find("td:eq(2)").text(),
+                    "TAX": $(this).find("td:eq(3)").text(),
+                    "ReservationID": $("#folio_ReservationID").val(),
+                    "FolioID": $("#folio_FolioID").val(),
+                    "PostingAcctID": $(this).find("td:eq(0)").attr('val')
+                };
+                accountList.push(addWarehouse);
+            } else {
+                let addWarehouse = {
+                    "Amt": $(this).find("td:eq(2)").text(),
+                    "Qty": $(this).find("td:eq(1)").text(),
+                    "ReservationID": $("#folio_ReservationID").val(),
+                    "FolioID": $("#folio_FolioID").val(),
+                    "ItemID": $(this).find("td:eq(0)").attr('val')
+                };
+                serviceList.push(addWarehouse);
+            }
+        });
+
+        jsonData.push(accountList);
+        jsonData.push(serviceList);
+
+        var formDataObject = new FormData();
+        formDataObject.append('paymentReceived.ReservationID', $("#folio_ReservationID").val());
+        formDataObject.append('paymentReceived.PaymentAcctID', $("#ddlPaymentAcc").val());
+        formDataObject.append('paymentReceived.MOP_Term', $("#ddlPaymentAcc option:selected").html());
+        formDataObject.append('paymentReceived.FolioID', $("#folio_FolioID").val());
+        formDataObject.append('paymentReceived.MemberID', $("#folio_MemberID").val());
+        formDataObject.append('paymentReceived.CounterID', getCounterID());
+        formDataObject.append('paymentReceived.Amt', parseFloat($(".amount-for-deposit span").text()));
+
+        for (var j = 0; j < accountList.length; j++) {
+            formDataObject.append('quickpostAccountlist[' + j + '].Amt', accountList[j].Amt);
+            formDataObject.append('quickpostAccountlist[' + j + '].TAX', accountList[j].TAX);
+            formDataObject.append('quickpostAccountlist[' + j + '].ReservationID', accountList[j].ReservationID);
+            formDataObject.append('quickpostAccountlist[' + j + '].FolioID', accountList[j].FolioID);
+            formDataObject.append('quickpostAccountlist[' + j + '].PostingAcctID', accountList[j].PostingAcctID);
+        }
+
+        for (var j = 0; j < serviceList.length; j++) {
+            formDataObject.append('quickpostServicelist[' + j + '].Amt', serviceList[j].Amt);
+            formDataObject.append('quickpostServicelist[' + j + '].Qty', serviceList[j].Qty);
+            formDataObject.append('quickpostServicelist[' + j + '].ReservationID', serviceList[j].ReservationID);
+            formDataObject.append('quickpostServicelist[' + j + '].FolioID', serviceList[j].FolioID);
+            formDataObject.append('quickpostServicelist[' + j + '].ItemID', serviceList[j].ItemID);
+        }
+
+        if (serviceList.length > 0 || accountList.length > 0) {
+            $.ajax({
+                url: `${baseURL}/folio/InsertFolioDetail`,
+                type: "POST",
+                data: formDataObject,
+                enctype: 'multipart/form-data',
+                processData: false,
+                contentType: false,
+                cache: false,
+                headers: {
+                    'Authorization': 'Bearer ' + tokenvalue
+                },
+                success: function (res) {
+                    if (res.statusCode == 401) {
+                        UnAuthorized();
+                    }
+                    else if (res.success) {
+                        hideLoader();
+                        notify("success", "Success", res.message);
+                        hideSpinner("#btn_quik_post");
+                        let actionData = {
+                            CompanyID: getEncryptedCompanyID(),
+                            PropertyID: gePropertyID(),
+                            AssociationID: $("#ItemID").val(),
+                            UserID: getUserID(),
+                            PageURL: window.location.href,
+                            AssociationType_Term: 'RateCard',
+                            OperationType_Term: 'UPDATE',
+                            EntityName: 'pro_ratecard',
+                            APIName: `${baseURL}/ratecard/UpdateRatecardDetail`,
+                            MethodName: 'pro_ratecard_Update',
+                            NewJSON: JSON.stringify(jsonData),
+                            //OldJSON: $("#ratecard_jsonOldData").val(),
+                            Narration: 'RateCard ' + $("#RateCard Name").val() + ' is Updated'
+                        }
+                        actionLog(actionData);
+                        redirectToList();
+                    }
+                    else {
+                        hideSpinner("#btn_quik_post");
+                        if (res.statusValueCode != 1) {
+                            errorMeassgaeAlert(res.message);
+                        }
+                        else {
+                            notify("error", "Error", res.message);
+                        }
+
+                        //hideLoader();
+                        //notify("error", "Error", res.message);
+                    }
+                },
+                error: function (err) {
+                    hideSpinner("#btn_quik_post");
+                    notify("error", "Error", err.message);
+                }
+            });
+        }
+        else {
+            notify("error", "Error", "There is No Record for Insert");
+        }
+    }
+</script>

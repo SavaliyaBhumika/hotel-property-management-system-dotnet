@@ -1,0 +1,468 @@
+﻿@model DBconnection.Model.EmployeeViewModel
+@{
+    ViewData["Title"] = "AddEmployee";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item">
+            <a href="#">User Setup</a>
+        </li>
+        <li class="breadcrumb-item">
+            <a class="cursor-pointer" href="@Url.Action("Index", "Employee")">Employees</a>
+        </li>
+        <li class="breadcrumb-item">Add</li>
+    </ol>
+</nav>
+
+<div class="content d-flex flex-column flex-column-fluid"
+     id="kt_content">
+    <div class="container-fluid">
+        <div class="caption font-dark pull-left d-flex pb-3">
+            <h1>Employee Management</h1>
+        </div>
+
+        <nav>
+            @Html.HiddenFor(c => c.activeTabName, new { @id = "activeTabName" })
+
+            <div class="nav nav-tabs tabbing-wizard" id="nav-tab" role="tablist">
+                <a class="@( (Model.activeTabName == "general" || Model.activeTabName == null)? "nav-link nav-tabs-wizard active" : "nav-link nav-tabs-wizard")" id="nav_general" data-toggle="tab" onclick="gotoTab(0)" role="tab" aria-controls="general" aria-selected="true">General</a>
+                <a class="@( Model.activeTabName == "employement" ? "nav-link nav-tabs-wizard active" : "nav-link nav-tabs-wizard")" id="nav_employement" data-toggle="tab" onclick="gotoTab(1)" role="tab" aria-controls="nav-profile" aria-selected="false">Employement</a>
+                <a class="@( Model.activeTabName == "others" ? "nav-link nav-tabs-wizard active" : "nav-link nav-tabs-wizard")" id="nav_others" data-toggle="tab" onclick="gotoTab(2)" role="tab" aria-controls="nav-contact" aria-selected="false">Others</a>
+            </div>
+        </nav>
+        <div class="tab-content" id="nav-tabContent">
+            <div class="tab-pane fade show active" id="general" role="tabpanel" aria-labelledby="nav-home-tab">
+                <form id="frm_general" autocomplete="off" action="javascript:;">
+                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 mt-3">
+                        <div class="border-div ">
+                            @Html.HiddenFor(c => c.employee.CompanyID)
+                            @Html.HiddenFor(c => c.employee.DocumentVarifiedBy)
+                            @Html.HiddenFor(c => c.employee.DocumentVarifiedOn)
+                            @Html.HiddenFor(c => c.employee.IsActive)
+                            @Html.HiddenFor(c => c.employee.EmployeeID)
+                            @Html.HiddenFor(c => c.employee.Status_Term)
+
+                            <div class="row mb-3">
+                                <div class="col-xl-2 col-lg-2 col-md-4 col-sm-4 col-4">
+                                    <label class="label-custom" for=""> Code </label>
+                                </div>
+                                <div class="col-xl-4 col-lg-10 col-md-8 col-sm-8 col-8">
+                                    @Html.TextBoxFor(c => c.employee.EmployeeCode, new { @class = "input-field-custom", @maxlength = "7", @required = "required" })
+                                    <span asp-validation-for="employee.EmployeeCode" class="text-danger"></span>
+                                </div>
+
+                            </div>
+
+                            <div class="row mb-3">
+                                <div class="col-xl-2 col-lg-2 col-md-2 col-sm-2 col-2 mb-3">
+                                    <label class="label-custom" for=""> First Name </label>
+                                </div>
+                                <div class="col-xl-2 col-lg-4 col-md-4 col-sm-4 col-4 mb-3">
+                                    @Html.TextBoxFor(c => c.employee.FName, new { @class = "input-field-custom", @id = "FName", @maxlength = "67", @onkeyup = "getDisplayName()", @required = "required" })
+                                    <span asp-validation-for="employee.FName" class="text-danger"></span>
+                                </div>
+                                <div class="col-xl-2 col-lg-2 col-md-2 col-sm-2 col-2 mb-3">
+                                    <label class="label-custom" for=""> Middle Name </label>
+                                </div>
+                                <div class="col-xl-2 col-lg-4 col-md-4 col-sm-4 col-4 mb-3">
+                                    @Html.TextBoxFor(c => c.employee.MName, new { @class = "input-field-custom", @id = "MName", @maxlength = "67", @onkeyup = "getDisplayName()" })
+                                </div>
+                                <div class="col-xl-2 col-lg-2 col-md-2 col-sm-2 col-2 mb-3">
+                                    <label class="label-custom" for=""> Last Name </label>
+                                </div>
+                                <div class="col-xl-2 col-lg-4 col-md-4 col-sm-4 col-4 mb-3">
+                                    @Html.TextBoxFor(c => c.employee.LName, new { @class = "input-field-custom", @id = "LName", @maxlength = "45", @onkeyup = "getDisplayName()", @required = "required" })
+                                    <span asp-validation-for="employee.LName" class="text-danger"></span>
+                                </div>
+                                <div class="col-xl-2 col-lg-2 col-md-2 col-sm-2 col-2">
+                                    <label class="label-custom" for="">Display Name</label>
+                                </div>
+                                <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-4 mb-3">
+                                    @Html.TextBoxFor(c => c.employee.DisplayName, new { @class = "input-field-custom", @id = "DisplayName", @maxlength = "210", @required = "required" })
+                                    <span asp-validation-for="employee.DisplayName" class="text-danger"></span>
+                                </div>
+
+                            </div>
+
+                            <div class="row mb-3">
+                                <div class="col-xl-2 col-lg-2 col-md-2 col-sm-2 col-2 mb-3">
+                                    <label class="label-custom" for="">Gender</label>
+                                </div>
+                                <div class="col-xl-2 col-lg-4 col-md-4 col-sm-4 col-4 mb-3">
+                                    @Html.DropDownListFor(c => c.employee.Gender_Term, new SelectList(Model.genderList.Select(x => new { Value = x, Text = x }), "Value", "Text"), "Select Gender", new { @class = "select-menu", @required = "required" })
+                                    <span asp-validation-for="employee.Gender_Term" class="text-danger"></span>
+                                </div>
+
+                                <div class="col-xl-2 col-lg-2 col-md-2 col-sm-2 col-2 mb-3">
+                                    <label class="label-custom" for="">Contact1#</label>
+                                </div>
+                                <div class="col-xl-2 col-lg-4 col-md-4 col-sm-4 col-4 mb-3">
+                                    @Html.TextBoxFor(c => c.employee.MobileNo, new { @class = "input-field-custom", @maxlength = "17" })
+                                    <span asp-validation-for="employee.MobileNo" class="text-danger"></span>
+                                </div>
+
+                                <div class="col-xl-2 col-lg-2 col-md-2 col-sm-2 col-2 mb-3">
+                                    <label class="label-custom" for="">Contact2#</label>
+                                </div>
+                                <div class="col-xl-2 col-lg-4 col-md-4 col-sm-4 col-4 mb-3">
+                                    @Html.TextBoxFor(c => c.employee.PhoneNo, new { @class = "input-field-custom", @maxlength = "17" })
+                                    <span asp-validation-for="employee.PhoneNo" class="text-danger"></span>
+                                </div>
+
+                            </div>
+
+                            <div class="row mb-3">
+                                <div class="col-xl-2 col-lg-4 col-md-4 col-sm-4 col-4">
+                                    <label class="label-custom" for="">Profile Pic</label>
+                                </div>
+                                <div class="col-xl-4 col-lg-8 col-md-8 col-sm-8 col-8">
+                                    @Html.TextBoxFor(c => c.employee.ProfilePicImg, new { @class = "input-field-custom", type = "file", accept = "image/png, image/jpeg, image/jpg, image/jfif, image/gif", @id = "employeeProfileBrowser" })
+                                    <img src="@Model.employee.ProfilePicFullPath" id="employeeProfileLogoImage" style="width:100px; height:100px;" />
+
+                                </div>
+                            </div>
+
+                            <div class="row mb-3">
+                                <div class="col-xl-2 col-lg-4 col-md-4 col-sm-4 col-4"><strong>User Information</strong></div>
+                                <div class="col-xl-4 col-lg-8 col-md-8 col-sm-8 col-8">
+                                    @Html.CheckBoxFor(c => c.employee.IsSystemUser, new { id = "IsSystemUser", @onchange = "isSystemUserChanged(this)" })
+                                    <label class="label-custom" for="">Is System User</label>
+                                </div>
+                            </div>
+
+                            <div class="row hide" id="systemUserInfo">
+
+                                <div class="row mb-3">
+                                    @Html.HiddenFor(c => c.userModel.CompanyID)
+                                    @Html.HiddenFor(c => c.userModel.UserName, new { @id = "employeeUserName" })
+                                    <div class="col-2">
+                                        <label class="label-custom" for=""> User Email </label>
+                                    </div>
+                                    <div class="col-4">
+                                        @Html.TextBoxFor(c => c.userModel.EMail, new { @class = "input-field-custom", @maxlength = "67", @type = "email", @id = "userEmail" })
+                                        <span asp-validation-for="userModel.EMail" class="text-danger"></span>
+                                    </div>
+                                </div>
+
+                                <div class="row mb-3">
+                                    <div class="col-2">
+                                        <label class="label-custom" for="">Password</label>
+                                    </div>
+                                    <div class="col-4">
+                                        @Html.TextBoxFor(c => c.userModel.Password, new { @class = "input-field-custom", @id = "Password", @type = "password", @maxlength = "18", autocomplete = "off" })
+                                        <span asp-validation-for="userModel.Password" class="text-danger"></span>
+                                    </div>
+                                </div>
+
+                                <div class="row mb-3">
+                                    <div class="col-2">
+                                        <label class="label-custom" for="">Confirm Password</label>
+                                    </div>
+                                    <div class="col-4">
+                                        @Html.TextBoxFor(c => c.userModel.ConfirmPassword, new { @class = "input-field-custom", @id = "ConfirmPassword", @type = "password", @maxlength = "18", autocomplete = "off" })
+                                        <span asp-validation-for="userModel.ConfirmPassword" class="text-danger"></span>
+                                    </div>
+                                </div>
+
+                                <div class="row mb-3">
+                                    <div class="col-2">
+                                        <label class="label-custom" for="">User Type</label>
+                                    </div>
+                                    <div class="col-4">
+                                        @Html.DropDownListFor(c => c.userModel.UserType_Term, new SelectList(Model.userTypeList.Select(x => new { Value = x.TermName, Text = x.TermName }), "Value", "Text"), "Select User Type",
+                                    new { id = "UserType_Term" })
+                                        <span asp-validation-for="userModel.UserType_Term" class="text-danger"></span>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <div class="row mb-3">
+                                <div class="col-12">
+                                    <a class="btn cstm-primary float-end mr-2" onclick="submitGeneralForm()">Next</a>
+                                    <a href="@Url.Action("Index","Employee")" class="btn cstm-secondary float-end">Cancel</a>
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </form>
+            </div>
+            <div class="tab-pane fade" id="employement" role="tabpanel" aria-labelledby="nav-profile-tab">
+                <form id="frm_employement" autocomplete="off" action="javascript:;">
+                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 mt-3">
+                        <div class="border-div ">
+
+                            <div class="row mb-3">
+                                <div class="col-2">
+                                    <label class="label-custom" for="">Department</label>
+                                </div>
+                                <div class="col-4">
+                                    @Html.HiddenFor(c => c.employee.DepartmentName, new { @id = "departmentName" })
+                                    @Html.DropDownListFor(c => c.employee.DepartmentID, new SelectList(Model.departmentList.Select(x => new { Value = x.DepartmentID, Text = x.DepartmentName }),
+                                     "Value", "Text"), "Select Department", new { @class = "select-menu", @id = "departmentID" })
+                                    <span asp-validation-for="employee.DepartmentID" class="text-danger"></span>
+                                </div>
+
+                                <div class="col-2">
+                                    <label class="label-custom" for="">Designation</label>
+                                </div>
+                                <div class="col-4">
+                                    @Html.DropDownListFor(c => c.employee.Designation_Term, new SelectList(Model.designationList.Select(x => new { Value = x.TermName, Text = x.TermName }), "Value", "Text"), "Select Designation", new { @class = "select-menu" })
+                                    <span asp-validation-for="employee.Designation_Term" class="text-danger"></span>
+                                </div>
+
+
+                            </div>
+
+                            <div class="row mb-3">
+                                <div class="col-2"> Date of Join </div>
+                                <div class="col-4">
+                                    @Html.TextBoxFor(c => c.employee.DateOfJoining, new { @class = "input-field-custom datepicker", @maxlength = "25", @placeholder = "Date of Join", @readonly = "readonly", @id = "DateOfJoining" })
+
+                                </div>
+                                <div class="col-2">
+                                    <label class="label-custom" for=""> Employement Type </label>
+                                </div>
+                                <div class="col-4">
+                                    @Html.DropDownListFor(c => c.employee.EmployementType_Term, new SelectList(Model.employmentTypeList.Select(x => new { Value = x.TermName, Text = x.TermName }), "Value", "Text"), "Select Employement Type", new { @class = "select-menu" })
+                                </div>
+                            </div>
+
+                            <div class="row mb-3">
+                                <div class="col-2"> Date of Left </div>
+                                <div class="col-4">
+                                    @Html.TextBoxFor(c => c.employee.DateOfLeaving, new { @class = "input-field-custom datepicker", @maxlength = "25", @placeholder = "Date of Left", @readonly = "readonly", @id = "DateOfLeaving" })
+                                </div>
+                            </div>
+                        </div>
+
+                        @if (Model.employeeDocuments != null)
+                        {
+
+                            <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 mt-5">
+                                <div class="border-div">
+                                    <h2 class="header-with-bg">Documents</h2>
+                                    <div class="table-responsive mt-3">
+                                        <table class="table table-dashboard">
+                                            <thead>
+                                                <tr>
+                                                    <th>Document Name</th>
+                                                    <th class="width-250px">Number</th>
+                                                    <th class="width-250px">File</th>
+                                                    <th class="width-100px">View</th>
+                                                </tr>
+                                            </thead>
+
+                                            <tbody>
+                                                @{int iteration = 0;}
+                                                @foreach (var docItem in Model.employeeDocuments)
+                                                {
+                                                    <tr>
+                                                        <td>
+                                                            @Html.HiddenFor(c => Model.employeeDocuments[iteration].UpdateLog)
+                                                            @Html.HiddenFor(c => Model.employeeDocuments[iteration].DocumentType_Term)
+                                                            @Html.HiddenFor(c => Model.employeeDocuments[iteration].AssociationType_Term)
+                                                            @Html.HiddenFor(c => Model.employeeDocuments[iteration].AssociattionID)
+                                                            @Html.HiddenFor(c => Model.employeeDocuments[iteration].PropertyID)
+                                                            @Html.HiddenFor(c => Model.employeeDocuments[iteration].CompanyID)
+                                                            @Html.HiddenFor(c => Model.employeeDocuments[iteration].DocumentPath)
+
+                                                            @Html.HiddenFor(c => Model.employeeDocuments[iteration].RefDocumentID)
+                                                            @Html.HiddenFor(c => Model.employeeDocuments[iteration].Status_Term)
+                                                            @Html.HiddenFor(c => Model.employeeDocuments[iteration].DocumentID)
+                                                            @Html.HiddenFor(c => Model.employeeDocuments[iteration].DocumentTitle)
+                                                            @Html.HiddenFor(c => Model.employeeDocuments[iteration].FileName)
+                                                            @Html.DisplayFor(c => Model.employeeDocuments[iteration].DocumentTitle, new { @class = "input-field-custom", @maxlength = "160", id = "DocumentTitle_" + iteration })
+
+                                                        </td>
+                                                        <td>
+                                                            @Html.TextBoxFor(c => Model.employeeDocuments[iteration].DocumentNo, new { @class = "input-field-custom", @maxlength = "27", id = "DocumentNo_" + iteration })
+                                                        </td>
+                                                        <td>
+                                                            @Html.TextBoxFor(c => Model.employeeDocuments[iteration].DocumentFileObj.DocumentFile, new { @type = "file", @class = "input-field-custom", id = "FileName_" + iteration })
+                                                        </td>
+                                                        <td>
+                                                            @if (!string.IsNullOrEmpty(Model.employeeDocuments[iteration].FileName))
+                                                            {
+                                                                @if ((@ViewBag.FileExtension as IEnumerable<string>).Any(c => c == Model.employeeDocuments[iteration].DocumentType_Term.ToLower()))
+                                                                {
+                                                                    <img class="cursor_pointer" width="25" height="25" src="@(Model.employeeDocuments[iteration].Icon)">
+
+                                                                }
+                                                                else
+                                                                {
+                                                                    <img class="cursor_pointer" width="25" height="25" src="@(Model.employeeDocuments[iteration].Icon)">
+                                                                }
+                                                            }
+                                                        </td>
+
+                                                    </tr>
+
+                                                    iteration = iteration + 1;
+                                                }
+
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+
+                        }
+
+                        <div class="footer-btn submit-btns mt-5">
+                            <div class="row mb-3">
+                                <div class="col-12">
+                                    <a class="btn cstm-primary float-end mr-2" onclick="submitEmployeMentForm()">Next</a>
+                                    <a class="btn cstm-primary float-end mx-2" onclick="gotoPreviousTab('nav_general', 'general')">Pervious</a>
+
+
+                                </div>
+
+                            </div>
+                            @*<div class="row mb-3">
+                                    <div class="modal-footer m-0 p-3">
+                                        <button type="button" class="btn cstm-primary" onclick="submitEmployeMentForm()">Next</button>
+
+                                        <button type="button" class="btn cstm-primary" onclick="gotoPreviousTab('nav_general', 'general')">Pervious</button>
+                                    </div>
+                                </div>*@
+                        </div>
+
+                    </div>
+
+                </form>
+            </div>
+
+            <div class="tab-pane fade" id="others" role="tabpanel" aria-labelledby="nav-contact-tab">
+                <form id="frm_others" autocomplete="off" action="javascript:;">
+                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 mt-3">
+                        <div class="border-div ">
+
+                            <div class="row mb-3">
+                                <div class="col-2">
+                                    <label class="label-custom" for="">Blood Group</label>
+                                </div>
+                                <div class="col-4">
+                                    @Html.DropDownListFor(c => c.employee.BloodGroup_Term, new SelectList(Model.bloodGroup.Select(x => new { Value = x, Text = x }), "Value", "Text"), "Select Blood Group", new { @class = "select-menu" })
+                                    <span asp-validation-for="employee.BloodGroup_Term" class="text-danger"></span>
+
+                                </div>
+
+                                <div class="col-2">
+                                    <label class="label-custom" for="">Maritial Status</label>
+                                </div>
+                                <div class="col-4">
+                                    @Html.DropDownListFor(c => c.employee.MaritalStatu_Term, new SelectList(Model.martialStatusList.Select(x => new { Value = x, Text = x }), "Value", "Text"), "Select Martial Status", new { @class = "select-menu" })
+                                    <span asp-validation-for="employee.MaritalStatu_Term" class="text-danger"></span>
+                                </div>
+
+
+                            </div>
+
+                            <div class="row mb-3">
+                                <div class="col-2">
+                                    <label class="label-custom" for="">Add 1</label>
+                                </div>
+                                <div class="col-4">
+                                    @Html.TextBoxFor(c => c.employeeAddress.Add1, new { @class = "input-field-custom" })
+                                    <span asp-validation-for="employeeAddress.Add1" class="text-danger"></span>
+                                </div>
+                                <div class="col-2">
+                                    <label class="label-custom" for="">Add2</label>
+                                </div>
+                                <div class="col-4">
+                                    @Html.TextBoxFor(c => c.employeeAddress.Add2, new { @class = "input-field-custom" })
+                                    <span asp-validation-for="employeeAddress.Add2" class="text-danger"></span>
+                                </div>
+                            </div>
+
+                            <div class="row mb-3">
+                                <div class="col-2">
+                                    <label class="label-custom" for="">City</label>
+                                </div>
+                                <div class="col-4">
+                                    @Html.TextBoxFor(c => c.employeeAddress.City, new { @class = "input-field-custom" })
+                                    <span asp-validation-for="employeeAddress.City" class="text-danger"></span>
+                                </div>
+                                <div class="col-2">
+                                    <label class="label-custom" for="">Zip code</label>
+                                </div>
+                                <div class="col-4">
+                                    @Html.TextBoxFor(c => c.employeeAddress.ZipCode, new { @class = "input-field-custom" })
+                                    <span asp-validation-for="employeeAddress.ZipCode" class="text-danger"></span>
+                                </div>
+                            </div>
+
+                            <div class="row mb-3">
+                                <div class="col-2">
+                                    <label class="label-custom" for="">State</label>
+                                </div>
+                                <div class="col-4">
+                                    @Html.TextBoxFor(c => c.employeeAddress.State, new { @class = "input-field-custom" })
+                                    <span asp-validation-for="employeeAddress.State" class="text-danger"></span>
+                                </div>
+                                <div class="col-2">
+                                    <label class="label-custom" for="">Country</label>
+                                </div>
+                                <div class="col-4">
+                                    @Html.TextBoxFor(c => c.employeeAddress.Country, new { @class = "input-field-custom" })
+                                    <span asp-validation-for="employeeAddress.Country" class="text-danger"></span>
+                                </div>
+                            </div>
+
+                            <div class="row mb-3">
+                                <div class="col-4"><strong>Present Address Is Same Permanent Address</strong></div>
+                                <div class="col-4">
+                                    @Html.CheckBoxFor(c => c.employeeAddress.IsSamePermanentAddress)
+                                </div>
+                            </div>
+
+
+
+                            <div class="row mb-3">
+                                <div class="col-12">
+                                    <button type="button" id="btn_save" class="btn cstm-primary float-right mr-2" onclick="submitOthersForm(true)">Save</button>
+
+                                    <button type="button" class="btn cstm-secondary float-right" onclick="redirectToEmployeeList()">Cancel</button>
+                                </div>
+                            </div>
+
+
+                        </div>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+
+
+@section scripts  {
+
+    <script src="~/view_Js/Employee.js"></script>
+    <script type="text/Javascript">
+
+        $(document).ready(function () {
+
+
+            $("#activeTabName").val("general");
+            $('.selectpicker').selectpicker();
+
+            $("#departmentID").change(function () {
+                let selectedDepartment = $("#departmentID option:selected").text();
+                $("#departmentName").val(selectedDepartment);
+            });
+
+
+
+        });
+
+    </script>
+}

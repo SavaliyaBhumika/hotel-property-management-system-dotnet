@@ -1,0 +1,29 @@
+﻿@model DBconnection.Model.DefaultCompanyModel
+
+@{
+    ViewData["Title"] = "EditProperty";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@Html.HiddenFor(c => c.CompanyID, new { @id = "defaultCompanyID" })
+@Html.HiddenFor(c => c.PropertyID, new { @id = "defaultPropertyID" })
+@Html.HiddenFor(c => c.UserID, new { @id = "defaultUserID" })
+<div id="mainPropertyView"></div>
+
+
+@section scripts {
+
+    <script src="~/view_Js/LocalStorage.js"></script>
+    <script src="~/view_Js/Property.js"></script>
+    <script type="text/javascript">
+        $(document).ready(function(){
+
+            let companyID = $("#defaultCompanyID").val();
+            let propertyID = $("#defaultPropertyID").val();
+
+               editProperty(companyID, propertyID);
+
+        });
+      
+    </script>
+}

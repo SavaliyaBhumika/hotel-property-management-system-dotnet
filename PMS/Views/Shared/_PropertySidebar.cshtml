@@ -1,0 +1,70 @@
+﻿
+@{
+    var controllerName = ViewContext.RouteData.Values["Controller"].ToString().ToLower();
+    var actionName = ViewContext.RouteData.Values["Action"].ToString().ToLower();
+    var menuData = TempData["HeaderMenu"] as BaseViewModel;
+    if (menuData == null)
+    {
+        menuData = new BaseViewModel();
+    }
+}
+
+<div id="kt_aside"
+     class="aside aside-dark aside-hoverable"
+     data-kt-drawer="true"
+     data-kt-drawer-name="aside"
+     data-kt-drawer-activate="{default: true, lg: false}"
+     data-kt-drawer-overlay="true"
+     data-kt-drawer-width="{default:'200px', '300px': '250px'}"
+     data-kt-drawer-direction="start"
+     data-kt-drawer-toggle="#kt_aside_mobile_toggle">
+    <!--begin::Brand-->
+    <div class="aside-logo flex-column-auto cursor_pointer" id="kt_aside_logo">
+        <!--begin::Logo-->
+        <a onclick="SWitchDashbord()">
+            <img alt="Logo" src="~/media/logos/logo-1.svg" />
+        </a>
+        <!--end::Logo-->
+    </div>
+    <!--end::Brand-->
+
+    <div class="aside-menu flex-column-fluid">
+        <!--begin::Aside Menu-->
+        <div class="hover-scroll-overlay-y my-3 my-lg-3"
+             id="kt_aside_menu_wrapper"
+             data-kt-scroll="true"
+             data-kt-scroll-activate="{default: false, lg: true}"
+             data-kt-scroll-height="auto"
+             data-kt-scroll-dependencies="#kt_aside_logo, #kt_aside_footer"
+             data-kt-scroll-wrappers="#kt_aside_menu"
+             data-kt-scroll-offset="0">
+            <!--begin::Menu-->
+            <div class="
+                  menu
+                  menu-column
+                  menu-title-gray-800
+                  menu-state-title-primary
+                  menu-state-icon-primary
+                  menu-state-bullet-primary
+                  menu-arrow-gray-500
+                "
+                 id="#kt_aside_menu"
+                 data-kt-menu="true">  
+            </div>
+            <!--end::Menu-->
+        </div>
+    </div>
+
+
+    <!--begin::Footer-->
+    <div class="aside-footer flex-column-auto" id="kt_aside_footer"></div>
+    <script>
+        function SWitchDashbord() {
+            let companyID = getEncryptedCompanyID();
+            let propertyID = gePropertyID();
+            let url = `../Home/SwitchboardLayout?companyID=${companyID}&propertyID=${propertyID}`;
+            window.location.href = url;
+        }
+    </script>
+    <!--end::Footer-->
+</div>

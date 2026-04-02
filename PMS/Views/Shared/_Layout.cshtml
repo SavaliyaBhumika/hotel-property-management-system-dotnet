@@ -1,0 +1,1006 @@
+﻿@using Microsoft.AspNetCore.Http
+@inject Microsoft.AspNetCore.Http.IHttpContextAccessor HttpContextAccessor
+
+@using DBconnection.Helpers
+
+@{
+    var controllerName = ViewContext.RouteData.Values["Controller"].ToString().ToLower();
+    var actionName = ViewContext.RouteData.Values["Action"].ToString().ToLower();
+    var menuData = TempData["HeaderMenu"] as BaseViewModel;
+    if (menuData == null)
+    {
+        menuData = new BaseViewModel();
+    }
+
+    var allCookie = HttpContextAccessor.HttpContext.Request.Cookies;
+    var userName = allCookie["DisplayuserName"];
+    var Designation = allCookie["Designation_Term"];
+    var userCompanyAdmin = allCookie["IsCompanyAdmin"];
+    var selectedPropertyID = allCookie["PropertyID"];
+    //var selectedPropertyID = allCookie["Propertyid"];
+    var PropertyName = allCookie["PropertyName"];
+    //PropertyName = (!String.IsNullOrEmpty(PropertyName)? PropertyName.Replace('$',' '):"");
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <base href="" />
+    <meta charset="utf-8" />
+    <title>LOCL Colive & Work</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,100;0,300;0,400;0,700;0,900;1,100;1,300;1,400;1,700;1,900&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet">
+    <meta name="description"
+          content="Curated Living Solutions Private Limited (CLSPL) is a co-living company offering products and services for Millennials." />
+    <link rel="canonical" href="Https://preview.keenthemes.com/metronic8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="shortcut icon" href="~/favicon.ico" />
+    <!--begin::Fonts-->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Poppins:300,400,500,600,700" />
+    <link href="~/css/plugins/global/plugins.bundle.css" rel="stylesheet" type="text/css" />
+    <link href="~/css/style.bundle.css" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-select/1.13.1/css/bootstrap-select.css" />
+    <link href="https://ajax.googleapis.com/ajax/libs/jqueryui/1.8.1/themes/base/jquery-ui.css" rel="stylesheet" />
+    <link href=" https://cdn.datatables.net/1.10.24/css/jquery.dataTables.min.css" rel="stylesheet" />
+    <link href="https://cdn.datatables.net/fixedcolumns/3.3.2/css/fixedColumns.dataTables.min.css" rel="stylesheet" />
+    <link href="https://cdn.datatables.net/buttons/1.7.0/css/buttons.dataTables.min.css" rel="stylesheet" />
+
+    <link href="~/js/sweetalert2.min.css" rel="stylesheet" />
+
+    <link href="~/css/bootstrap-datepicker.min.css" rel="stylesheet" />
+    <link href="~/css/plugins/global/mycustom.css" rel="stylesheet" type="text/css" />
+    <link href="~/css/plugins/global/common.css" rel="stylesheet" />
+</head>
+<!--end::Head-->
+<body id="kt_body"
+      class="
+      header-fixed header-tablet-and-mobile-fixed
+      toolbar-enabled toolbar-fixed toolbar-tablet-and-mobile-fixed
+      aside-enabled aside-fixed
+    "
+      style="
+      --kt-toolbar-height: 55px;
+      --kt-toolbar-height-tablet-and-mobile: 55px;
+    ">
+
+    <input type="hidden" value="" id="token" />
+    <input type="hidden" value="" id="companyid" name="companyid" />
+    <input type="hidden" value="" id="propertyid" name="propertyid" />
+    <input type="hidden" value="" id="emailid" name="emailid" />
+    <input type="hidden" value="" id="userid" name="userid" />
+    <input type="hidden" value="" id="userdisplayname" name="userdisplayname" />
+    <input type="hidden" value="" id="dbconnectionstring" name="dbconnectionstring" />
+    <input type="hidden" value="" id="dateformat" name="dateformat" />
+    <input type="hidden" value="" id="timeformat" name="timeformat" />
+    <input type="hidden" value="" id="currencyformat" name="currencyformat" />
+
+    <!--begin::loader-->
+    <div class="loader-full hide" id="main_loader">
+        <div id="loader">
+            <div class="main-loader">
+                <img class="loader-logo"
+                     src="~/media/logos/logo-2-dark.svg"
+                     alt="" />
+                <p class="loader-text">Please Wait</p>
+                <img class="loader-image"
+                     src="~/media/local-images/loader/loader.svg"
+                     alt="" />
+            </div>
+        </div>
+    </div>
+    <!--end::loader-->
+    <!-- begin:: document viewer -->
+    <div class="modal fade" id="documentViewerModalPopup" role="dialog" data-backdrop="false"></div>
+    <!-- end::   document viewer-->
+    @*<partial name="_TopBar" />*@
+
+    <header class="sticky-top d-flex closeLayout">
+        <div class="main-logo-site" id="kt_aside_logo" onclick="redirectpropertylist()">
+            <!--begin::Logo-->
+            <a>
+                <img alt="Logo" src="~/media/logos/logo-1.svg" />
+            </a>
+            <!--end::Logo-->
+        </div>
+
+        <div class="header-group w-100">
+
+            <div class="header-dashboard-new">
+                <div class="personal-area">
+                    <div class="left-area">
+
+                        @{
+                            var areaNameHeader = "";
+                            if (ViewContext.RouteData.Values["Area"] != null)
+                            {
+                                areaNameHeader = ViewContext.RouteData.Values["Area"].ToString();
+                            }
+
+                            if (userCompanyAdmin.ToUpper() == "TRUE" && string.IsNullOrEmpty(selectedPropertyID))
+                            {
+                                <div>
+                                    <img src="~/media/switchBoard-icons/Company-Admin-blue-small.svg" alt="" />
+                                </div>
+                                <div>
+                                    <h1>Company Admin</h1>
+                                    <span class="propertyName"> @PropertyName </span>
+                                </div>
+                            }
+                            else if (areaNameHeader.ToUpper() == "")
+                            {
+                                <div>
+                                    <img src="~/media/switchBoard-icons/Property-Admin-blue-small.svg" alt="" />
+                                </div>
+                                <div>
+                                    <h1>Property Admin</h1>
+                                    <span class="propertyName"> @PropertyName </span>
+                                </div>
+                            }
+                        }
+                    </div>
+
+                    <div class="right-area">
+                        <div class="name-section">
+                            <h2 id="dispalyUserName" class="name">
+                                @userName
+                            </h2>
+                            <div class="position-area dropdown">
+                                @Designation <a href="#" role="button" id="dropdownMenuLink" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"> <img src="~/media/local-images/icons/settings-hollow-icon.svg" /> </a>
+                                <div class="dropdown-menu" aria-labelledby="dropdownMenuLink">
+                                    <a class="dropdown-item d-flex align-items-center" href="/User/Userprofile">
+                                        <img class="dropdown-header-icons" src="~/media/local-images/icons/profile-dropdown-icon.svg" />
+                                        Profile
+                                    </a>
+                                    <a class="dropdown-item d-flex align-items-center" href="/ActionLog/List">
+                                        <img class="dropdown-header-icons" src="~/media/local-images/icons/action-dropdown-icon.svg" />
+                                        Action Log
+                                    </a>
+                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;" id="logout_link" onclick="logout()">
+                                        <img class="dropdown-header-icons" src="~/media/local-images/icons/logout-dropdown-icon.svg" />
+                                        Log Out
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="d-flex flex-column flex-root">
+        <div class="page d-flex flex-row flex-column-fluid">
+
+
+            @*<partial name="_SideBar" />*@
+
+            @if (userCompanyAdmin.ToUpper() != "TRUE" && string.IsNullOrEmpty(selectedPropertyID))
+            {
+            }
+            else if (userCompanyAdmin.ToUpper() != "TRUE" && !string.IsNullOrEmpty(selectedPropertyID) && actionName == "userprofile")
+            {
+            }
+            else if (userCompanyAdmin.ToUpper() != "TRUE" && !string.IsNullOrEmpty(selectedPropertyID) && (controllerName == "actionlog" && actionName == "list"))
+            {
+            }
+            else
+            {
+                <div id="kt_aside"
+                     class="aside aside-dark aside-hoverable"
+                     data-kt-drawer="true"
+                     data-kt-drawer-name="aside"
+                     data-kt-drawer-activate="{default: true, lg: false}"
+                     data-kt-drawer-overlay="true"
+                     data-kt-drawer-direction="start"
+                     data-kt-drawer-toggle="#kt_aside_mobile_toggle">
+                    <!--begin::Brand-->
+                    <!--<div class="aside-logo flex-column-auto cursor_pointer" id="kt_aside_logo">-->
+                    <!--begin::Logo-->
+                    <!--<a href="@Url.Action("Index", "Property")">
+                        <img alt="Logo" src="~/media/logos/logo-1.svg" />
+                    </a>-->
+                    <!--end::Logo-->
+                    <!--</div>-->
+                    <!--end::Brand-->
+
+                    <div class="aside-menu flex-column-fluid">
+
+                        <!--begin::Aside Menu-->
+                        <div class="hover-scroll-overlay-y my-3 my-lg-3"
+                             id="kt_aside_menu_wrapper"
+                             data-kt-scroll="true"
+                             data-kt-scroll-activate="{default: false, lg: true}"
+                             data-kt-scroll-height="auto"
+                             data-kt-scroll-dependencies="#kt_aside_logo, #kt_aside_footer"
+                             data-kt-scroll-wrappers="#kt_aside_menu"
+                             data-kt-scroll-offset="0">
+                            <!--begin::Menu-->
+                            <div class="
+                  menu
+                  menu-column
+                  menu-title-gray-800
+                  menu-state-title-primary
+                  menu-state-icon-primary
+                  menu-state-bullet-primary
+                  menu-arrow-gray-500
+                "
+                                 id="#kt_aside_menu"
+                                 data-kt-menu="true">
+                                <div class="d-flex align-items-center justify-content-end">
+                                    <a href="javascript:void(0)" class="closeSideBtn" onclick="closeNav()"><img src="/media/local-images/icons/cancel_black.png"></a>
+                                </div>
+                                <!-- click ==> menu-item menu-accordion custome-menu-aside -->
+
+                                @if (!string.IsNullOrEmpty(selectedPropertyID))
+                                {
+                                    <div data-kt-menu-trigger="click"
+                                         class="@(menuData.ActiveMenuName == "Setup" ? "menu-item menu-accordion custome-menu-aside hover show" : "menu-item menu-accordion custome-menu-aside")">
+                                        <span class="menu-link">
+                                            <span class="menu-icon">
+                                                <!--begin::Svg Icon | path: icons/stockholm/Code/Compiling.svg-->
+                                                <span class="svg-icon svg-icon-2">
+                                                    <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                        <path d="M1.00425 11.25C1.12726 11.4635 1.29115 11.6507 1.48655 11.8008C1.68195 11.9509 1.90501 12.061 2.143 12.1249C2.38099 12.1887 2.62923 12.205 2.87352 12.1729C3.11782 12.1407 3.35339 12.0608 3.56675 11.9375L3.84487 11.7769C4.36988 12.2261 4.97334 12.5744 5.62487 12.8044V13.125C5.62487 13.6223 5.82242 14.0992 6.17405 14.4508C6.52568 14.8025 7.00259 15 7.49988 15C7.99716 15 8.47407 14.8025 8.8257 14.4508C9.17733 14.0992 9.37488 13.6223 9.37488 13.125V12.8044C10.0265 12.574 10.63 12.2253 11.1549 11.7756L11.4343 11.9369C11.8652 12.1855 12.3773 12.2528 12.8579 12.1238C13.3384 11.9949 13.7481 11.6804 13.9968 11.2494C14.2454 10.8184 14.3126 10.3063 14.1837 9.82574C14.0548 9.34518 13.7402 8.93552 13.3093 8.68688L13.0318 8.52687C13.1567 7.84715 13.1567 7.15035 13.0318 6.47062L13.3093 6.31063C13.5226 6.18751 13.7097 6.02357 13.8597 5.82816C14.0098 5.63276 14.1199 5.40971 14.1837 5.17176C14.2476 4.93381 14.2639 4.68562 14.2318 4.44135C14.1997 4.19708 14.1199 3.96152 13.9968 3.74812C13.8736 3.53473 13.7097 3.34767 13.5143 3.19763C13.3189 3.04759 13.0958 2.9375 12.8579 2.87366C12.6199 2.80982 12.3717 2.79348 12.1275 2.82555C11.8832 2.85763 11.6476 2.93751 11.4343 3.06062L11.1561 3.22125C10.6306 2.77261 10.0267 2.4249 9.37488 2.19563V1.875C9.37488 1.37772 9.17733 0.900805 8.8257 0.549175C8.47407 0.197544 7.99716 0 7.49988 0C7.00259 0 6.52568 0.197544 6.17405 0.549175C5.82242 0.900805 5.62487 1.37772 5.62487 1.875V2.19563C4.97324 2.42598 4.36978 2.77475 3.84487 3.22438L3.5655 3.0625C3.13452 2.81386 2.62243 2.74661 2.14186 2.87554C1.6613 3.00447 1.25164 3.31902 1.003 3.75C0.754359 4.18098 0.687107 4.69307 0.816038 5.17364C0.944969 5.6542 1.25952 6.06386 1.6905 6.3125L1.968 6.4725C1.84307 7.15222 1.84307 7.84903 1.968 8.52875L1.6905 8.68875C1.26062 8.9381 0.947051 9.34762 0.818434 9.82765C0.689816 10.3077 0.75663 10.8191 1.00425 11.25ZM7.49988 5C7.99433 5 8.47768 5.14662 8.8888 5.42133C9.29992 5.69603 9.62035 6.08648 9.80957 6.54329C9.99879 7.00011 10.0483 7.50277 9.95184 7.98773C9.85538 8.47268 9.61727 8.91814 9.26764 9.26777C8.91801 9.6174 8.47255 9.8555 7.9876 9.95196C7.50265 10.0484 6.99998 9.99892 6.54317 9.8097C6.08635 9.62048 5.6959 9.30005 5.4212 8.88893C5.1465 8.4778 4.99987 7.99445 4.99987 7.5C4.99987 6.83696 5.26327 6.20107 5.73211 5.73223C6.20095 5.26339 6.83683 5 7.49988 5Z" fill="black" />
+                                                    </svg>
+
+                                                </span>
+                                                <!--end::Svg Icon-->
+                                            </span>
+                                            <span class="menu-title">Setup</span>
+                                            <span class="menu-arrow"></span>
+                                        </span>
+                                        <!--menu-sub menu-sub-accordion menu-active-bg-->
+                                        <div class="menu-sub menu-sub-accordion menu-active-bg">
+                                            <div class="menu-item">
+                                                <a class="@(controllerName == "floor" ? "menu-link active" : "menu-link")"
+                                                   href="@Url.Action("FloorList", "Floor")">
+                                                    <span class="menu-bullet">
+                                                        <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                            <g clip-path="url(#clip0)">
+                                                                <path d="M14.0533 6.85933L7.50018 10.7918L0.947058 6.85933C0.804918 6.77405 0.634722 6.74872 0.473909 6.78893C0.313097 6.82913 0.174841 6.93157 0.0895578 7.07371C0.00427414 7.21585 -0.0210519 7.38604 0.0191513 7.54686C0.0593544 7.70767 0.161793 7.84592 0.303933 7.93121L7.17893 12.0562C7.27614 12.1146 7.38741 12.1455 7.50081 12.1455C7.61421 12.1455 7.72548 12.1146 7.82268 12.0562L14.6977 7.93121C14.8398 7.84592 14.9423 7.70767 14.9825 7.54686C15.0227 7.38604 14.9973 7.21585 14.9121 7.07371C14.8268 6.93157 14.6885 6.82913 14.5277 6.78893C14.3669 6.74872 14.1967 6.77405 14.0546 6.85933H14.0533Z" fill="black" fill-opacity="0.4" />
+                                                                <path d="M14.0533 9.71437L7.50018 13.6462L0.947056 9.71437C0.876676 9.67215 0.798667 9.64419 0.717484 9.63211C0.636301 9.62003 0.553534 9.62406 0.473907 9.64397C0.394281 9.66387 0.319356 9.69927 0.253408 9.74813C0.187461 9.797 0.131784 9.85837 0.089556 9.92875C0.0473278 9.99913 0.0193755 10.0771 0.00729513 10.1583C-0.00478526 10.2395 -0.000757171 10.3223 0.0191494 10.4019C0.0593525 10.5627 0.161791 10.701 0.303931 10.7862L7.17893 14.9112C7.27614 14.9697 7.3874 15.0005 7.50081 15.0005C7.61421 15.0005 7.72547 14.9697 7.82268 14.9112L14.6977 10.7862C14.8398 10.701 14.9423 10.5627 14.9825 10.4019C15.0227 10.2411 14.9973 10.0709 14.9121 9.92875C14.8268 9.78661 14.6885 9.68417 14.5277 9.64397C14.3669 9.60376 14.1967 9.62909 14.0546 9.71437H14.0533Z" fill="black" fill-opacity="0.4" />
+                                                                <path d="M0.302927 5.2231L6.54293 8.96747C6.83184 9.14128 7.16264 9.23311 7.4998 9.23311C7.83697 9.23311 8.16776 9.14128 8.45668 8.96747L14.6967 5.2231C14.7891 5.16753 14.8655 5.08901 14.9186 4.99515C14.9717 4.90129 14.9996 4.7953 14.9996 4.68747C14.9996 4.57965 14.9717 4.47365 14.9186 4.3798C14.8655 4.28594 14.7891 4.20741 14.6967 4.15185L8.45668 0.407474C8.16769 0.233867 7.83692 0.142151 7.4998 0.142151C7.16268 0.142151 6.83191 0.233867 6.54293 0.407474L0.302927 4.15185C0.21052 4.20741 0.134059 4.28594 0.0809777 4.3798C0.0278964 4.47365 0 4.57965 0 4.68747C0 4.7953 0.0278964 4.90129 0.0809777 4.99515C0.134059 5.08901 0.21052 5.16753 0.302927 5.2231Z" fill="black" fill-opacity="0.4" />
+                                                            </g>
+                                                            <defs>
+                                                                <clipPath id="clip0">
+                                                                    <rect width="15" height="15" fill="white" />
+                                                                </clipPath>
+                                                            </defs>
+                                                        </svg>
+
+                                                    </span>
+                                                    <span class="menu-title">Floor</span>
+                                                </a>
+                                            </div>
+                                            <div class="menu-item">
+                                                <a class="@(controllerName == "wing"   ? "menu-link active" : "menu-link")"
+                                                   href="@Url.Action("WingList", "Wing")">
+                                                    <span class="menu-bullet">
+                                                        <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                            <path d="M14.375 8.12408H0.625C0.45924 8.12408 0.300269 8.05824 0.183058 7.94103C0.065848 7.82382 0 7.66484 0 7.49908C0 7.33332 0.065848 7.17435 0.183058 7.05714C0.300269 6.93993 0.45924 6.87408 0.625 6.87408H14.375C14.5408 6.87408 14.6997 6.93993 14.8169 7.05714C14.9342 7.17435 15 7.33332 15 7.49908C15 7.66484 14.9342 7.82382 14.8169 7.94103C14.6997 8.05824 14.5408 8.12408 14.375 8.12408ZM11.8337 4.45283C11.9123 4.11951 11.8757 3.76942 11.73 3.45951C11.5843 3.1496 11.338 2.89811 11.0312 2.74596L6.0425 0.266585C5.73108 0.0897296 5.37897 -0.00298693 5.02084 -0.00243899C4.6627 -0.00189105 4.31088 0.0919025 4 0.26971C3.72915 0.426687 3.5052 0.653232 3.35135 0.925873C3.1975 1.19851 3.11935 1.50733 3.125 1.82034V3.74908C3.125 4.24637 3.32254 4.72328 3.67417 5.07491C4.02581 5.42654 4.50272 5.62408 5 5.62408H10.1988C10.5647 5.64792 10.9275 5.54424 11.2256 5.33071C11.5237 5.11717 11.7386 4.80695 11.8337 4.45283ZM6.0175 14.7441L11.0381 12.2491C11.3432 12.0961 11.5877 11.8447 11.7321 11.5355C11.8765 11.2263 11.9123 10.8774 11.8337 10.5453C11.7386 10.1912 11.5237 9.881 11.2256 9.66746C10.9275 9.45392 10.5647 9.35025 10.1988 9.37408H5C4.50272 9.37408 4.02581 9.57163 3.67417 9.92326C3.32254 10.2749 3.125 10.7518 3.125 11.2491V13.1772C3.11929 13.4902 3.19741 13.7991 3.35126 14.0717C3.50512 14.3444 3.7291 14.5709 4 14.7278C4.30972 14.9076 4.66189 15.0013 5.02 14.9991C5.36875 15.0001 5.71204 14.9124 6.0175 14.7441Z" fill="black" fill-opacity="0.4" />
+                                                        </svg>
+                                                    </span>
+                                                    <span class="menu-title">Wing</span>
+                                                </a>
+                                            </div>
+                                            <div class="menu-item">
+                                                <a class="@(controllerName == "amenities"   ? "menu-link active" : "menu-link")"
+                                                   href="@Url.Action("AmenitiesList", "Amenities")">
+                                                    <span class="menu-bullet">
+                                                        <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                            <path d="M11.875 15H11.25C11.0842 15 10.9253 14.9342 10.8081 14.8169C10.6908 14.6997 10.625 14.5408 10.625 14.375C10.625 14.2092 10.6908 14.0503 10.8081 13.9331C10.9253 13.8158 11.0842 13.75 11.25 13.75H11.875C12.3723 13.75 12.8492 13.5525 13.2008 13.2008C13.5525 12.8492 13.75 12.3723 13.75 11.875V11.25C13.75 11.0842 13.8158 10.9253 13.9331 10.8081C14.0503 10.6908 14.2092 10.625 14.375 10.625C14.5408 10.625 14.6997 10.6908 14.8169 10.8081C14.9342 10.9253 15 11.0842 15 11.25V11.875C14.999 12.7035 14.6694 13.4978 14.0836 14.0836C13.4978 14.6694 12.7035 14.999 11.875 15ZM15 3.75V3.125C14.999 2.2965 14.6694 1.50222 14.0836 0.916387C13.4978 0.330551 12.7035 0.000992411 11.875 0L11.25 0C11.0842 0 10.9253 0.065848 10.8081 0.183058C10.6908 0.300269 10.625 0.45924 10.625 0.625C10.625 0.79076 10.6908 0.949732 10.8081 1.06694C10.9253 1.18415 11.0842 1.25 11.25 1.25H11.875C12.3723 1.25 12.8492 1.44754 13.2008 1.79917C13.5525 2.15081 13.75 2.62772 13.75 3.125V3.75C13.75 3.91576 13.8158 4.07473 13.9331 4.19194C14.0503 4.30915 14.2092 4.375 14.375 4.375C14.5408 4.375 14.6997 4.30915 14.8169 4.19194C14.9342 4.07473 15 3.91576 15 3.75ZM15 8.75V6.25C15 6.08424 14.9342 5.92527 14.8169 5.80806C14.6997 5.69085 14.5408 5.625 14.375 5.625C14.2092 5.625 14.0503 5.69085 13.9331 5.80806C13.8158 5.92527 13.75 6.08424 13.75 6.25V8.75C13.75 8.91576 13.8158 9.07473 13.9331 9.19194C14.0503 9.30915 14.2092 9.375 14.375 9.375C14.5408 9.375 14.6997 9.30915 14.8169 9.19194C14.9342 9.07473 15 8.91576 15 8.75ZM4.375 14.375C4.375 14.2092 4.30915 14.0503 4.19194 13.9331C4.07473 13.8158 3.91576 13.75 3.75 13.75H3.125C2.62772 13.75 2.15081 13.5525 1.79917 13.2008C1.44754 12.8492 1.25 12.3723 1.25 11.875V11.25C1.25 11.0842 1.18415 10.9253 1.06694 10.8081C0.949732 10.6908 0.79076 10.625 0.625 10.625C0.45924 10.625 0.300269 10.6908 0.183058 10.8081C0.065848 10.9253 0 11.0842 0 11.25L0 11.875C0.000992411 12.7035 0.330551 13.4978 0.916387 14.0836C1.50222 14.6694 2.2965 14.999 3.125 15H3.75C3.91576 15 4.07473 14.9342 4.19194 14.8169C4.30915 14.6997 4.375 14.5408 4.375 14.375ZM1.25 3.75V3.125C1.25 2.62772 1.44754 2.15081 1.79917 1.79917C2.15081 1.44754 2.62772 1.25 3.125 1.25H3.75C3.91576 1.25 4.07473 1.18415 4.19194 1.06694C4.30915 0.949732 4.375 0.79076 4.375 0.625C4.375 0.45924 4.30915 0.300269 4.19194 0.183058C4.07473 0.065848 3.91576 0 3.75 0L3.125 0C2.2965 0.000992411 1.50222 0.330551 0.916387 0.916387C0.330551 1.50222 0.000992411 2.2965 0 3.125L0 3.75C0 3.91576 0.065848 4.07473 0.183058 4.19194C0.300269 4.30915 0.45924 4.375 0.625 4.375C0.79076 4.375 0.949732 4.30915 1.06694 4.19194C1.18415 4.07473 1.25 3.91576 1.25 3.75ZM1.25 8.75V6.25C1.25 6.08424 1.18415 5.92527 1.06694 5.80806C0.949732 5.69085 0.79076 5.625 0.625 5.625C0.45924 5.625 0.300269 5.69085 0.183058 5.80806C0.065848 5.92527 0 6.08424 0 6.25L0 8.75C0 8.91576 0.065848 9.07473 0.183058 9.19194C0.300269 9.30915 0.45924 9.375 0.625 9.375C0.79076 9.375 0.949732 9.30915 1.06694 9.19194C1.18415 9.07473 1.25 8.91576 1.25 8.75ZM9.3325 0.625C9.3325 0.45924 9.26665 0.300269 9.14944 0.183058C9.03223 0.065848 8.87326 0 8.7075 0L6.25 0C6.08424 0 5.92527 0.065848 5.80806 0.183058C5.69085 0.300269 5.625 0.45924 5.625 0.625C5.625 0.79076 5.69085 0.949732 5.80806 1.06694C5.92527 1.18415 6.08424 1.25 6.25 1.25H8.7075C8.87326 1.25 9.03223 1.18415 9.14944 1.06694C9.26665 0.949732 9.3325 0.79076 9.3325 0.625ZM9.375 14.375C9.375 14.2092 9.30915 14.0503 9.19194 13.9331C9.07473 13.8158 8.91576 13.75 8.75 13.75H6.25C6.08424 13.75 5.92527 13.8158 5.80806 13.9331C5.69085 14.0503 5.625 14.2092 5.625 14.375C5.625 14.5408 5.69085 14.6997 5.80806 14.8169C5.92527 14.9342 6.08424 15 6.25 15H8.75C8.91576 15 9.07473 14.9342 9.19194 14.8169C9.30915 14.6997 9.375 14.5408 9.375 14.375ZM12.5 11.875V3.125C12.5 2.95924 12.4342 2.80027 12.3169 2.68306C12.1997 2.56585 12.0408 2.5 11.875 2.5H3.125C2.95924 2.5 2.80027 2.56585 2.68306 2.68306C2.56585 2.80027 2.5 2.95924 2.5 3.125V11.875C2.5 12.0408 2.56585 12.1997 2.68306 12.3169C2.80027 12.4342 2.95924 12.5 3.125 12.5H11.875C12.0408 12.5 12.1997 12.4342 12.3169 12.3169C12.4342 12.1997 12.5 12.0408 12.5 11.875Z" fill="black" fill-opacity="0.4" />
+                                                        </svg>
+                                                    </span>
+                                                    <span class="menu-title">Amenities</span>
+                                                </a>
+                                            </div>
+                                            <div class="menu-item">
+                                                <a class="@(controllerName == "roomtype"  ? "menu-link active" : "menu-link")"
+                                                   href="@Url.Action("RoomTypeList", "RoomType")">
+                                                    <span class="menu-bullet">
+                                                        <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                            <g clip-path="url(#clip0)">
+                                                                <path d="M1.25 6.875H8.125C8.45652 6.875 8.77446 6.7433 9.00888 6.50888C9.2433 6.27446 9.375 5.95652 9.375 5.625V1.25C9.375 0.918479 9.2433 0.600537 9.00888 0.366117C8.77446 0.131696 8.45652 0 8.125 0L1.25 0C0.918479 0 0.600537 0.131696 0.366117 0.366117C0.131696 0.600537 0 0.918479 0 1.25L0 5.625C0 5.95652 0.131696 6.27446 0.366117 6.50888C0.600537 6.7433 0.918479 6.875 1.25 6.875Z" fill="black" fill-opacity="0.4" />
+                                                                <path d="M14.7862 0.55125C14.6718 0.381557 14.5175 0.242549 14.3368 0.146433C14.1562 0.0503173 13.9547 3.43133e-05 13.75 0L11.875 0C11.5435 0 11.2255 0.131696 10.9911 0.366117C10.7567 0.600537 10.625 0.918479 10.625 1.25V5.625C10.625 5.95652 10.7567 6.27446 10.9911 6.50888C11.2255 6.7433 11.5435 6.875 11.875 6.875H13.75C14.0815 6.875 14.3995 6.7433 14.6339 6.50888C14.8683 6.27446 15 5.95652 15 5.625V1.25C15.0004 1.00092 14.9259 0.757477 14.7862 0.55125Z" fill="black" fill-opacity="0.4" />
+                                                                <path d="M3.82375 8.33875C3.61752 8.19908 3.37408 8.1246 3.125 8.125H1.25C0.918479 8.125 0.600537 8.2567 0.366117 8.49112C0.131696 8.72554 0 9.04348 0 9.375L0 13.75C0 14.0815 0.131696 14.3995 0.366117 14.6339C0.600537 14.8683 0.918479 15 1.25 15H3.125C3.45652 15 3.77446 14.8683 4.00888 14.6339C4.2433 14.3995 4.375 14.0815 4.375 13.75V9.375C4.37497 9.17035 4.32468 8.96883 4.22857 8.78815C4.13245 8.60747 3.99344 8.45315 3.82375 8.33875Z" fill="black" fill-opacity="0.4" />
+                                                                <path d="M14.4487 8.33875C14.2425 8.19908 13.9991 8.1246 13.75 8.125H6.875C6.54348 8.125 6.22554 8.2567 5.99112 8.49112C5.7567 8.72554 5.625 9.04348 5.625 9.375V13.75C5.625 14.0815 5.7567 14.3995 5.99112 14.6339C6.22554 14.8683 6.54348 15 6.875 15H13.75C14.0815 15 14.3995 14.8683 14.6339 14.6339C14.8683 14.3995 15 14.0815 15 13.75V9.375C15 9.17035 14.9497 8.96883 14.8536 8.78815C14.7575 8.60747 14.6184 8.45315 14.4487 8.33875Z" fill="black" fill-opacity="0.4" />
+                                                            </g>
+                                                            <defs>
+                                                                <clipPath id="clip0">
+                                                                    <rect width="15" height="15" fill="white" />
+                                                                </clipPath>
+                                                            </defs>
+                                                        </svg>
+                                                    </span>
+                                                    <span class="menu-title">Room Type</span>
+                                                </a>
+                                            </div>
+                                            <div class="menu-item">
+                                                <a class="@(controllerName == "room" ? "menu-link active" : "menu-link")"
+                                                   href="@Url.Action("RoomList", "Room")">
+                                                    <span class="menu-bullet">
+                                                        <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                            <path d="M15 6.875V14.375C15 14.5408 14.9342 14.6997 14.8169 14.8169C14.6997 14.9342 14.5408 15 14.375 15C14.2092 15 14.0503 14.9342 13.9331 14.8169C13.8158 14.6997 13.75 14.5408 13.75 14.375V11.25H1.25V14.375C1.25 14.5408 1.18415 14.6997 1.06694 14.8169C0.949732 14.9342 0.79076 15 0.625 15C0.45924 15 0.300269 14.9342 0.183058 14.8169C0.065848 14.6997 0 14.5408 0 14.375V7.8125C0 6.90082 0.362164 6.02648 1.00682 5.38182C1.65148 4.73716 2.52582 4.375 3.4375 4.375C4.34918 4.375 5.22352 4.73716 5.86818 5.38182C6.51284 6.02648 6.875 6.90082 6.875 7.8125V10H8.75V6.875C8.75 6.37772 8.94754 5.90081 9.29917 5.54918C9.65081 5.19754 10.1277 5 10.625 5H11.25V6.25C11.25 6.41576 11.3158 6.57473 11.4331 6.69194C11.5503 6.80915 11.7092 6.875 11.875 6.875C12.0408 6.875 12.1997 6.80915 12.3169 6.69194C12.4342 6.57473 12.5 6.41576 12.5 6.25V5H13.125C13.6223 5 14.0992 5.19754 14.4508 5.54918C14.8025 5.90081 15 6.37772 15 6.875ZM5.625 2.1875C5.625 1.75485 5.49671 1.33192 5.25634 0.972191C5.01597 0.612459 4.67433 0.332081 4.27462 0.166515C3.87491 0.000947825 3.43507 -0.042372 3.01074 0.0420332C2.58641 0.126438 2.19663 0.334777 1.8907 0.640705C1.58478 0.946632 1.37644 1.33641 1.29203 1.76074C1.20763 2.18507 1.25095 2.62491 1.41651 3.02462C1.58208 3.42433 1.86246 3.76597 2.22219 4.00634C2.58192 4.24671 3.00485 4.375 3.4375 4.375C4.01766 4.375 4.57406 4.14453 4.9843 3.7343C5.39453 3.32406 5.625 2.76766 5.625 2.1875Z" fill="black" fill-opacity="0.4" />
+                                                        </svg>
+                                                    </span>
+                                                    <span class="menu-title">Room</span>
+                                                </a>
+                                            </div>
+                                            <div class="menu-item">
+                                                <a class="@(controllerName == "controlinumber"  ? "menu-link active" : "menu-link")"
+                                                   href="@Url.Action("Controlnumber", "ControlINumber")">
+                                                    <span class="menu-bullet">
+                                                        <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                            <path d="M7.5 3.75C6.75832 3.75 6.0333 3.96993 5.41662 4.38199C4.79993 4.79404 4.31928 5.37971 4.03545 6.06494C3.75163 6.75016 3.67736 7.50416 3.82206 8.23159C3.96675 8.95902 4.32391 9.6272 4.84835 10.1517C5.3728 10.6761 6.04099 11.0333 6.76841 11.1779C7.49584 11.3226 8.24984 11.2484 8.93507 10.9645C9.62029 10.6807 10.206 10.2001 10.618 9.58339C11.0301 8.9667 11.25 8.24168 11.25 7.5C11.249 6.50574 10.8536 5.55249 10.1506 4.84945C9.44751 4.1464 8.49426 3.75099 7.5 3.75ZM9.28563 6.57188L7.41063 9.69688C7.36916 9.7688 7.31377 9.83174 7.2477 9.88202C7.18163 9.9323 7.1062 9.96892 7.02583 9.98973C6.94545 10.0105 6.86174 10.0151 6.77957 10.0032C6.6974 9.99131 6.61843 9.96315 6.54726 9.92039C6.4761 9.87762 6.41417 9.8211 6.36509 9.75414C6.31601 9.68717 6.28076 9.6111 6.26141 9.53036C6.24205 9.44962 6.23898 9.36584 6.25237 9.2839C6.26576 9.20196 6.29534 9.12351 6.33938 9.05312L7.64625 6.875H6.25C6.08424 6.875 5.92527 6.80915 5.80806 6.69194C5.69085 6.57473 5.625 6.41576 5.625 6.25C5.625 6.08424 5.69085 5.92527 5.80806 5.80806C5.92527 5.69085 6.08424 5.625 6.25 5.625H8.75C8.86063 5.62502 8.96926 5.6544 9.06481 5.71014C9.16037 5.76589 9.23941 5.84599 9.29388 5.94228C9.34835 6.03856 9.37628 6.14758 9.37483 6.25819C9.37338 6.3688 9.3426 6.47705 9.28563 6.57188ZM7.5 0C6.01664 0 4.5666 0.439867 3.33323 1.26398C2.09986 2.08809 1.13856 3.25943 0.570907 4.62987C0.00324965 6.00032 -0.145275 7.50832 0.144114 8.96318C0.433503 10.418 1.14781 11.7544 2.1967 12.8033C3.2456 13.8522 4.58197 14.5665 6.03683 14.8559C7.49168 15.1453 8.99968 14.9968 10.3701 14.4291C11.7406 13.8614 12.9119 12.9001 13.736 11.6668C14.5601 10.4334 15 8.98336 15 7.5C14.9979 5.51154 14.207 3.60513 12.8009 2.19907C11.3949 0.793018 9.48847 0.00215068 7.5 0V0ZM7.5 12.5C6.5111 12.5 5.5444 12.2068 4.72215 11.6573C3.89991 11.1079 3.25904 10.327 2.88061 9.41342C2.50217 8.49979 2.40315 7.49445 2.59608 6.52455C2.789 5.55464 3.26521 4.66373 3.96447 3.96447C4.66373 3.2652 5.55465 2.789 6.52455 2.59607C7.49446 2.40315 8.49979 2.50216 9.41342 2.8806C10.3271 3.25904 11.1079 3.8999 11.6574 4.72215C12.2068 5.54439 12.5 6.51109 12.5 7.5C12.4985 8.82563 11.9713 10.0965 11.0339 11.0339C10.0965 11.9712 8.82563 12.4985 7.5 12.5Z" fill="black" fill-opacity="0.4" />
+                                                        </svg>
+                                                    </span>
+                                                    <span class="menu-title">Control Number</span>
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div data-kt-menu-trigger="click"
+                                         class="@(menuData.ActiveMenuName == "ServiceSetup" ? "menu-item menu-accordion custome-menu-aside hover show" : "menu-item menu-accordion custome-menu-aside")">
+                                        <span class="menu-link">
+                                            <span class="menu-icon">
+                                                <!--begin::Svg Icon | path: icons/stockholm/Code/Compiling.svg-->
+                                                <span class="svg-icon svg-icon-2">
+                                                    <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                        <g clip-path="url(#clip0)">
+                                                            <path d="M0.625 2.96867H2.335C2.46915 3.46225 2.76198 3.89798 3.16833 4.20862C3.57467 4.51927 4.07195 4.68758 4.58344 4.68758C5.09492 4.68758 5.5922 4.51927 5.99855 4.20862C6.40489 3.89798 6.69773 3.46225 6.83187 2.96867H14.375C14.5408 2.96867 14.6997 2.90282 14.8169 2.78561C14.9342 2.6684 15 2.50943 15 2.34367C15 2.17791 14.9342 2.01894 14.8169 1.90173C14.6997 1.78452 14.5408 1.71867 14.375 1.71867H6.83187C6.69773 1.22509 6.40489 0.789359 5.99855 0.478711C5.5922 0.168063 5.09492 -0.000244141 4.58344 -0.000244141C4.07195 -0.000244141 3.57467 0.168063 3.16833 0.478711C2.76198 0.789359 2.46915 1.22509 2.335 1.71867H0.625C0.45924 1.71867 0.300269 1.78452 0.183058 1.90173C0.065848 2.01894 0 2.17791 0 2.34367C0 2.50943 0.065848 2.6684 0.183058 2.78561C0.300269 2.90282 0.45924 2.96867 0.625 2.96867Z" fill="black" />
+                                                            <path d="M14.375 6.87498H12.665C12.5311 6.38128 12.2384 5.9454 11.832 5.63462C11.4257 5.32384 10.9284 5.15546 10.4169 5.15546C9.90534 5.15546 9.40802 5.32384 9.00171 5.63462C8.59539 5.9454 8.30268 6.38128 8.16875 6.87498H0.625C0.45924 6.87498 0.300269 6.94083 0.183058 7.05804C0.065848 7.17525 0 7.33422 0 7.49998C0 7.66574 0.065848 7.82471 0.183058 7.94192C0.300269 8.05913 0.45924 8.12498 0.625 8.12498H8.16875C8.30268 8.61868 8.59539 9.05456 9.00171 9.36534C9.40802 9.67611 9.90534 9.8445 10.4169 9.8445C10.9284 9.8445 11.4257 9.67611 11.832 9.36534C12.2384 9.05456 12.5311 8.61868 12.665 8.12498H14.375C14.5408 8.12498 14.6997 8.05913 14.8169 7.94192C14.9342 7.82471 15 7.66574 15 7.49998C15 7.33422 14.9342 7.17525 14.8169 7.05804C14.6997 6.94083 14.5408 6.87498 14.375 6.87498Z" fill="black" />
+                                                            <path d="M14.375 12.0312H6.83187C6.69773 11.5376 6.40489 11.1019 5.99855 10.7913C5.5922 10.4806 5.09492 10.3123 4.58344 10.3123C4.07195 10.3123 3.57467 10.4806 3.16833 10.7913C2.76198 11.1019 2.46915 11.5376 2.335 12.0312H0.625C0.45924 12.0312 0.300269 12.0971 0.183058 12.2143C0.065848 12.3315 0 12.4905 0 12.6562C0 12.822 0.065848 12.981 0.183058 13.0982C0.300269 13.2154 0.45924 13.2812 0.625 13.2812H2.335C2.46915 13.7748 2.76198 14.2105 3.16833 14.5212C3.57467 14.8318 4.07195 15.0001 4.58344 15.0001C5.09492 15.0001 5.5922 14.8318 5.99855 14.5212C6.40489 14.2105 6.69773 13.7748 6.83187 13.2812H14.375C14.5408 13.2812 14.6997 13.2154 14.8169 13.0982C14.9342 12.981 15 12.822 15 12.6562C15 12.4905 14.9342 12.3315 14.8169 12.2143C14.6997 12.0971 14.5408 12.0312 14.375 12.0312Z" fill="black" />
+                                                        </g>
+                                                        <defs>
+                                                            <clipPath id="clip0">
+                                                                <rect width="15" height="15" fill="white" />
+                                                            </clipPath>
+                                                        </defs>
+                                                    </svg>
+                                                </span>
+                                                <!--end::Svg Icon-->
+                                            </span>
+                                            <span class="menu-title">Service Setup</span>
+                                            <span class="menu-arrow"></span>
+                                        </span>
+                                        <!--menu-sub menu-sub-accordion menu-active-bg-->
+                                        <div class="menu-sub menu-sub-accordion menu-active-bg">
+                                            <div class="menu-item">
+                                                <a class="@(controllerName == "location" || actionName == "locationlist" ? "menu-link active" : "menu-link")"
+                                                   href="@Url.Action("LocationList", "Location")">
+                                                    <span class="menu-bullet">
+                                                        <svg width="13" height="15" viewBox="0 0 13 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                            <path d="M10.9194 10.7581C12.0923 9.57164 12.7501 7.97055 12.7501 6.30217C12.7501 4.6338 12.0923 3.0327 10.9194 1.84623C10.3415 1.26138 9.65338 0.79703 8.89476 0.48011C8.13614 0.16319 7.32216 0 6.5 0C5.67785 0 4.86387 0.16319 4.10525 0.48011C3.34663 0.79703 2.65846 1.26138 2.08063 1.84623C0.904969 3.03543 0.246967 4.6411 0.250011 6.31333C0.253054 7.98556 0.916897 9.58882 2.09688 10.7737L4.33688 12.8606C4.91054 13.4278 5.68412 13.7468 6.49083 13.7489C7.29754 13.751 8.07276 13.436 8.64938 12.8719L10.9194 10.7581ZM7.33875 9.15561C7.0781 9.28468 6.79117 9.35183 6.50032 9.35183C6.20946 9.35183 5.92253 9.28468 5.66188 9.15561L4.41188 8.53061C4.09965 8.37572 3.83703 8.13648 3.65377 7.84C3.47052 7.54352 3.37395 7.20165 3.375 6.85311V4.99998C3.37377 4.6514 3.47019 4.30944 3.65334 4.01285C3.83649 3.71626 4.09904 3.47689 4.41125 3.32186L5.66125 2.69686C5.92178 2.56737 6.20876 2.49998 6.49969 2.49998C6.79062 2.49998 7.0776 2.56737 7.33813 2.69686L8.58813 3.32186C8.90046 3.4768 9.16314 3.71613 9.3464 4.01273C9.52967 4.30933 9.62618 4.65134 9.625 4.99998V6.85373C9.62612 7.20221 9.52964 7.54404 9.3465 7.84051C9.16336 8.13698 8.90087 8.37625 8.58875 8.53123L7.33875 9.15561ZM8.34313 4.80873C8.36364 4.87044 8.37439 4.93496 8.375 4.99998V6.85373C8.37549 6.96997 8.34336 7.08401 8.28226 7.1829C8.22117 7.28178 8.13355 7.36154 8.02938 7.41311L6.77938 8.03811C6.69246 8.08128 6.59674 8.10374 6.49969 8.10374C6.40265 8.10374 6.30692 8.08128 6.22 8.03811L4.97 7.41311C4.86585 7.36141 4.7783 7.28151 4.71731 7.18251C4.65632 7.08351 4.62434 6.96939 4.625 6.85311V4.99998C4.626 4.93622 4.63675 4.87299 4.65688 4.81248L6.01938 5.49373C6.16861 5.56833 6.33316 5.60716 6.5 5.60716C6.66684 5.60716 6.83139 5.56833 6.98063 5.49373L8.34313 4.80873ZM11.5 14.375C11.5 14.5407 11.4342 14.6997 11.3169 14.8169C11.1997 14.9341 11.0408 15 10.875 15H2.125C1.95924 15 1.80027 14.9341 1.68306 14.8169C1.56585 14.6997 1.5 14.5407 1.5 14.375C1.5 14.2092 1.56585 14.0503 1.68306 13.933C1.80027 13.8158 1.95924 13.75 2.125 13.75H10.875C11.0408 13.75 11.1997 13.8158 11.3169 13.933C11.4342 14.0503 11.5 14.2092 11.5 14.375Z" fill="black" fill-opacity="0.4" />
+                                                        </svg>
+                                                    </span>
+                                                    <span class="menu-title">Location Points</span>
+                                                </a>
+                                            </div>
+                                            <div class="menu-item">
+                                                <a class="@(controllerName == "category" || actionName == "categorylist" ? "menu-link active" : "menu-link")"
+                                                   href="@Url.Action("CategoryList", "Category")">
+                                                    <span class="menu-bullet">
+                                                        <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                            <path d="M4.375 0H2.5C1.11929 0 0 1.11929 0 2.5V4.375C0 5.75571 1.11929 6.875 2.5 6.875H4.375C5.75571 6.875 6.875 5.75571 6.875 4.375V2.5C6.875 1.11929 5.75571 0 4.375 0Z" fill="black" fill-opacity="0.4" />
+                                                            <path d="M12.5 0H10.625C9.24429 0 8.125 1.11929 8.125 2.5V4.375C8.125 5.75571 9.24429 6.875 10.625 6.875H12.5C13.8807 6.875 15 5.75571 15 4.375V2.5C15 1.11929 13.8807 0 12.5 0Z" fill="black" fill-opacity="0.4" />
+                                                            <path d="M4.375 8.125H2.5C1.11929 8.125 0 9.24429 0 10.625V12.5C0 13.8807 1.11929 15 2.5 15H4.375C5.75571 15 6.875 13.8807 6.875 12.5V10.625C6.875 9.24429 5.75571 8.125 4.375 8.125Z" fill="black" fill-opacity="0.4" />
+                                                            <path d="M12.5 8.125H10.625C9.24429 8.125 8.125 9.24429 8.125 10.625V12.5C8.125 13.8807 9.24429 15 10.625 15H12.5C13.8807 15 15 13.8807 15 12.5V10.625C15 9.24429 13.8807 8.125 12.5 8.125Z" fill="black" fill-opacity="0.4" />
+                                                        </svg>
+                                                    </span>
+                                                    <span class="menu-title">Category</span>
+                                                </a>
+                                            </div>
+
+                                            <div class="menu-item">
+                                                <a class="@((controllerName == "item" && actionName == "index") || (controllerName == "item") ? "menu-link active" : "menu-link")"
+                                                   href="@Url.Action("Index", "Item")">
+                                                    <span class="menu-bullet">
+                                                        <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                            <path d="M14 1.5H1C0.654822 1.5 0 2.05964 0 2.75C0 3.44036 0.654822 4 1 4H14C14.3452 4 15 3.44036 15 2.75C15 2.05964 14.3452 1.5 14 1.5Z" fill="black" fill-opacity="0.4" />
+                                                            <path d="M14 6.5H1C0.654822 6.5 0 7.05964 0 7.75C0 8.44036 0.654822 9 1 9H14C14.3452 9 15 8.44036 15 7.75C15 7.05964 14.3452 6.5 14 6.5Z" fill="black" fill-opacity="0.4" />
+                                                            <path d="M14 11.5H1C0.654822 11.5 0 12.0596 0 12.75C0 13.4404 0.654822 14 1 14H14C14.3452 14 15 13.4404 15 12.75C15 12.0596 14.3452 11.5 14 11.5Z" fill="black" fill-opacity="0.4" />
+                                                        </svg>
+                                                    </span>
+                                                    <span class="menu-title">Items</span>
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div data-kt-menu-trigger="click"
+                                         class="@(menuData.ActiveMenuName == "RateSetup" ? "menu-item menu-accordion custome-menu-aside hover show" : "menu-item menu-accordion custome-menu-aside")">
+                                        <span class="menu-link">
+                                            <span class="menu-icon">
+                                                <!--begin::Svg Icon | path: icons/stockholm/Code/Compiling.svg-->
+                                                <span class="svg-icon svg-icon-2">
+                                                    <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                        <g clip-path="url(#clip0)">
+                                                            <path d="M11.8749 0H8.74987C8.58411 0 8.42514 0.065848 8.30793 0.183058C8.19071 0.300269 8.12487 0.45924 8.12487 0.625C8.12487 0.79076 8.19071 0.949732 8.30793 1.06694C8.42514 1.18415 8.58411 1.25 8.74987 1.25H11.8749C12.1533 1.25108 12.4279 1.31518 12.678 1.4375L0.182993 13.9331C0.123299 13.9908 0.0756849 14.0597 0.0429293 14.136C0.0101736 14.2123 -0.00706777 14.2943 -0.0077889 14.3773C-0.00851004 14.4602 0.00730353 14.5425 0.0387291 14.6193C0.0701546 14.6962 0.116563 14.7659 0.175246 14.8246C0.233929 14.8833 0.303711 14.9297 0.380521 14.9611C0.457332 14.9926 0.539631 15.0084 0.622618 15.0077C0.705605 15.0069 0.787618 14.9897 0.86387 14.9569C0.940123 14.9242 1.00909 14.8766 1.06674 14.8169L13.5624 2.32188C13.6847 2.572 13.7488 2.84657 13.7499 3.125V6.25C13.7499 6.41576 13.8157 6.57473 13.9329 6.69194C14.0501 6.80915 14.2091 6.875 14.3749 6.875C14.5406 6.875 14.6996 6.80915 14.8168 6.69194C14.934 6.57473 14.9999 6.41576 14.9999 6.25V3.125C14.9989 2.2965 14.6693 1.50222 14.0835 0.916387C13.4976 0.330551 12.7034 0.000992411 11.8749 0V0Z" fill="black" />
+                                                            <path d="M3.75 6.25C4.24445 6.25 4.7278 6.10338 5.13893 5.82868C5.55005 5.55397 5.87048 5.16352 6.0597 4.70671C6.24892 4.24989 6.29843 3.74723 6.20196 3.26228C6.1055 2.77732 5.8674 2.33187 5.51777 1.98223C5.16814 1.6326 4.72268 1.3945 4.23773 1.29804C3.75277 1.20157 3.25011 1.25108 2.79329 1.4403C2.33648 1.62952 1.94603 1.94995 1.67133 2.36108C1.39662 2.7722 1.25 3.25555 1.25 3.75C1.25 4.41304 1.51339 5.04893 1.98223 5.51777C2.45107 5.98661 3.08696 6.25 3.75 6.25ZM3.75 2.5C3.99723 2.5 4.2389 2.57331 4.44446 2.71066C4.65002 2.84802 4.81024 3.04324 4.90485 3.27165C4.99946 3.50005 5.02421 3.75139 4.97598 3.99386C4.92775 4.23634 4.8087 4.45907 4.63388 4.63388C4.45907 4.8087 4.23634 4.92775 3.99386 4.97598C3.75139 5.02421 3.50005 4.99946 3.27165 4.90485C3.04324 4.81024 2.84801 4.65003 2.71066 4.44446C2.57331 4.2389 2.5 3.99723 2.5 3.75C2.5 3.41848 2.6317 3.10054 2.86612 2.86612C3.10054 2.6317 3.41848 2.5 3.75 2.5Z" fill="black" />
+                                                            <path d="M11.25 8.75C10.7555 8.75 10.2722 8.89662 9.86108 9.17133C9.44995 9.44603 9.12952 9.83648 8.9403 10.2933C8.75108 10.7501 8.70157 11.2528 8.79804 11.7377C8.8945 12.2227 9.1326 12.6681 9.48223 13.0178C9.83187 13.3674 10.2773 13.6055 10.7623 13.702C11.2472 13.7984 11.7499 13.7489 12.2067 13.5597C12.6635 13.3705 13.054 13.05 13.3287 12.6389C13.6034 12.2278 13.75 11.7445 13.75 11.25C13.75 10.587 13.4866 9.95107 13.0178 9.48223C12.5489 9.01339 11.913 8.75 11.25 8.75ZM11.25 12.5C11.0028 12.5 10.7611 12.4267 10.5555 12.2893C10.35 12.152 10.1898 11.9568 10.0952 11.7284C10.0005 11.4999 9.97579 11.2486 10.024 11.0061C10.0723 10.7637 10.1913 10.5409 10.3661 10.3661C10.5409 10.1913 10.7637 10.0722 11.0061 10.024C11.2486 9.97579 11.4999 10.0005 11.7284 10.0952C11.9568 10.1898 12.152 10.35 12.2893 10.5555C12.4267 10.7611 12.5 11.0028 12.5 11.25C12.5 11.5815 12.3683 11.8995 12.1339 12.1339C11.8995 12.3683 11.5815 12.5 11.25 12.5Z" fill="black" />
+                                                        </g>
+                                                        <defs>
+                                                            <clipPath id="clip0">
+                                                                <rect width="15" height="15" fill="white" />
+                                                            </clipPath>
+                                                        </defs>
+                                                    </svg>
+                                                </span>
+                                                <!--end::Svg Icon-->
+                                            </span>
+                                            <span class="menu-title">Rate Setup</span>
+                                            <span class="menu-arrow"></span>
+                                        </span>
+                                        <!--menu-sub menu-sub-accordion menu-active-bg-->
+                                        <div class="menu-sub menu-sub-accordion menu-active-bg">
+                                            <div class="menu-item">
+                                                <a class="@(controllerName == "discountsetup" || actionName == "discountsetuplist" ? "menu-link active" : "menu-link")"
+                                                   href="@Url.Action("DiscountSetUpList", "DiscountSetUp")">
+                                                    <span class="menu-bullet">
+                                                        <svg width="13" height="15" viewBox="0 0 13 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                            <path d="M0.25 4.48565V11.875C0.250992 12.7035 0.580551 13.4978 1.16639 14.0836C1.75222 14.6695 2.5465 14.999 3.375 15H9.625C10.4535 14.999 11.2478 14.6695 11.8336 14.0836C12.4194 13.4978 12.749 12.7035 12.75 11.875V4.48565C12.75 4.15133 12.6605 3.8231 12.491 3.53496C12.3214 3.24683 12.0779 3.00927 11.7856 2.8469L6.80375 0.0787757C6.71085 0.0271131 6.6063 0 6.5 0C6.3937 0 6.28915 0.0271131 6.19625 0.0787757L1.21438 2.8469C0.922128 3.00927 0.678609 3.24683 0.509048 3.53496C0.339486 3.8231 0.250048 4.15133 0.25 4.48565ZM6.5 3.43753C6.68542 3.43753 6.86668 3.49251 7.02085 3.59552C7.17502 3.69854 7.29518 3.84495 7.36614 4.01626C7.43709 4.18757 7.45566 4.37607 7.41949 4.55792C7.38331 4.73978 7.29402 4.90683 7.16291 5.03794C7.0318 5.16905 6.86475 5.25834 6.6829 5.29451C6.50104 5.33069 6.31254 5.31212 6.14123 5.24116C5.96993 5.17021 5.82351 5.05004 5.7205 4.89587C5.61748 4.7417 5.5625 4.56045 5.5625 4.37503C5.5625 4.12639 5.66127 3.88793 5.83709 3.71211C6.0129 3.5363 6.25136 3.43753 6.5 3.43753Z" fill="black" fill-opacity="0.4" />
+                                                        </svg>
+                                                    </span>
+                                                    <span class="menu-title">Discount Setup</span>
+                                                </a>
+                                            </div>
+                                            <div class="menu-item">
+                                                <a class="@(controllerName == "deposit" || actionName == "depositlist" ? "menu-link active" : "menu-link")"
+                                                   href="@Url.Action("DepositList", "Deposit")">
+                                                    <span class="menu-bullet">
+                                                        <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                            <g clip-path="url(#clip0)">
+                                                                <path d="M11.875 1.88875C11.875 1.88375 11.875 1.88 11.875 1.875V0.625C11.875 0.45924 11.8092 0.300269 11.6919 0.183058C11.5747 0.065848 11.4158 0 11.25 0C11.0842 0 10.9253 0.065848 10.8081 0.183058C10.6908 0.300269 10.625 0.45924 10.625 0.625V1.3125C10.4193 1.27073 10.2099 1.24979 10 1.25H9.375V0.625C9.375 0.45924 9.30915 0.300269 9.19194 0.183058C9.07473 0.065848 8.91576 0 8.75 0C8.58424 0 8.42527 0.065848 8.30806 0.183058C8.19085 0.300269 8.125 0.45924 8.125 0.625V1.25H6.875V0.625C6.875 0.45924 6.80915 0.300269 6.69194 0.183058C6.57473 0.065848 6.41576 0 6.25 0C6.08424 0 5.92527 0.065848 5.80806 0.183058C5.69085 0.300269 5.625 0.45924 5.625 0.625V1.25H5C4.7901 1.24979 4.58071 1.27073 4.375 1.3125V0.625C4.375 0.45924 4.30915 0.300269 4.19194 0.183058C4.07473 0.065848 3.91576 0 3.75 0C3.58424 0 3.42527 0.065848 3.30806 0.183058C3.19085 0.300269 3.125 0.45924 3.125 0.625V1.875C3.125 1.88 3.125 1.88375 3.125 1.88875C2.73799 2.17773 2.42356 2.55284 2.2066 2.98437C1.98965 3.41589 1.87612 3.892 1.875 4.375V11.875C1.87599 12.7035 2.20555 13.4978 2.79139 14.0836C3.37722 14.6694 4.1715 14.999 5 15H10C10.8285 14.999 11.6228 14.6694 12.2086 14.0836C12.7944 13.4978 13.124 12.7035 13.125 11.875V4.375C13.1239 3.892 13.0104 3.41589 12.7934 2.98437C12.5764 2.55284 12.262 2.17773 11.875 1.88875ZM7.5 10.625H5C4.83424 10.625 4.67527 10.5592 4.55806 10.4419C4.44085 10.3247 4.375 10.1658 4.375 10C4.375 9.83424 4.44085 9.67527 4.55806 9.55806C4.67527 9.44085 4.83424 9.375 5 9.375H7.5C7.66576 9.375 7.82473 9.44085 7.94194 9.55806C8.05915 9.67527 8.125 9.83424 8.125 10C8.125 10.1658 8.05915 10.3247 7.94194 10.4419C7.82473 10.5592 7.66576 10.625 7.5 10.625ZM10 8.125H5C4.83424 8.125 4.67527 8.05915 4.55806 7.94194C4.44085 7.82473 4.375 7.66576 4.375 7.5C4.375 7.33424 4.44085 7.17527 4.55806 7.05806C4.67527 6.94085 4.83424 6.875 5 6.875H10C10.1658 6.875 10.3247 6.94085 10.4419 7.05806C10.5592 7.17527 10.625 7.33424 10.625 7.5C10.625 7.66576 10.5592 7.82473 10.4419 7.94194C10.3247 8.05915 10.1658 8.125 10 8.125ZM10 5.625H5C4.83424 5.625 4.67527 5.55915 4.55806 5.44194C4.44085 5.32473 4.375 5.16576 4.375 5C4.375 4.83424 4.44085 4.67527 4.55806 4.55806C4.67527 4.44085 4.83424 4.375 5 4.375H10C10.1658 4.375 10.3247 4.44085 10.4419 4.55806C10.5592 4.67527 10.625 4.83424 10.625 5C10.625 5.16576 10.5592 5.32473 10.4419 5.44194C10.3247 5.55915 10.1658 5.625 10 5.625Z" fill="black" fill-opacity="0.4" />
+                                                            </g>
+                                                            <defs>
+                                                                <clipPath id="clip0">
+                                                                    <rect width="15" height="15" fill="white" />
+                                                                </clipPath>
+                                                            </defs>
+                                                        </svg>
+                                                    </span>
+                                                    <span class="menu-title">Deposit Setup</span>
+                                                </a>
+                                            </div>
+                                            <div class="menu-item">
+                                                <a class="@(controllerName == "ratecard" || actionName == "Index" ? "menu-link active" : "menu-link")"
+                                                   href="@Url.Action("Index", "RateCard")">
+                                                    <span class="menu-bullet">
+                                                        <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                            <path d="M8.125 12.5C8.125 12.6658 8.05915 12.8247 7.94194 12.9419C7.82473 13.0592 7.66576 13.125 7.5 13.125C7.33424 13.125 7.17527 13.0592 7.05806 12.9419C6.94085 12.8247 6.875 12.6658 6.875 12.5V11.875H1.25C1.25099 12.7035 1.58055 13.4978 2.16639 14.0836C2.75222 14.6694 3.5465 14.999 4.375 15H10.625C11.4535 14.999 12.2478 14.6694 12.8336 14.0836C13.4194 13.4978 13.749 12.7035 13.75 11.875H8.125V12.5Z" fill="black" fill-opacity="0.4" />
+                                                            <path d="M10.625 0H4.375C3.5465 0.000992411 2.75222 0.330551 2.16639 0.916387C1.58055 1.50222 1.25099 2.2965 1.25 3.125V10.625H13.75V3.125C13.749 2.2965 13.4194 1.50222 12.8336 0.916387C12.2478 0.330551 11.4535 0.000992411 10.625 0V0Z" fill="black" fill-opacity="0.4" />
+                                                        </svg>
+                                                    </span>
+                                                    <span class="menu-title">Rate Card</span>
+                                                </a>
+                                            </div>
+                                            <div class="menu-item">
+                                                <a class="@(controllerName == "service" || actionName == "Index" ? "menu-link active" : "menu-link")"
+                                                   href="@Url.Action("Index", "Service")">
+                                                    <span class="menu-bullet">
+                                                        <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                            <path d="M0 5.61936V11.25C0.000992411 12.0785 0.330551 12.8728 0.916387 13.4586C1.50222 14.0444 2.2965 14.374 3.125 14.375H11.875C12.7035 14.374 13.4978 14.0444 14.0836 13.4586C14.6694 12.8728 14.999 12.0785 15 11.25V5.54999L0 5.61936Z" fill="black" fill-opacity="0.4" />
+                                                            <path d="M11.875 1.875H7.795C7.69834 1.87564 7.6028 1.85426 7.51563 1.8125L5.54313 0.8225C5.28275 0.692841 4.99588 0.625241 4.705 0.625H3.125C2.2965 0.625992 1.50222 0.955551 0.916387 1.54139C0.330551 2.12722 0.000992411 2.9215 0 3.75L0 4.36938L14.9144 4.3C14.7562 3.61187 14.3697 2.99759 13.8178 2.55723C13.2658 2.11688 12.5811 1.8764 11.875 1.875Z" fill="black" fill-opacity="0.4" />
+                                                        </svg>
+                                                    </span>
+                                                    <span class="menu-title">Service Package</span>
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div data-kt-menu-trigger="click"
+                                         class="@(menuData.ActiveMenuName == "ReservationSetup" ? "menu-item menu-accordion custome-menu-aside hover show" : "menu-item menu-accordion custome-menu-aside")">
+                                        <span class="menu-link">
+                                            <span class="menu-icon">
+                                                <!--begin::Svg Icon | path: icons/stockholm/Code/Compiling.svg-->
+                                                <span class="svg-icon svg-icon-2">
+                                                    <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                        <g clip-path="url(#clip0)">
+                                                            <path d="M0.625 2.96867H2.335C2.46915 3.46225 2.76198 3.89798 3.16833 4.20862C3.57467 4.51927 4.07195 4.68758 4.58344 4.68758C5.09492 4.68758 5.5922 4.51927 5.99855 4.20862C6.40489 3.89798 6.69773 3.46225 6.83187 2.96867H14.375C14.5408 2.96867 14.6997 2.90282 14.8169 2.78561C14.9342 2.6684 15 2.50943 15 2.34367C15 2.17791 14.9342 2.01894 14.8169 1.90173C14.6997 1.78452 14.5408 1.71867 14.375 1.71867H6.83187C6.69773 1.22509 6.40489 0.789359 5.99855 0.478711C5.5922 0.168063 5.09492 -0.000244141 4.58344 -0.000244141C4.07195 -0.000244141 3.57467 0.168063 3.16833 0.478711C2.76198 0.789359 2.46915 1.22509 2.335 1.71867H0.625C0.45924 1.71867 0.300269 1.78452 0.183058 1.90173C0.065848 2.01894 0 2.17791 0 2.34367C0 2.50943 0.065848 2.6684 0.183058 2.78561C0.300269 2.90282 0.45924 2.96867 0.625 2.96867Z" fill="black" />
+                                                            <path d="M14.375 6.87498H12.665C12.5311 6.38128 12.2384 5.9454 11.832 5.63462C11.4257 5.32384 10.9284 5.15546 10.4169 5.15546C9.90534 5.15546 9.40802 5.32384 9.00171 5.63462C8.59539 5.9454 8.30268 6.38128 8.16875 6.87498H0.625C0.45924 6.87498 0.300269 6.94083 0.183058 7.05804C0.065848 7.17525 0 7.33422 0 7.49998C0 7.66574 0.065848 7.82471 0.183058 7.94192C0.300269 8.05913 0.45924 8.12498 0.625 8.12498H8.16875C8.30268 8.61868 8.59539 9.05456 9.00171 9.36534C9.40802 9.67611 9.90534 9.8445 10.4169 9.8445C10.9284 9.8445 11.4257 9.67611 11.832 9.36534C12.2384 9.05456 12.5311 8.61868 12.665 8.12498H14.375C14.5408 8.12498 14.6997 8.05913 14.8169 7.94192C14.9342 7.82471 15 7.66574 15 7.49998C15 7.33422 14.9342 7.17525 14.8169 7.05804C14.6997 6.94083 14.5408 6.87498 14.375 6.87498Z" fill="black" />
+                                                            <path d="M14.375 12.0312H6.83187C6.69773 11.5376 6.40489 11.1019 5.99855 10.7913C5.5922 10.4806 5.09492 10.3123 4.58344 10.3123C4.07195 10.3123 3.57467 10.4806 3.16833 10.7913C2.76198 11.1019 2.46915 11.5376 2.335 12.0312H0.625C0.45924 12.0312 0.300269 12.0971 0.183058 12.2143C0.065848 12.3315 0 12.4905 0 12.6562C0 12.822 0.065848 12.981 0.183058 13.0982C0.300269 13.2154 0.45924 13.2812 0.625 13.2812H2.335C2.46915 13.7748 2.76198 14.2105 3.16833 14.5212C3.57467 14.8318 4.07195 15.0001 4.58344 15.0001C5.09492 15.0001 5.5922 14.8318 5.99855 14.5212C6.40489 14.2105 6.69773 13.7748 6.83187 13.2812H14.375C14.5408 13.2812 14.6997 13.2154 14.8169 13.0982C14.9342 12.981 15 12.822 15 12.6562C15 12.4905 14.9342 12.3315 14.8169 12.2143C14.6997 12.0971 14.5408 12.0312 14.375 12.0312Z" fill="black" />
+                                                        </g>
+                                                        <defs>
+                                                            <clipPath id="clip0">
+                                                                <rect width="15" height="15" fill="white" />
+                                                            </clipPath>
+                                                        </defs>
+                                                    </svg>
+                                                </span>
+                                                <!--end::Svg Icon-->
+                                            </span>
+                                            <span class="menu-title">Reservation Setup</span>
+                                            <span class="menu-arrow"></span>
+                                        </span>
+                                        <!--menu-sub menu-sub-accordion menu-active-bg-->
+                                        <div class="menu-sub menu-sub-accordion menu-active-bg">
+                                            <div class="menu-item">
+                                                <a class="@(controllerName == "reservationconfig" || actionName == "reservationconfig" ? "menu-link active" : "menu-link")"
+                                                   href="@Url.Action("reservationconfig", "reservationconfig")">
+                                                    <span class="menu-bullet">
+                                                        <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                            <path d="M1.00425 11.25C1.12726 11.4635 1.29115 11.6507 1.48655 11.8008C1.68195 11.9509 1.90501 12.061 2.143 12.1249C2.38099 12.1887 2.62923 12.205 2.87352 12.1729C3.11782 12.1407 3.35339 12.0608 3.56675 11.9375L3.84487 11.7769C4.36988 12.2261 4.97334 12.5744 5.62487 12.8044V13.125C5.62487 13.6223 5.82242 14.0992 6.17405 14.4508C6.52568 14.8025 7.00259 15 7.49988 15C7.99716 15 8.47407 14.8025 8.8257 14.4508C9.17733 14.0992 9.37488 13.6223 9.37488 13.125V12.8044C10.0265 12.574 10.63 12.2253 11.1549 11.7756L11.4343 11.9369C11.8652 12.1855 12.3773 12.2528 12.8579 12.1238C13.3384 11.9949 13.7481 11.6804 13.9968 11.2494C14.2454 10.8184 14.3126 10.3063 14.1837 9.82574C14.0548 9.34518 13.7402 8.93552 13.3093 8.68688L13.0318 8.52687C13.1567 7.84715 13.1567 7.15035 13.0318 6.47062L13.3093 6.31063C13.5226 6.18751 13.7097 6.02357 13.8597 5.82816C14.0098 5.63276 14.1199 5.40971 14.1837 5.17176C14.2476 4.93381 14.2639 4.68562 14.2318 4.44135C14.1997 4.19708 14.1199 3.96152 13.9968 3.74812C13.8736 3.53473 13.7097 3.34767 13.5143 3.19763C13.3189 3.04759 13.0958 2.9375 12.8579 2.87366C12.6199 2.80982 12.3717 2.79348 12.1275 2.82555C11.8832 2.85763 11.6476 2.93751 11.4343 3.06062L11.1561 3.22125C10.6306 2.77261 10.0267 2.4249 9.37488 2.19563V1.875C9.37488 1.37772 9.17733 0.900805 8.8257 0.549175C8.47407 0.197544 7.99716 0 7.49988 0C7.00259 0 6.52568 0.197544 6.17405 0.549175C5.82242 0.900805 5.62487 1.37772 5.62487 1.875V2.19563C4.97324 2.42598 4.36978 2.77475 3.84487 3.22438L3.5655 3.0625C3.13452 2.81386 2.62243 2.74661 2.14186 2.87554C1.6613 3.00447 1.25164 3.31902 1.003 3.75C0.754359 4.18098 0.687107 4.69307 0.816038 5.17364C0.944969 5.6542 1.25952 6.06386 1.6905 6.3125L1.968 6.4725C1.84307 7.15222 1.84307 7.84903 1.968 8.52875L1.6905 8.68875C1.26062 8.9381 0.947051 9.34762 0.818434 9.82765C0.689816 10.3077 0.75663 10.8191 1.00425 11.25ZM7.49988 5C7.99433 5 8.47768 5.14662 8.8888 5.42133C9.29992 5.69603 9.62035 6.08648 9.80957 6.54329C9.99879 7.00011 10.0483 7.50277 9.95184 7.98773C9.85538 8.47268 9.61727 8.91814 9.26764 9.26777C8.91801 9.6174 8.47255 9.8555 7.9876 9.95196C7.50265 10.0484 6.99998 9.99892 6.54317 9.8097C6.08635 9.62048 5.6959 9.30005 5.4212 8.88893C5.1465 8.4778 4.99987 7.99445 4.99987 7.5C4.99987 6.83696 5.26327 6.20107 5.73211 5.73223C6.20095 5.26339 6.83683 5 7.49988 5Z" fill="black" fill-opacity="0.4" />
+                                                        </svg>
+                                                    </span>
+                                                    <span class="menu-title">Reservation Config</span>
+                                                </a>
+                                            </div>
+                                            <div class="menu-item">
+                                                <a class="@(controllerName == "latepaymentpolicy" || actionName == "latepaymentpolicylist" ? "menu-link active" : "menu-link")"
+                                                   href="@Url.Action("LatePaymentPolicyList", "LatePaymentPolicy")">
+                                                    <span class="menu-bullet">
+                                                        <svg width="15" height="11" viewBox="0 0 15 11" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                            <path d="M11.875 0.5H3.125C2.2965 0.500992 1.50222 0.830551 0.916387 1.41639C0.330551 2.00222 0.000992411 2.7965 0 3.625L0 7.375C0.000992411 8.2035 0.330551 8.99778 0.916387 9.58361C1.50222 10.1694 2.2965 10.499 3.125 10.5H11.875C12.7035 10.499 13.4978 10.1694 14.0836 9.58361C14.6694 8.99778 14.999 8.2035 15 7.375V3.625C14.999 2.7965 14.6694 2.00222 14.0836 1.41639C13.4978 0.830551 12.7035 0.500992 11.875 0.5ZM2.5 8.625C2.37639 8.625 2.25555 8.58834 2.15277 8.51967C2.04999 8.45099 1.96988 8.35338 1.92258 8.23918C1.87527 8.12497 1.86289 7.99931 1.88701 7.87807C1.91112 7.75683 1.97065 7.64547 2.05806 7.55806C2.14547 7.47065 2.25683 7.41112 2.37807 7.38701C2.49931 7.36289 2.62497 7.37527 2.73918 7.42257C2.85338 7.46988 2.95099 7.54999 3.01967 7.65277C3.08834 7.75555 3.125 7.87639 3.125 8C3.125 8.16576 3.05915 8.32473 2.94194 8.44194C2.82473 8.55915 2.66576 8.625 2.5 8.625ZM2.5 3.625C2.37639 3.625 2.25555 3.58834 2.15277 3.51967C2.04999 3.45099 1.96988 3.35338 1.92258 3.23918C1.87527 3.12497 1.86289 2.99931 1.88701 2.87807C1.91112 2.75683 1.97065 2.64547 2.05806 2.55806C2.14547 2.47065 2.25683 2.41112 2.37807 2.38701C2.49931 2.36289 2.62497 2.37527 2.73918 2.42258C2.85338 2.46988 2.95099 2.54999 3.01967 2.65277C3.08834 2.75555 3.125 2.87639 3.125 3C3.125 3.16576 3.05915 3.32473 2.94194 3.44194C2.82473 3.55915 2.66576 3.625 2.5 3.625ZM7.5 8C7.00555 8 6.5222 7.85338 6.11107 7.57867C5.69995 7.30397 5.37952 6.91352 5.1903 6.45671C5.00108 5.99989 4.95157 5.49723 5.04804 5.01227C5.1445 4.52732 5.3826 4.08186 5.73223 3.73223C6.08186 3.3826 6.52732 3.1445 7.01227 3.04804C7.49723 2.95157 7.99989 3.00108 8.45671 3.1903C8.91352 3.37952 9.30397 3.69995 9.57867 4.11107C9.85338 4.5222 10 5.00555 10 5.5C10 6.16304 9.73661 6.79893 9.26777 7.26777C8.79893 7.73661 8.16304 8 7.5 8ZM12.5 8.625C12.3764 8.625 12.2555 8.58834 12.1528 8.51967C12.05 8.45099 11.9699 8.35338 11.9226 8.23918C11.8753 8.12497 11.8629 7.99931 11.887 7.87807C11.9111 7.75683 11.9706 7.64547 12.0581 7.55806C12.1455 7.47065 12.2568 7.41112 12.3781 7.38701C12.4993 7.36289 12.625 7.37527 12.7392 7.42257C12.8534 7.46988 12.951 7.54999 13.0197 7.65277C13.0883 7.75555 13.125 7.87639 13.125 8C13.125 8.16576 13.0592 8.32473 12.9419 8.44194C12.8247 8.55915 12.6658 8.625 12.5 8.625ZM12.5 3.625C12.3764 3.625 12.2555 3.58834 12.1528 3.51967C12.05 3.45099 11.9699 3.35338 11.9226 3.23918C11.8753 3.12497 11.8629 2.99931 11.887 2.87807C11.9111 2.75683 11.9706 2.64547 12.0581 2.55806C12.1455 2.47065 12.2568 2.41112 12.3781 2.38701C12.4993 2.36289 12.625 2.37527 12.7392 2.42258C12.8534 2.46988 12.951 2.54999 13.0197 2.65277C13.0883 2.75555 13.125 2.87639 13.125 3C13.125 3.16576 13.0592 3.32473 12.9419 3.44194C12.8247 3.55915 12.6658 3.625 12.5 3.625ZM8.75 5.5C8.75 5.74723 8.67669 5.9889 8.53934 6.19446C8.40199 6.40002 8.20676 6.56024 7.97835 6.65485C7.74995 6.74946 7.49861 6.77421 7.25614 6.72598C7.01366 6.67775 6.79093 6.5587 6.61612 6.38388C6.4413 6.20907 6.32225 5.98634 6.27402 5.74386C6.22579 5.50139 6.25054 5.25005 6.34515 5.02165C6.43976 4.79324 6.59998 4.59801 6.80554 4.46066C7.0111 4.32331 7.25277 4.25 7.5 4.25C7.83152 4.25 8.14946 4.3817 8.38388 4.61612C8.6183 4.85054 8.75 5.16848 8.75 5.5Z" fill="black" fill-opacity="0.4" />
+                                                        </svg>
+                                                    </span>
+                                                    <span class="menu-title">Late Payment Policy</span>
+                                                </a>
+                                            </div>
+                                            <div class="menu-item">
+                                                <a class="@(controllerName == "cancellationpolicy" || actionName == "cancellationpolicylist" ? "menu-link active" : "menu-link")"
+                                                   href="@Url.Action("CancellationPolicyList", "CancellationPolicy")">
+                                                    <span class="menu-bullet">
+                                                        <svg width="15" height="13" viewBox="0 0 15 13" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                            <path d="M11.8749 0.250015H6.22245C5.74633 0.248544 5.27626 0.356628 4.84861 0.565904C4.42095 0.77518 4.04717 1.08004 3.7562 1.45689L0.131195 6.11626C0.0458488 6.22598 -0.000488281 6.36101 -0.000488281 6.50001C-0.000488281 6.63902 0.0458488 6.77405 0.131195 6.88377L3.7562 11.5431C4.04717 11.92 4.42095 12.2248 4.84861 12.4341C5.27626 12.6434 5.74633 12.7515 6.22245 12.75H11.8749C12.7034 12.749 13.4977 12.4195 14.0836 11.8336C14.6694 11.2478 14.999 10.4535 14.9999 9.62502V3.37501C14.999 2.54652 14.6694 1.75224 14.0836 1.1664C13.4977 0.580566 12.7034 0.251007 11.8749 0.250015ZM11.0668 7.93314C11.1265 7.99079 11.1741 8.05976 11.2069 8.13601C11.2396 8.21226 11.2569 8.29428 11.2576 8.37726C11.2583 8.46025 11.2425 8.54255 11.2111 8.61936C11.1797 8.69617 11.1333 8.76595 11.0746 8.82464C11.0159 8.88332 10.9461 8.92973 10.8693 8.96115C10.7925 8.99258 10.7102 9.00839 10.6272 9.00767C10.5442 9.00695 10.4622 8.98971 10.3859 8.95695C10.3097 8.9242 10.2407 8.87658 10.1831 8.81689L8.74995 7.38376L7.31682 8.81689C7.19894 8.93074 7.04107 8.99374 6.8772 8.99231C6.71332 8.99089 6.55656 8.92516 6.44068 8.80928C6.3248 8.6934 6.25907 8.53664 6.25765 8.37277C6.25623 8.20889 6.31922 8.05102 6.43307 7.93314L7.8662 6.50001L6.43307 5.06689C6.31922 4.94901 6.25623 4.79114 6.25765 4.62726C6.25907 4.46339 6.3248 4.30663 6.44068 4.19075C6.55656 4.07487 6.71332 4.00914 6.8772 4.00772C7.04107 4.00629 7.19894 4.06929 7.31682 4.18314L8.74995 5.61627L10.1831 4.18314C10.3009 4.06929 10.4588 4.00629 10.6227 4.00772C10.7866 4.00914 10.9433 4.07487 11.0592 4.19075C11.1751 4.30663 11.2408 4.46339 11.2422 4.62726C11.2437 4.79114 11.1807 4.94901 11.0668 5.06689L9.6337 6.50001L11.0668 7.93314Z" fill="black" fill-opacity="0.4" />
+                                                        </svg>
+                                                    </span>
+                                                    <span class="menu-title">Cancellation Policy</span>
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                }
+                                else
+                                {
+                                    <div data-kt-menu-trigger="click"
+                                         class="@(menuData.ActiveMenuName == "General" ? "menu-item menu-accordion custome-menu-aside hover show" : "menu-item menu-accordion custome-menu-aside")">
+                                        <span class="menu-link">
+                                            <span class="menu-icon">
+
+                                                <span class="svg-icon svg-icon-2">
+                                                    <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                        <path d="M1.00449 11.25C1.12751 11.4635 1.2914 11.6507 1.48679 11.8008C1.68219 11.9509 1.90526 12.061 2.14325 12.1249C2.38123 12.1887 2.62947 12.205 2.87377 12.1729C3.11807 12.1407 3.35363 12.0608 3.56699 11.9375L3.84512 11.7769C4.37012 12.2261 4.97358 12.5744 5.62512 12.8044V13.125C5.62512 13.6223 5.82266 14.0992 6.17429 14.4508C6.52592 14.8025 7.00284 15 7.50012 15C7.9974 15 8.47431 14.8025 8.82594 14.4508C9.17758 14.0992 9.37512 13.6223 9.37512 13.125V12.8044C10.0268 12.574 10.6302 12.2253 11.1551 11.7756L11.4345 11.9369C11.8655 12.1855 12.3776 12.2528 12.8581 12.1238C13.3387 11.9949 13.7484 11.6804 13.997 11.2494C14.2456 10.8184 14.3129 10.3063 14.184 9.82574C14.055 9.34518 13.7405 8.93552 13.3095 8.68688L13.032 8.52687C13.1569 7.84715 13.1569 7.15035 13.032 6.47062L13.3095 6.31063C13.5229 6.18751 13.71 6.02357 13.86 5.82816C14.01 5.63276 14.1201 5.40971 14.184 5.17176C14.2478 4.93381 14.2641 4.68562 14.2321 4.44135C14.2 4.19708 14.1201 3.96152 13.997 3.74812C13.8739 3.53473 13.7099 3.34767 13.5145 3.19763C13.3191 3.04759 13.0961 2.9375 12.8581 2.87366C12.6202 2.80982 12.372 2.79348 12.1277 2.82555C11.8835 2.85763 11.6479 2.93751 11.4345 3.06062L11.1564 3.22125C10.6308 2.77261 10.027 2.4249 9.37512 2.19563V1.875C9.37512 1.37772 9.17758 0.900805 8.82594 0.549175C8.47431 0.197544 7.9974 0 7.50012 0C7.00284 0 6.52592 0.197544 6.17429 0.549175C5.82266 0.900805 5.62512 1.37772 5.62512 1.875V2.19563C4.97349 2.42598 4.37002 2.77475 3.84512 3.22438L3.56574 3.0625C3.13477 2.81386 2.62267 2.74661 2.14211 2.87554C1.66155 3.00447 1.25188 3.31902 1.00324 3.75C0.754603 4.18098 0.687351 4.69307 0.816282 5.17364C0.945214 5.6542 1.25977 6.06386 1.69074 6.3125L1.96824 6.4725C1.84331 7.15222 1.84331 7.84903 1.96824 8.52875L1.69074 8.68875C1.26087 8.9381 0.947295 9.34762 0.818678 9.82765C0.69006 10.3077 0.756874 10.8191 1.00449 11.25ZM7.50012 5C7.99457 5 8.47792 5.14662 8.88904 5.42133C9.30017 5.69603 9.6206 6.08648 9.80982 6.54329C9.99904 7.00011 10.0485 7.50277 9.95208 7.98773C9.85562 8.47268 9.61752 8.91814 9.26789 9.26777C8.91825 9.6174 8.4728 9.8555 7.98784 9.95196C7.50289 10.0484 7.00023 9.99892 6.54341 9.8097C6.08659 9.62048 5.69615 9.30005 5.42144 8.88893C5.14674 8.4778 5.00012 7.99445 5.00012 7.5C5.00012 6.83696 5.26351 6.20107 5.73235 5.73223C6.20119 5.26339 6.83708 5 7.50012 5Z" fill="black" />
+                                                    </svg>
+                                                </span>
+
+                                            </span>
+                                            <span class="menu-title">General Settings</span>
+                                            <span class="menu-arrow"></span>
+                                        </span>
+
+                                        <div class="menu-sub menu-sub-accordion menu-active-bg">
+                                            <div class="menu-item ">
+                                                <a class="@( controllerName == "company"  ? "menu-link active" : "menu-link")"
+                                                   href="@Url.Action("Edit", "Company")">
+                                                    <span class="menu-bullet">
+                                                        <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                            <path d="M11.875 2.5H11.1875C11.0424 1.79463 10.6586 1.16084 10.1008 0.705449C9.54293 0.250056 8.84513 0.000909078 8.125 0L6.875 0C6.15487 0.000909078 5.45707 0.250056 4.89922 0.705449C4.34136 1.16084 3.95756 1.79463 3.8125 2.5H3.125C2.2965 2.50099 1.50222 2.83055 0.916387 3.41639C0.330551 4.00222 0.000992411 4.7965 0 5.625L0 7.5H15V5.625C14.999 4.7965 14.6694 4.00222 14.0836 3.41639C13.4978 2.83055 12.7035 2.50099 11.875 2.5ZM5.115 2.5C5.2438 2.13568 5.48202 1.82006 5.79706 1.5963C6.11211 1.37255 6.48859 1.2516 6.875 1.25H8.125C8.51141 1.2516 8.88789 1.37255 9.20294 1.5963C9.51798 1.82006 9.7562 2.13568 9.885 2.5H5.115Z" fill="black" fill-opacity="0.4" />
+                                                            <path d="M8.125 9.375C8.125 9.54076 8.05915 9.69973 7.94194 9.81694C7.82473 9.93415 7.66576 10 7.5 10C7.33424 10 7.17527 9.93415 7.05806 9.81694C6.94085 9.69973 6.875 9.54076 6.875 9.375V8.75H0V11.875C0.000992411 12.7035 0.330551 13.4978 0.916387 14.0836C1.50222 14.6694 2.2965 14.999 3.125 15H11.875C12.7035 14.999 13.4978 14.6694 14.0836 14.0836C14.6694 13.4978 14.999 12.7035 15 11.875V8.75H8.125V9.375Z" fill="black" fill-opacity="0.4" />
+                                                        </svg>
+
+                                                    </span>
+                                                    <span class="@( controllerName == "company"  ? "menu-title active" : "menu-title")">Company Setup</span>
+                                                </a>
+                                            </div>
+                                            <div class="menu-item ">
+                                                <a class="@( controllerName == "companyconfig"  ? "menu-link active" : "menu-link")"
+                                                   href="@Url.Action("Index", "CompanyConfig")">
+                                                    <span class="menu-bullet">
+                                                        <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                            <g clip-path="url(#clip0)">
+                                                                <path d="M11.875 0H3.125C2.2962 0 1.50134 0.32924 0.915291 0.915291C0.32924 1.50134 0 2.2962 0 3.125H0C0 3.62228 0.197544 4.09919 0.549175 4.45083C0.900805 4.80246 1.37772 5 1.875 5H13.125C13.6003 5.0058 14.0598 4.82903 14.4086 4.50611C14.7575 4.18319 14.9691 3.73874 15 3.26437C15.0184 2.84253 14.9512 2.42132 14.8024 2.02614C14.6537 1.63096 14.4265 1.26999 14.1345 0.964971C13.8425 0.659955 13.4918 0.417213 13.1034 0.251371C12.7151 0.0855289 12.2972 2.10992e-05 11.875 0V0Z" fill="black" fill-opacity="0.4" />
+                                                                <path d="M13.75 6.25H1.25C1.08424 6.25 0.925268 6.31585 0.808058 6.43306C0.690848 6.55027 0.625 6.70924 0.625 6.875V11.875C0.625992 12.7035 0.955551 13.4978 1.54139 14.0836C2.12722 14.6694 2.9215 14.999 3.75 15H11.25C12.0785 14.999 12.8728 14.6694 13.4586 14.0836C14.0444 13.4978 14.374 12.7035 14.375 11.875V6.875C14.375 6.70924 14.3092 6.55027 14.1919 6.43306C14.0747 6.31585 13.9158 6.25 13.75 6.25ZM9.375 9.375H5.625C5.45924 9.375 5.30027 9.30915 5.18306 9.19194C5.06585 9.07473 5 8.91576 5 8.75C5 8.58424 5.06585 8.42527 5.18306 8.30806C5.30027 8.19085 5.45924 8.125 5.625 8.125H9.375C9.54076 8.125 9.69973 8.19085 9.81694 8.30806C9.93415 8.42527 10 8.58424 10 8.75C10 8.91576 9.93415 9.07473 9.81694 9.19194C9.69973 9.30915 9.54076 9.375 9.375 9.375Z" fill="black" fill-opacity="0.4" />
+                                                            </g>
+                                                            <defs>
+                                                                <clipPath id="clip0">
+                                                                    <rect width="15" height="15" fill="white" />
+                                                                </clipPath>
+                                                            </defs>
+                                                        </svg>
+                                                    </span>
+                                                    <span class="@( controllerName == "companyconfig"  ? "menu-title active" : "menu-title")">Company Configuration</span>
+                                                </a>
+                                            </div>
+
+                                            <div class="menu-item">
+                                                <a class="@((controllerName == "property" && actionName == "index") || actionName == "addproperty" || actionName == "updatepropety" ? "menu-link active" : "menu-link")"
+                                                   href="@Url.Action("Index", "Property")">
+                                                    <span class="menu-bullet">
+                                                        <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                            <path d="M11.875 0.625H3.125C2.2965 0.625992 1.50222 0.955551 0.916387 1.54139C0.330551 2.12722 0.000992411 2.9215 0 3.75L0 8.75C0.000992411 9.5785 0.330551 10.3728 0.916387 10.9586C1.50222 11.5444 2.2965 11.874 3.125 11.875H6.875V13.125H4.375C4.20924 13.125 4.05027 13.1908 3.93306 13.3081C3.81585 13.4253 3.75 13.5842 3.75 13.75C3.75 13.9158 3.81585 14.0747 3.93306 14.1919C4.05027 14.3092 4.20924 14.375 4.375 14.375H10.625C10.7908 14.375 10.9497 14.3092 11.0669 14.1919C11.1842 14.0747 11.25 13.9158 11.25 13.75C11.25 13.5842 11.1842 13.4253 11.0669 13.3081C10.9497 13.1908 10.7908 13.125 10.625 13.125H8.125V11.875H11.875C12.7035 11.874 13.4978 11.5444 14.0836 10.9586C14.6694 10.3728 14.999 9.5785 15 8.75V3.75C14.999 2.9215 14.6694 2.12722 14.0836 1.54139C13.4978 0.955551 12.7035 0.625992 11.875 0.625ZM11.875 6.875H10.0219L8.95938 8.47188C8.90211 8.55771 8.82448 8.62803 8.73341 8.67657C8.64235 8.7251 8.54069 8.75032 8.4375 8.75C8.42437 8.75 8.41125 8.75 8.39875 8.75C8.2894 8.74326 8.18374 8.7079 8.09237 8.64746C8.00099 8.58702 7.92711 8.50362 7.87812 8.40563L6.485 5.6175L5.8325 6.59688C5.77541 6.68245 5.69807 6.7526 5.60736 6.80112C5.51665 6.84964 5.41537 6.87502 5.3125 6.875H3.125C2.95924 6.875 2.80027 6.80915 2.68306 6.69194C2.56585 6.57473 2.5 6.41576 2.5 6.25C2.5 6.08424 2.56585 5.92527 2.68306 5.80806C2.80027 5.69085 2.95924 5.625 3.125 5.625H4.97813L6.04063 4.02813C6.10077 3.93598 6.18447 3.86159 6.28305 3.81269C6.38163 3.76379 6.49149 3.74214 6.60125 3.75C6.7106 3.75674 6.81626 3.7921 6.90763 3.85254C6.99901 3.91298 7.07289 3.99638 7.12188 4.09438L8.515 6.88125L9.1675 5.90188C9.22474 5.81653 9.30213 5.74662 9.39283 5.69833C9.48353 5.65003 9.58474 5.62485 9.6875 5.625H11.875C12.0408 5.625 12.1997 5.69085 12.3169 5.80806C12.4342 5.92527 12.5 6.08424 12.5 6.25C12.5 6.41576 12.4342 6.57473 12.3169 6.69194C12.1997 6.80915 12.0408 6.875 11.875 6.875Z" fill="black" fill-opacity="0.4" />
+                                                        </svg>
+                                                    </span>
+                                                    <span class="@((controllerName == "property" && actionName == "index") || actionName == "addproperty" || actionName == "updatepropety"  ? "menu-title active" : "menu-title")">Properties Setup</span>
+                                                </a>
+                                            </div>
+
+                                            <div class="menu-item">
+                                                <a class="@(controllerName == "infillsetup" || actionName == "infillsetuplist" ? "menu-link active" : "menu-link")"
+                                                   href="@Url.Action("infillsetuplist", "infillsetup")">
+                                                    <span class="menu-bullet">
+                                                        <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                            <g clip-path="url(#clip0)">
+                                                                <path d="M1.25 6.875H8.125C8.45652 6.875 8.77446 6.7433 9.00888 6.50888C9.2433 6.27446 9.375 5.95652 9.375 5.625V1.25C9.375 0.918479 9.2433 0.600537 9.00888 0.366117C8.77446 0.131696 8.45652 0 8.125 0L1.25 0C0.918479 0 0.600537 0.131696 0.366117 0.366117C0.131696 0.600537 0 0.918479 0 1.25L0 5.625C0 5.95652 0.131696 6.27446 0.366117 6.50888C0.600537 6.7433 0.918479 6.875 1.25 6.875Z" fill="black" fill-opacity="0.4" />
+                                                                <path d="M14.7862 0.55125C14.6718 0.381557 14.5175 0.242549 14.3368 0.146433C14.1562 0.0503173 13.9547 3.43133e-05 13.75 0L11.875 0C11.5435 0 11.2255 0.131696 10.9911 0.366117C10.7567 0.600537 10.625 0.918479 10.625 1.25V5.625C10.625 5.95652 10.7567 6.27446 10.9911 6.50888C11.2255 6.7433 11.5435 6.875 11.875 6.875H13.75C14.0815 6.875 14.3995 6.7433 14.6339 6.50888C14.8683 6.27446 15 5.95652 15 5.625V1.25C15.0004 1.00092 14.9259 0.757477 14.7862 0.55125Z" fill="black" fill-opacity="0.4" />
+                                                                <path d="M3.82375 8.33875C3.61752 8.19908 3.37408 8.1246 3.125 8.125H1.25C0.918479 8.125 0.600537 8.2567 0.366117 8.49112C0.131696 8.72554 0 9.04348 0 9.375L0 13.75C0 14.0815 0.131696 14.3995 0.366117 14.6339C0.600537 14.8683 0.918479 15 1.25 15H3.125C3.45652 15 3.77446 14.8683 4.00888 14.6339C4.2433 14.3995 4.375 14.0815 4.375 13.75V9.375C4.37497 9.17035 4.32468 8.96883 4.22857 8.78815C4.13245 8.60747 3.99344 8.45315 3.82375 8.33875Z" fill="black" fill-opacity="0.4" />
+                                                                <path d="M14.4487 8.33875C14.2425 8.19908 13.9991 8.1246 13.75 8.125H6.875C6.54348 8.125 6.22554 8.2567 5.99112 8.49112C5.7567 8.72554 5.625 9.04348 5.625 9.375V13.75C5.625 14.0815 5.7567 14.3995 5.99112 14.6339C6.22554 14.8683 6.54348 15 6.875 15H13.75C14.0815 15 14.3995 14.8683 14.6339 14.6339C14.8683 14.3995 15 14.0815 15 13.75V9.375C15 9.17035 14.9497 8.96883 14.8536 8.78815C14.7575 8.60747 14.6184 8.45315 14.4487 8.33875Z" fill="black" fill-opacity="0.4" />
+                                                            </g>
+                                                            <defs>
+                                                                <clipPath id="clip0">
+                                                                    <rect width="15" height="15" fill="white" />
+                                                                </clipPath>
+                                                            </defs>
+                                                        </svg>
+                                                    </span>
+                                                    <span class="@(controllerName == "infillsetup" || actionName == "infillsetuplist" ? "menu-title active" : "menu-title")">Infill Setup</span>
+                                                </a>
+                                            </div>
+                                            <div class="menu-item">
+                                                <a class="@(controllerName == "scriptsetup" || actionName == "scriptsetuplist" ? "menu-link active" : "menu-link")"
+                                                   href="@Url.Action("ScriptSetupList", "ScriptSetup")">
+                                                    <span class="menu-bullet">
+                                                        <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                            <path d="M10 0.1875C10.4411 0.338736 10.8425 0.58739 11.1744 0.915L12.2094 1.95125C12.5374 2.28268 12.7863 2.68391 12.9375 3.125H10V0.1875ZM13.125 4.375V11.875C13.124 12.7035 12.7944 13.4978 12.2086 14.0836C11.6228 14.6694 10.8285 14.999 10 15H5C4.1715 14.999 3.37722 14.6694 2.79139 14.0836C2.20555 13.4978 1.87599 12.7035 1.875 11.875V3.125C1.87599 2.2965 2.20555 1.50222 2.79139 0.916387C3.37722 0.330551 4.1715 0.000992411 5 0L8.75 0V3.125C8.75 3.45652 8.8817 3.77446 9.11612 4.00888C9.35054 4.2433 9.66848 4.375 10 4.375H13.125ZM10.505 10.8831C10.4568 10.8164 10.3959 10.7599 10.3257 10.7168C10.2556 10.6737 10.1776 10.6448 10.0963 10.6319C10.015 10.619 9.93198 10.6223 9.85195 10.6416C9.77192 10.6609 9.6965 10.6958 9.63 10.7444C9.21008 11.0367 8.71956 11.2113 8.20938 11.25C8.00948 11.2445 7.81805 11.1681 7.66937 11.0344C7.3432 10.7756 6.94071 10.6316 6.52437 10.625C5.83105 10.6902 5.17066 10.9516 4.62063 11.3787C4.55236 11.4274 4.49459 11.4893 4.45074 11.5608C4.40689 11.6322 4.37786 11.7118 4.36538 11.7947C4.3529 11.8776 4.35723 11.9621 4.37811 12.0433C4.39898 12.1245 4.43598 12.2007 4.48689 12.2673C4.53781 12.3339 4.6016 12.3895 4.67448 12.431C4.74735 12.4724 4.82782 12.4988 4.91109 12.5085C4.99436 12.5182 5.07873 12.511 5.15918 12.4875C5.23963 12.4639 5.31451 12.4244 5.37938 12.3713C5.71226 12.1105 6.10652 11.9397 6.52437 11.875C6.67812 11.875 6.75625 11.9237 6.96187 12.0625C7.31801 12.3438 7.75805 12.4978 8.21187 12.5C8.98863 12.4645 9.73863 12.2056 10.3719 11.7544C10.5047 11.6562 10.5932 11.5095 10.6182 11.3462C10.6431 11.183 10.6024 11.0165 10.505 10.8831ZM10.625 8.75C10.625 8.58424 10.5592 8.42527 10.4419 8.30806C10.3247 8.19085 10.1658 8.125 10 8.125H5C4.83424 8.125 4.67527 8.19085 4.55806 8.30806C4.44085 8.42527 4.375 8.58424 4.375 8.75C4.375 8.91576 4.44085 9.07473 4.55806 9.19194C4.67527 9.30915 4.83424 9.375 5 9.375H10C10.1658 9.375 10.3247 9.30915 10.4419 9.19194C10.5592 9.07473 10.625 8.91576 10.625 8.75ZM10.625 6.25C10.625 6.08424 10.5592 5.92527 10.4419 5.80806C10.3247 5.69085 10.1658 5.625 10 5.625H5C4.83424 5.625 4.67527 5.69085 4.55806 5.80806C4.44085 5.92527 4.375 6.08424 4.375 6.25C4.375 6.41576 4.44085 6.57473 4.55806 6.69194C4.67527 6.80915 4.83424 6.875 5 6.875H10C10.1658 6.875 10.3247 6.80915 10.4419 6.69194C10.5592 6.57473 10.625 6.41576 10.625 6.25Z" fill="black" fill-opacity="0.4" />
+                                                        </svg>
+                                                    </span>
+                                                    <span class="@(controllerName == "scriptsetup" || actionName == "scriptsetuplist" ? "menu-title active" : "menu-title")">Script Setup</span>
+                                                </a>
+                                            </div>
+                                            <div class="menu-item">
+                                                <a class="@(controllerName == "policysetup" || actionName == "policysetuplist" ? "menu-link active" : "menu-link")"
+                                                   href="@Url.Action("PolicySetupList", "PolicySetup")">
+                                                    <span class="menu-bullet">
+                                                        <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                            <g clip-path="url(#clip0)">
+                                                                <path d="M11.6131 1.3375L7.6975 0.0318729C7.5693 -0.0108278 7.43071 -0.0108278 7.3025 0.0318729L3.38688 1.3375C2.76432 1.5443 2.22276 1.94203 1.83915 2.47419C1.45555 3.00635 1.2494 3.64587 1.25 4.30187V7.5C1.25 12.2269 7 14.8375 7.24625 14.9462C7.32614 14.9817 7.41258 15.0001 7.5 15.0001C7.58742 15.0001 7.67386 14.9817 7.75375 14.9462C8 14.8375 13.75 12.2269 13.75 7.5V4.30187C13.7506 3.64587 13.5445 3.00635 13.1608 2.47419C12.7772 1.94203 12.2357 1.5443 11.6131 1.3375ZM10.4488 6.07312L7.77875 8.74312C7.66949 8.85312 7.53947 8.94031 7.39624 8.99964C7.253 9.05897 7.09941 9.08926 6.94438 9.08875H6.92375C6.76556 9.08633 6.6095 9.05184 6.46501 8.98739C6.32052 8.92293 6.19061 8.82984 6.08313 8.71375L4.64188 7.21375C4.57946 7.15584 4.52953 7.08578 4.49516 7.00789C4.46079 6.92999 4.44269 6.84589 4.44199 6.76074C4.44129 6.6756 4.45799 6.59121 4.49106 6.51276C4.52414 6.4343 4.57291 6.36343 4.63436 6.3045C4.69581 6.24556 4.76865 6.1998 4.84842 6.17003C4.92819 6.14026 5.01321 6.1271 5.09824 6.13136C5.18328 6.13562 5.26655 6.15721 5.34295 6.19481C5.41934 6.23241 5.48725 6.28522 5.5425 6.35L6.945 7.8125L9.5625 5.1875C9.68038 5.07365 9.83825 5.01065 10.0021 5.01208C10.166 5.0135 10.3228 5.07923 10.4386 5.19511C10.5545 5.31099 10.6202 5.46775 10.6217 5.63162C10.6231 5.7955 10.5601 5.95337 10.4463 6.07125L10.4488 6.07312Z" fill="black" fill-opacity="0.4" />
+                                                            </g>
+                                                            <defs>
+                                                                <clipPath id="clip0">
+                                                                    <rect width="15" height="15" fill="white" />
+                                                                </clipPath>
+                                                            </defs>
+                                                        </svg>
+                                                    </span>
+                                                    <span class="@(controllerName == "policysetup" || actionName == "policysetuplist" ? "menu-title active" : "menu-title")">Policy Setup</span>
+                                                </a>
+                                            </div>
+                                            <div class="menu-item">
+                                                <a class="@(controllerName == "sopsetup" || actionName == "sopsetuplist" ? "menu-link active" : "menu-link")"
+                                                   href="@Url.Action("SOPSetupList", "SOPSetup")">
+                                                    <span class="menu-bullet">
+                                                        <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                            <g clip-path="url(#clip0)">
+                                                                <path d="M4.375 3.125C4.375 2.2962 4.70424 1.50134 5.29029 0.915291C5.87634 0.32924 6.6712 0 7.5 0C8.3288 0 9.12366 0.32924 9.70971 0.915291C10.2958 1.50134 10.625 2.2962 10.625 3.125C10.625 3.45652 10.4933 3.77446 10.2589 4.00888C10.0245 4.2433 9.70652 4.375 9.375 4.375H7.625L8.64375 2.84687C8.73575 2.70896 8.76919 2.54015 8.73672 2.37758C8.70426 2.21501 8.60854 2.072 8.47062 1.98C8.33271 1.888 8.1639 1.85456 8.00133 1.88703C7.83876 1.91949 7.69575 2.01521 7.60375 2.15313L6.125 4.375H5.625C5.29348 4.375 4.97554 4.2433 4.74112 4.00888C4.5067 3.77446 4.375 3.45652 4.375 3.125ZM11.875 1.25H11.4538C11.7317 1.83597 11.8756 2.47647 11.875 3.125C11.875 3.78804 11.6116 4.42393 11.1428 4.89277C10.6739 5.36161 10.038 5.625 9.375 5.625H5.29125L5.29625 5.61688C4.70479 5.56739 4.15346 5.29767 3.75138 4.86109C3.34929 4.42451 3.12575 3.8529 3.125 3.25938C3.12805 2.56306 3.28761 1.87633 3.59188 1.25H3.125C2.2962 1.25 1.50134 1.57924 0.915291 2.16529C0.32924 2.75134 0 3.5462 0 4.375L0 11.875C0 12.2854 0.0808305 12.6917 0.237876 13.0709C0.394922 13.45 0.625108 13.7945 0.915291 14.0847C1.50134 14.6708 2.2962 15 3.125 15H11.875C12.2854 15 12.6917 14.9192 13.0709 14.7621C13.45 14.6051 13.7945 14.3749 14.0847 14.0847C14.3749 13.7945 14.6051 13.45 14.7621 13.0709C14.9192 12.6917 15 12.2854 15 11.875V4.375C15 3.96462 14.9192 3.55826 14.7621 3.17911C14.6051 2.79997 14.3749 2.45547 14.0847 2.16529C13.7945 1.87511 13.45 1.64492 13.0709 1.48788C12.6917 1.33083 12.2854 1.25 11.875 1.25Z" fill="black" fill-opacity="0.4" />
+                                                            </g>
+                                                            <defs>
+                                                                <clipPath id="clip0">
+                                                                    <rect width="15" height="15" fill="white" />
+                                                                </clipPath>
+                                                            </defs>
+                                                        </svg>
+                                                    </span>
+                                                    <span class="@(controllerName == "sopsetup" || actionName == "sopsetuplist" ? "menu-title active" : "menu-title")">SOP Setup</span>
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div data-kt-menu-trigger="click" class="@(menuData.ActiveMenuName == "CommunicationSetup" ? "menu-item menu-accordion custome-menu-aside hover show" : "menu-item menu-accordion custome-menu-aside")">
+                                        <span class="menu-link">
+                                            <span class="menu-icon">
+                                                <span class="svg-icon svg-icon-2">
+                                                    <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                        <path d="M13.125 4.37499C12.6277 4.37499 12.1508 4.57254 11.7992 4.92417C11.4476 5.2758 11.25 5.75271 11.25 6.24999C11.25 6.74728 11.4476 7.22419 11.7992 7.57582C12.1508 7.92745 12.6277 8.12499 13.125 8.12499C13.257 8.12469 13.3886 8.11023 13.5175 8.08187C13.1718 9.4905 12.4311 10.7712 11.3827 11.7735C10.3342 12.7758 9.02153 13.458 7.59876 13.74C7.51164 13.7562 7.42201 13.7526 7.33645 13.7296C7.25089 13.7065 7.17159 13.6646 7.10438 13.6069C7.03267 13.5473 6.97494 13.4727 6.9353 13.3884C6.89566 13.304 6.87507 13.212 6.87501 13.1187V12.4556C7.91507 12.3511 8.9123 11.9874 9.77543 11.3978C10.6386 10.8081 11.34 10.0115 11.8156 9.08062C11.2738 8.83252 10.8147 8.43404 10.4928 7.93258C10.1709 7.43112 9.99978 6.84776 9.99978 6.25187C9.99978 5.65598 10.1709 5.07262 10.4928 4.57116C10.8147 4.0697 11.2738 3.67122 11.8156 3.42312C11.325 2.45495 10.5906 1.63126 9.68487 1.03313C8.77914 0.434998 7.73325 0.0830552 6.65018 0.0119479C5.5671 -0.0591594 4.48417 0.15302 3.50801 0.627597C2.53185 1.10217 1.69611 1.82279 1.08307 2.71849C0.470026 3.6142 0.100815 4.65412 0.0117852 5.73587C-0.077245 6.81762 0.116975 7.90391 0.575325 8.88779C1.03367 9.87168 1.74035 10.7192 2.62578 11.347C3.51122 11.9748 4.54488 12.3612 5.62501 12.4681V13.1187C5.62495 13.395 5.68567 13.6679 5.80286 13.918C5.92006 14.1682 6.09085 14.3895 6.30313 14.5662C6.51098 14.7414 6.75496 14.8684 7.01763 14.9382C7.2803 15.008 7.55515 15.0188 7.82251 14.97C9.84142 14.5681 11.6592 13.4802 12.9674 11.8908C14.2756 10.3015 14.9937 8.30851 15 6.24999C15 5.75271 14.8025 5.2758 14.4508 4.92417C14.0992 4.57254 13.6223 4.37499 13.125 4.37499ZM6.25001 4.99999C6.49723 4.99999 6.73891 5.07331 6.94447 5.21066C7.15003 5.34801 7.31025 5.54323 7.40486 5.77164C7.49947 6.00005 7.52422 6.25138 7.47599 6.49386C7.42776 6.73633 7.30871 6.95906 7.13389 7.13388C6.95908 7.30869 6.73635 7.42774 6.49387 7.47598C6.25139 7.52421 6.00006 7.49945 5.77165 7.40484C5.54325 7.31023 5.34802 7.15002 5.21067 6.94446C5.07332 6.7389 5.00001 6.49722 5.00001 6.24999C5.00001 5.91847 5.1317 5.60053 5.36612 5.36611C5.60054 5.13169 5.91849 4.99999 6.25001 4.99999Z" fill="black" />
+                                                    </svg>
+                                                </span>
+
+                                            </span>
+                                            <span class="menu-title">Communication Setup</span>
+                                            <span class="menu-arrow"></span>
+                                        </span>
+
+                                        <div class="menu-sub menu-sub-accordion menu-active-bg">
+                                            <div class="menu-item">
+                                                <a class="@(controllerName == "emailtemplate" || actionName == "emailtemplatelist" ? "menu-link active" : "menu-link")"
+                                                   href="@Url.Action("EmailTemplateList", "EmailTemplate")">
+                                                    <span class="menu-bullet">
+                                                        <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                            <path d="M14.9713 3.46375L9.71 8.725C9.12336 9.31015 8.32859 9.63877 7.5 9.63877C6.67141 9.63877 5.87664 9.31015 5.29 8.725L0.02875 3.46375C0.02 3.5625 0 3.65187 0 3.75V11.25C0.000992411 12.0785 0.330551 12.8728 0.916387 13.4586C1.50222 14.0444 2.2965 14.374 3.125 14.375H11.875C12.7035 14.374 13.4978 14.0444 14.0836 13.4586C14.6694 12.8728 14.999 12.0785 15 11.25V3.75C15 3.65187 14.98 3.5625 14.9713 3.46375Z" fill="black" fill-opacity="0.4" />
+                                                            <path d="M8.82634 7.84125L14.5351 2.13187C14.2585 1.67332 13.8685 1.29377 13.4026 1.02983C12.9367 0.765889 12.4106 0.626463 11.8751 0.625H3.12509C2.5896 0.626463 2.06353 0.765889 1.5976 1.02983C1.13168 1.29377 0.741637 1.67332 0.465088 2.13187L6.17384 7.84125C6.52607 8.19207 7.00295 8.38904 7.50009 8.38904C7.99722 8.38904 8.47411 8.19207 8.82634 7.84125Z" fill="black" fill-opacity="0.4" />
+                                                        </svg>
+
+                                                    </span>
+                                                    <span class="@(controllerName == "emailtemplate" || actionName == "emailtemplatelist" ? "menu-title active" : "menu-title")">Email Template</span>
+                                                </a>
+                                            </div>
+                                            <div class="menu-item">
+                                                <a class="@(controllerName == "emailconfig" || actionName == "emailconfiglist" ? "menu-link active" : "menu-link")"
+                                                   href="@Url.Action("EmailConfigList", "EmailConfig")">
+                                                    <span class="menu-bullet">
+                                                        <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                            <path d="M1.00425 11.25C1.12726 11.4635 1.29115 11.6507 1.48655 11.8008C1.68195 11.9509 1.90501 12.061 2.143 12.1249C2.38099 12.1887 2.62923 12.205 2.87352 12.1729C3.11782 12.1407 3.35339 12.0608 3.56675 11.9375L3.84487 11.7769C4.36988 12.2261 4.97334 12.5744 5.62487 12.8044V13.125C5.62487 13.6223 5.82242 14.0992 6.17405 14.4508C6.52568 14.8025 7.00259 15 7.49987 15C7.99716 15 8.47407 14.8025 8.8257 14.4508C9.17733 14.0992 9.37487 13.6223 9.37487 13.125V12.8044C10.0265 12.574 10.63 12.2253 11.1549 11.7756L11.4342 11.9369C11.8652 12.1855 12.3773 12.2528 12.8579 12.1238C13.3384 11.9949 13.7481 11.6804 13.9967 11.2494C14.2454 10.8184 14.3126 10.3063 14.1837 9.82574C14.0548 9.34518 13.7402 8.93552 13.3092 8.68688L13.0317 8.52687C13.1567 7.84715 13.1567 7.15035 13.0317 6.47062L13.3092 6.31063C13.5226 6.18751 13.7097 6.02357 13.8597 5.82816C14.0098 5.63276 14.1199 5.40971 14.1837 5.17176C14.2476 4.93381 14.2639 4.68562 14.2318 4.44135C14.1997 4.19708 14.1199 3.96152 13.9967 3.74812C13.8736 3.53473 13.7097 3.34767 13.5143 3.19763C13.3189 3.04759 13.0958 2.9375 12.8579 2.87366C12.6199 2.80982 12.3717 2.79348 12.1275 2.82555C11.8832 2.85763 11.6476 2.93751 11.4342 3.06062L11.1561 3.22125C10.6306 2.77261 10.0267 2.4249 9.37487 2.19563V1.875C9.37487 1.37772 9.17733 0.900805 8.8257 0.549175C8.47407 0.197544 7.99716 0 7.49987 0C7.00259 0 6.52568 0.197544 6.17405 0.549175C5.82242 0.900805 5.62487 1.37772 5.62487 1.875V2.19563C4.97324 2.42598 4.36978 2.77475 3.84487 3.22438L3.5655 3.0625C3.13452 2.81386 2.62243 2.74661 2.14186 2.87554C1.6613 3.00447 1.25164 3.31902 1.003 3.75C0.754359 4.18098 0.687107 4.69307 0.816038 5.17364C0.944969 5.6542 1.25952 6.06386 1.6905 6.3125L1.968 6.4725C1.84307 7.15222 1.84307 7.84903 1.968 8.52875L1.6905 8.68875C1.26062 8.9381 0.947051 9.34762 0.818434 9.82765C0.689816 10.3077 0.75663 10.8191 1.00425 11.25ZM7.49987 5C7.99433 5 8.47768 5.14662 8.8888 5.42133C9.29992 5.69603 9.62035 6.08648 9.80957 6.54329C9.99879 7.00011 10.0483 7.50277 9.95184 7.98773C9.85537 8.47268 9.61727 8.91814 9.26764 9.26777C8.91801 9.6174 8.47255 9.8555 7.9876 9.95196C7.50265 10.0484 6.99998 9.99892 6.54317 9.8097C6.08635 9.62048 5.6959 9.30005 5.4212 8.88893C5.1465 8.4778 4.99987 7.99445 4.99987 7.5C4.99987 6.83696 5.26327 6.20107 5.73211 5.73223C6.20095 5.26339 6.83683 5 7.49987 5Z" fill="black" fill-opacity="0.4" />
+                                                        </svg>
+
+                                                    </span>
+                                                    <span class="@(controllerName == "emailconfig" || actionName == "emailconfiglist" ? "menu-title active" : "menu-title")">Email Configuration</span>
+                                                </a>
+                                            </div>
+
+                                        </div>
+                                    </div>
+
+                                    <div data-kt-menu-trigger="click"
+                                         class="@(menuData.ActiveMenuName == "UserSetup" ? "menu-item menu-accordion custome-menu-aside hover show" : "menu-item menu-accordion custome-menu-aside")">
+                                        <span class="menu-link">
+                                            <span class="menu-icon">
+
+                                                <span class="svg-icon svg-icon-2">
+                                                    <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                        <path d="M7.5 7.5C9.57107 7.5 11.25 5.82107 11.25 3.75C11.25 1.67893 9.57107 0 7.5 0C5.42893 0 3.75 1.67893 3.75 3.75C3.75 5.82107 5.42893 7.5 7.5 7.5Z" fill="black" />
+                                                        <path d="M7.5 8.75C6.00867 8.75165 4.57889 9.34482 3.52435 10.3994C2.46982 11.4539 1.87665 12.8837 1.875 14.375C1.875 14.5408 1.94085 14.6997 2.05806 14.8169C2.17527 14.9342 2.33424 15 2.5 15H12.5C12.6658 15 12.8247 14.9342 12.9419 14.8169C13.0592 14.6997 13.125 14.5408 13.125 14.375C13.1233 12.8837 12.5302 11.4539 11.4756 10.3994C10.4211 9.34482 8.99133 8.75165 7.5 8.75Z" fill="black" />
+                                                    </svg>
+                                                </span>
+                                            </span>
+                                            <span class="menu-title">User Setup</span>
+                                            <span class="menu-arrow"></span>
+                                        </span>
+                                        <div class="menu-sub menu-sub-accordion menu-active-bg">
+
+                                            <div class="menu-item">
+                                                <a class="@(controllerName == "department" || actionName == "departmentlist" ? "menu-link active" : "menu-link")"
+                                                   href="@Url.Action("DepartmentList", "Department")">
+                                                    <span class="menu-bullet">
+                                                        <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                            <g clip-path="url(#clip0)">
+                                                                <path d="M4.6875 8.125C4.13124 8.125 3.58747 7.96005 3.12496 7.65101C2.66245 7.34197 2.30196 6.90271 2.08909 6.3888C1.87622 5.87488 1.82052 5.30938 1.92904 4.76381C2.03756 4.21824 2.30543 3.7171 2.69876 3.32376C3.0921 2.93043 3.59324 2.66256 4.13881 2.55404C4.68438 2.44552 5.24988 2.50122 5.7638 2.71409C6.27771 2.92696 6.71697 3.28745 7.02601 3.74996C7.33505 4.21247 7.5 4.75624 7.5 5.3125C7.49917 6.05817 7.20259 6.77306 6.67532 7.30032C6.14806 7.82759 5.43317 8.12417 4.6875 8.125ZM8.75 15H0.625C0.45924 15 0.300269 14.9342 0.183058 14.8169C0.065848 14.6997 0 14.5408 0 14.375V14.0625C0 12.8193 0.49386 11.627 1.37294 10.7479C2.25201 9.86886 3.4443 9.375 4.6875 9.375C5.9307 9.375 7.12299 9.86886 8.00206 10.7479C8.88114 11.627 9.375 12.8193 9.375 14.0625V14.375C9.375 14.5408 9.30915 14.6997 9.19194 14.8169C9.07473 14.9342 8.91576 15 8.75 15ZM10.9375 5.625C10.3812 5.625 9.83747 5.46005 9.37496 5.15101C8.91245 4.84197 8.55196 4.40272 8.33909 3.8888C8.12622 3.37488 8.07052 2.80938 8.17904 2.26381C8.28756 1.71824 8.55543 1.2171 8.94876 0.823763C9.3421 0.430428 9.84324 0.162564 10.3888 0.0540427C10.9344 -0.0544783 11.4999 0.00121862 12.0138 0.21409C12.5277 0.426962 12.967 0.787447 13.276 1.24996C13.585 1.71247 13.75 2.25624 13.75 2.8125C13.7492 3.55817 13.4526 4.27306 12.9253 4.80032C12.3981 5.32759 11.6832 5.62417 10.9375 5.625ZM10.0494 6.88813C9.46727 6.96622 8.90756 7.16369 8.40531 7.46816C7.90307 7.77262 7.46911 8.17753 7.13063 8.6575C8.53118 9.29354 9.63163 10.4464 10.2019 11.875H14.375C14.5408 11.875 14.6997 11.8092 14.8169 11.6919C14.9342 11.5747 15 11.4158 15 11.25V11.2262C14.9994 10.6033 14.8658 9.98756 14.6083 9.42028C14.3508 8.853 13.9752 8.34718 13.5066 7.9366C13.0381 7.52601 12.4873 7.22011 11.8911 7.0393C11.295 6.8585 10.6671 6.80696 10.0494 6.88813Z" fill="black" fill-opacity="0.4" />
+                                                            </g>
+                                                            <defs>
+                                                                <clipPath id="clip0">
+                                                                    <rect width="15" height="15" fill="white" />
+                                                                </clipPath>
+                                                            </defs>
+                                                        </svg>
+
+
+                                                    </span>
+                                                    <span class="@(controllerName == "department" || actionName == "departmentlist" ? "menu-title active" : "menu-title")">Department</span>
+                                                </a>
+                                            </div>
+                                            <div class="menu-item">
+                                                <a class="@(controllerName == "employee" || actionName == "Index" ? "menu-link active" : "menu-link")"
+                                                   href="@Url.Action("Index", "Employee")">
+                                                    <span class="menu-bullet">
+                                                        <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                            <g clip-path="url(#clip0)">
+                                                                <path d="M10.625 6.25C9.75974 6.25 8.91388 6.50659 8.19442 6.98732C7.47495 7.46805 6.9142 8.15133 6.58306 8.95076C6.25193 9.75019 6.16529 10.6299 6.3341 11.4785C6.50291 12.3272 6.91959 13.1067 7.53145 13.7186C8.1433 14.3304 8.92285 14.7471 9.77152 14.9159C10.6202 15.0847 11.4999 14.9981 12.2993 14.667C13.0987 14.3358 13.782 13.7751 14.2627 13.0556C14.7434 12.3362 15 11.4903 15 10.625C14.9987 9.46509 14.5374 8.35306 13.7172 7.53287C12.897 6.71269 11.785 6.25133 10.625 6.25ZM12.3169 12.3169C12.1997 12.434 12.0408 12.4999 11.875 12.4999C11.7093 12.4999 11.5504 12.434 11.4332 12.3169L10.1832 11.0669C10.0659 10.9497 10.0001 10.7907 10 10.625V8.75C10 8.58424 10.0659 8.42527 10.1831 8.30806C10.3003 8.19085 10.4593 8.125 10.625 8.125C10.7908 8.125 10.9498 8.19085 11.067 8.30806C11.1842 8.42527 11.25 8.58424 11.25 8.75V10.3663L12.3169 11.4331C12.4341 11.5503 12.4999 11.7093 12.4999 11.875C12.4999 12.0407 12.4341 12.1997 12.3169 12.3169ZM5.29629 6.875C4.61641 6.875 3.95181 6.6734 3.38651 6.29568C2.82122 5.91796 2.38063 5.3811 2.12045 4.75298C1.86028 4.12485 1.7922 3.43369 1.92484 2.76688C2.05747 2.10007 2.38487 1.48757 2.86561 1.00682C3.34635 0.526079 3.95885 0.198689 4.62566 0.0660521C5.29247 -0.0665846 5.98364 0.00148943 6.61176 0.261666C7.23988 0.521842 7.77675 0.962435 8.15446 1.52773C8.53218 2.09302 8.73379 2.75763 8.73379 3.4375C8.73279 4.34888 8.37031 5.22264 7.72587 5.86708C7.08143 6.51153 6.20766 6.87401 5.29629 6.875ZM7.09754 15H0.625038C0.54238 15 0.460542 14.9836 0.384262 14.9518C0.307982 14.9199 0.238775 14.8733 0.180648 14.8145C0.12252 14.7558 0.0766271 14.686 0.0456253 14.6094C0.0146234 14.5328 -0.00087142 14.4508 3.78167e-05 14.3681C-0.00284098 13.0715 0.386873 11.8043 1.11791 10.7333C1.84895 9.66239 2.88705 8.83783 4.09566 8.36813C4.57561 8.19759 5.0827 8.11626 5.59191 8.12813C5.49131 8.32997 5.40282 8.53763 5.32691 8.75C5.11047 9.35143 4.99988 9.98581 5.00004 10.625C5.00025 11.4647 5.18879 12.2936 5.5518 13.0508C5.9148 13.8079 6.44301 14.474 7.09754 15Z" fill="black" fill-opacity="0.4" />
+                                                            </g>
+                                                            <defs>
+                                                                <clipPath id="clip0">
+                                                                    <rect width="15" height="15" fill="white" />
+                                                                </clipPath>
+                                                            </defs>
+                                                        </svg>
+                                                    </span>
+                                                    <span class="@(controllerName == "employee" || actionName == "Index" ? "menu-title active" : "menu-title")">Employee</span>
+                                                </a>
+                                            </div>
+                                            <div class="menu-item">
+                                                <a class="@(controllerName == "user"  ? "menu-link active" : "menu-link")"
+                                                   href="@Url.Action("Index", "User")">
+                                                    <span class="menu-bullet">
+                                                        <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                            <path d="M7.5 7.5C9.57107 7.5 11.25 5.82107 11.25 3.75C11.25 1.67893 9.57107 0 7.5 0C5.42893 0 3.75 1.67893 3.75 3.75C3.75 5.82107 5.42893 7.5 7.5 7.5Z" fill="black" fill-opacity="0.4" />
+                                                            <path d="M7.5 8.75C6.00867 8.75165 4.57889 9.34482 3.52435 10.3994C2.46982 11.4539 1.87665 12.8837 1.875 14.375C1.875 14.5408 1.94085 14.6997 2.05806 14.8169C2.17527 14.9342 2.33424 15 2.5 15H12.5C12.6658 15 12.8247 14.9342 12.9419 14.8169C13.0592 14.6997 13.125 14.5408 13.125 14.375C13.1233 12.8837 12.5302 11.4539 11.4756 10.3994C10.4211 9.34482 8.99133 8.75165 7.5 8.75Z" fill="black" fill-opacity="0.4" />
+                                                        </svg>
+                                                    </span>
+                                                    <span class="@(controllerName == "user"  ? "menu-title active" : "menu-title")">User</span>
+                                                </a>
+                                            </div>
+                                            <div class="menu-item">
+                                                <a class="@(controllerName == "role" ? "menu-link active" : "menu-link")"
+                                                   href="@Url.Action("Index", "role")">
+                                                    <span class="menu-bullet">
+                                                        <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                            <g clip-path="url(#clip0)">
+                                                                <path d="M15 6.875V14.375C15 14.5408 14.9342 14.6997 14.8169 14.8169C14.6997 14.9342 14.5408 15 14.375 15C14.2092 15 14.0503 14.9342 13.9331 14.8169C13.8158 14.6997 13.75 14.5408 13.75 14.375V11.25H1.25V14.375C1.25 14.5408 1.18415 14.6997 1.06694 14.8169C0.949732 14.9342 0.79076 15 0.625 15C0.45924 15 0.300269 14.9342 0.183058 14.8169C0.065848 14.6997 0 14.5408 0 14.375V7.8125C0 6.90082 0.362164 6.02648 1.00682 5.38182C1.65148 4.73716 2.52582 4.375 3.4375 4.375C4.34918 4.375 5.22352 4.73716 5.86818 5.38182C6.51284 6.02648 6.875 6.90082 6.875 7.8125V10H8.75V6.875C8.75 6.37772 8.94754 5.90081 9.29917 5.54918C9.65081 5.19754 10.1277 5 10.625 5H11.25V6.25C11.25 6.41576 11.3158 6.57473 11.4331 6.69194C11.5503 6.80915 11.7092 6.875 11.875 6.875C12.0408 6.875 12.1997 6.80915 12.3169 6.69194C12.4342 6.57473 12.5 6.41576 12.5 6.25V5H13.125C13.6223 5 14.0992 5.19754 14.4508 5.54918C14.8025 5.90081 15 6.37772 15 6.875ZM5.625 2.1875C5.625 1.75485 5.49671 1.33192 5.25634 0.972191C5.01597 0.612459 4.67433 0.332081 4.27462 0.166515C3.87491 0.000947825 3.43507 -0.042372 3.01074 0.0420332C2.58641 0.126438 2.19663 0.334777 1.8907 0.640705C1.58478 0.946632 1.37644 1.33641 1.29203 1.76074C1.20763 2.18507 1.25095 2.62491 1.41651 3.02462C1.58208 3.42433 1.86246 3.76597 2.22219 4.00634C2.58192 4.24671 3.00485 4.375 3.4375 4.375C4.01766 4.375 4.57406 4.14453 4.9843 3.7343C5.39453 3.32406 5.625 2.76766 5.625 2.1875Z" fill="black" fill-opacity="0.4" />
+                                                            </g>
+                                                            <defs>
+                                                                <clipPath id="clip0">
+                                                                    <rect width="15" height="15" fill="white" />
+                                                                </clipPath>
+                                                            </defs>
+                                                        </svg>
+                                                    </span>
+                                                    <span class="@(controllerName == "role" ? "menu-title active" : "menu-title")">Role</span>
+                                                </a>
+                                            </div>
+
+
+                                        </div>
+                                    </div>
+
+
+                                }
+
+
+
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <!--begin::Footer-->
+                    <div class="aside-footer flex-column-auto" id="kt_aside_footer"></div>
+                    <!--end::Footer-->
+                </div>
+            }
+
+            <div class="wrapper d-flex flex-column flex-row-fluid" id="kt_wrapper">
+
+                <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+                <script src="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js"></script>
+
+                <script src="~/js/scripts.bundle.js"></script>
+                <script src="https://ajax.aspnetcdn.com/ajax/jquery.validate/1.16.0/jquery.validate.min.js"></script>
+                <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation-unobtrusive/3.2.12/jquery.validate.unobtrusive.min.js"></script>
+
+                <script src="https://cdn.datatables.net/1.10.24/js/jquery.dataTables.min.js"></script>
+                <script src="https://cdn.datatables.net/buttons/1.7.0/js/dataTables.buttons.min.js"></script>
+                <script src="https://cdn.datatables.net/fixedcolumns/3.3.2/js/dataTables.fixedColumns.min.js"></script>
+                <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.1.3/jszip.min.js"></script>
+                <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/pdfmake.min.js"></script>
+                <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/vfs_fonts.js"></script>
+                <script src="https://cdn.datatables.net/buttons/1.7.0/js/buttons.html5.min.js"></script>
+                <script src="https://cdn.datatables.net/buttons/1.7.0/js/buttons.print.min.js"></script>
+
+                <script src="~/js/moment/moment.min.js"></script>
+                <script src="~/js/bootstrap.bundle.min.js"></script>
+                <script src="~/js/bootstrap-select.min.js"></script>
+                <script src="~/js/sweetalert2.all.min.js"></script>
+                <script src="~/js/moment/bootstrap-datepicker.min.js"></script>
+                @*<script src="~/js/moment/bootstrap-datetimepicker.js"></script>*@
+
+                <script src="~/js/moment/bootstrap-datetimepicker.js"></script>
+
+
+                <script src="~/js/aes.js"></script>
+                <script src="~/view_Js/LocalStorage.js"></script>
+                <script src="~/view_Js/Common.js"></script>
+                <script src="~/js/dataTables.rowGroup.min.js"></script>
+                <button class="openSideBtn" onclick="openNav(event)">
+                    <img src="~/media/local-images/icons/burger-menu.svg" />
+                </button>
+                @RenderBody()
+            </div>
+        </div>
+    </div>
+
+    <!--end::Main-->
+    <!--begin::Javascript-->
+    <!--end::Javascript-->
+    @RenderSection("Scripts", required: false)
+
+    <script type="text/javascript">
+        $(window).ready(function () {
+            setSession();
+            getCurrentDateTime();
+        });
+
+        function redirectpropertylist() {
+            clearPropertyCookie();
+            //window.location.href = `/Property/SelectProperty`;
+        }
+
+
+        function logout() {
+            $.ajax({
+                url: "/Login/logout",
+                type: "get",
+                dataType: 'json',
+                contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+                success: function (res) {
+                    localStorage.clear();
+                    if (window.location.pathname.slice(window.location.pathname.indexOf('/') + 1).split('/')[0].toUpperCase() === "FRONTDESK" ||
+                        window.location.pathname.slice(window.location.pathname.indexOf('/') + 1).split('/')[0].toUpperCase() === "HOUSEKEEPING" ||
+                        window.location.pathname.slice(window.location.pathname.indexOf('/') + 1).split('/')[0].toUpperCase() === "BACKOFFICE") {
+                        window.location.href = "../../Login";
+                        setCookie('LayoutName', '~/Views/Shared/_Layout.cshtml');
+                    }
+                    else {
+                        window.location.href = "../Login";
+                        setCookie('LayoutName', '~/Views/Shared/_Layout.cshtml');
+                    }
+
+                },
+                error: function (err) {
+
+                }
+            });
+        }
+
+        window.addEventListener("storage", function (e) {
+            if (e.key == 'defaultPropertyID' && (e.newValue == null || e.newValue == '')) {
+
+                var url = window.location.origin + `/Property/Index`;
+                window.location.href = url;
+            }
+
+        });
+
+        function setSession() {
+            if ($("#token").val() == "") {
+                let tokenvalue = getToken();
+                $("#token").val(tokenvalue);
+            }
+
+            if ($("#companyid").val() == "") {
+                let companyID = getEncryptedCompanyID();
+                $("#companyid").val(companyID);
+            }
+
+            if ($("#propertyid").val() == "") {
+                let propertyID = gePropertyID();
+                $("#propertyid").val(propertyID);
+            }
+
+            if ($("#emailid").val() == "") {
+                let emailid = getUserEmail();
+                $("#emailid").val(emailid);
+            }
+
+            if ($("#userid").val() == "") {
+                let userid = getUserID();
+                $("#userid").val(userid);
+                $("#sessionUserID").val(userid);
+            }
+
+            if ($("#userdisplayname").val() == "") {
+                let userdisplayname = getUserDisplayName();
+                $("#userdisplayname").val(userdisplayname);
+            }
+
+            if ($("#dateformat").val() == "") {
+                let dateFormat = getDateFormat();
+                $("#dateformat").val(dateFormat);
+            }
+
+            if ($("#timeFormat").val() == "") {
+                let timeFormat = getTimeformat();
+                $("#timeFormat").val(timeFormat);
+            }
+
+            if ($("#currencyformat").val() == "") {
+                let currencyformat = getCurrency();
+                $("#currencyformat").val(currencyformat);
+            }
+
+        }
+
+
+
+
+        function openNav(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            document.getElementById("kt_aside").style.width = "240px";
+        }
+        function closeNav() {
+            document.getElementById("kt_aside").style.width = "0";
+        }
+
+        $(window).width(function () {
+            var viewWidth = $(window).width();
+
+            if (viewWidth <= 1280) {
+                $(window).click(function (e) {
+                    if ($(e.target).parents("#kt_aside").length <= 0) {
+                        closeNav();
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>

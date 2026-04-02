@@ -1,0 +1,63 @@
+﻿
+@{
+    ViewData["Title"] = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    @if (TempData.ContainsKey("ErrorMessage"))
+    {
+        <script type="text/javascript">
+            notify("error", "Error", @Html.Raw(Json.Serialize(TempData["ErrorMessage"].ToString())))
+        </script>
+    }
+}
+
+
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item">
+            <a href="#">User Setup</a>
+        </li>
+        <li class="breadcrumb-item">Employees</li>
+    </ol>
+</nav>
+
+<div class="content d-flex flex-column flex-column-fluid"
+     id="kt_content">
+    <div class="container-fluid">
+        <div class="caption font-dark pull-left d-flex pb-3">
+            <h1 class="main-header-name">Employee List</h1>
+            <a class="btn btn-circle btn-icon-only btn-default" href="/Employee/AddEmployee"><i class="fas fa-plus-circle" style="position: relative; z-index: 2;"></i></a>
+        </div>
+
+        <div class="table-responsive mt-3">
+            <div id="employeeListMain"></div>
+            <table id="skelton_table" class="table table-dashboard dt-responsive nowrap" width="100%" cellspacing="0">
+                <thead>
+                    <tr>
+                        <th>Employee Name</th>
+                        <th>Department Name</th>
+                        <th>Designation Type</th>
+                        <th>Contact#</th>
+                        <th>System User</th>
+                        <th>Status</th>
+                        <th class="action-width">Action</th>
+                    </tr>
+                </thead>
+            </table>
+        </div>
+    </div>
+</div>
+
+
+
+@section scripts
+    {
+    <script src="~/view_Js/Employee.js"></script>
+    <script type="text/Javascript">
+        $(document).ready(function () {
+            getEmployeeList();
+        });
+
+    </script>
+}

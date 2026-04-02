@@ -1,0 +1,73 @@
+﻿@model DBconnection.Model.ProjectTermModel
+@{
+    Layout = null;
+}
+
+<div class="modal-dialog mw-650px modal-dialog-centered">
+    <div class="modal-content" id="myModalContent">
+        <div class="modal-header p-3">
+            <h2 id="Add" class="modal-heading"><span>Add</span> | Infill Setup</h2>
+            <h2 id="Edit" class="modal-heading"><span>Edit</span> | Infill Setup</h2>
+            <div class="btn btn-sm btn-icon btn-active-color-primary popup-close-img">
+                <span class="svg-icon svg-icon-1 " onclick="closeModal()">
+                    <img src="~/media/local-images/icons/cancel_black.png" />
+                </span>
+            </div>
+        </div>
+        @*<div class="content d-flex flex-column flex-column-fluid" id="kt_content">*@
+            <div class="modal-body m-0 p-3 pl-4">
+
+                <form id="frmTerm">
+                    <div class="row">
+                        <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                            <div class="row mb-3">
+                                <div class="col-3">
+                                    @Html.HiddenFor(c => c.TermID)
+                                    @Html.HiddenFor(c => c.TermCategoryID)
+                                    @Html.HiddenFor(c => c.UpdateLog)
+                                    @Html.HiddenFor(c => c.CompanyID)
+                                    <label class="label-custom" for="">Term Code</label>
+                                </div>
+                                <div class="col-9">
+                                    @Html.TextBoxFor(c => c.TermCode, new { @class = "input-field-custom", @required = "required"})
+                                    <span asp-validation-for="TermCode" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                            <div class="row mb-3">
+                                <div class="col-3">
+                                    <label class="label-custom" for="">Term Name</label>
+                                </div>
+                                <div class="col-9">
+                                    @Html.TextBoxFor(c => c.TermName, new { @class = "input-field-custom", @required = "required" })
+                                    <span asp-validation-for="TermName" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+
+
+
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer m-0 p-3">
+                <a class="btn cstm-secondary" onclick="closeModal()">Cancel</a>
+                @*<button type="submit" class="btn cstm-primary" onclick="save()">Submit</button>*@
+                <button id="btn_save" class="btn cstm-primary" onclick="submit()">
+                    Save
+                </button>
+            </div>
+
+        @*</div>*@
+
+
+    </div>
+
+</div>
+
+<script>
+    $(document).ready(function () {
+        $("#TermCode").val(Math.floor(Math.random() * 1000));
+    });
+</script>

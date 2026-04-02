@@ -1,0 +1,223 @@
+﻿@model DBconnection.Model.AccountLedgerReportViewModel
+@{
+    ViewData["Title"] = "AccountLedgerReport";
+    Layout = "~/Views/Shared/_BackOfficeHeaderMenu.cshtml";
+}
+<link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
+<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+<link href="~/css/rowGroup.dataTables.min.css" rel="stylesheet" />
+
+<style>
+    tr.odd td:first-child,
+    tr.even td:first-child {
+        padding-left: 4em;
+    }
+
+    tr.dtrg-level-1 {
+        display: none !important;
+    }
+</style>
+
+<div class="content d-flex flex-column flex-column-fluid"
+     id="kt_content">
+    <div class="container-fluid">
+        <div class="caption font-dark pull-left d-flex mb-3">
+            <h1 class="main-header-name">Account Ledger Report</h1>
+        </div>
+
+        <form id="frmAccountLedger">
+            <div class="row">
+                <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                    <div class="row mb-3">
+                        <div class="fiveGridSection">
+                            <div class="row mb-3">
+                                <div class="col-5">
+                                    <label class="label-custom" for="">Property #</label>
+                                </div>
+                                <div class="col-7">
+                                    @Html.DropDownList("PropertyID", Model.propertyList, "Select Property", new { @class = "fselect-menu", @onChange = "FillDropdown()" })
+                                </div>
+                            </div>
+                        </div>
+                        <div class="fiveGridSection">
+                            <div class="row mb-3">
+                                <div class="col-5">
+                                    <label class="label-custom" for="">Counter#</label>
+                                </div>
+                                <div class="col-7">
+                                    @Html.DropDownList("CounterID", Model.counterList, "Select Counter", new { @class = "fselect-menu" })
+                                </div>
+                            </div>
+                        </div>
+                        <div class="fiveGridSection">
+                            <div class="row mb-3">
+                                <div class="col-5">
+                                    <label class="label-custom" for="">Reservation</label>
+                                </div>
+                                <div class="col-7">
+                                    @Html.DropDownList("ReservationID", Model.reservationList, "Select Reservation", new { @class = "fselect-menu" })
+                                </div>
+                            </div>
+                        </div>
+                        <div class="fiveGridSection">
+                            <div class="row mb-3">
+                                <div class="col-5">
+                                    <label class="label-custom" for="">Account</label>
+                                </div>
+                                <div class="col-7">
+                                    @Html.DropDownList("AcctID", Model.accountList, "Select Account", new { @class = "fselect-menu" })
+                                </div>
+                            </div>
+                        </div>
+                        <div class="fiveGridSection">
+                            <div class="row mb-3">
+                                <div class="col-5">
+                                    <label class="label-custom" for="">User</label>
+                                </div>
+                                <div class="col-7">
+                                    @Html.DropDownList("UserID", Model.userList, "Select User", new { @class = "fselect-menu" })
+                                </div>
+                            </div>
+                        </div>
+                        <div class="fiveGridSection">
+                            <div class="row mb-3">
+                                <div class="col-5">
+                                    <label class="label-custom" for="">Folio #</label>
+                                </div>
+                                <div class="col-7">
+                                    @Html.DropDownList("FolioID", Model.folioList, "Select Folio", new { @class = "fselect-menu" })
+                                </div>
+                            </div>
+                        </div>
+                        <div class="fiveGridSection">
+                            <div class="row mb-2">
+                                <div class="col-5">
+                                    <label class="label-custom" for="">Item</label>
+                                </div>
+                                <div class="col-7">
+                                    @Html.DropDownList("ItemID", Model.itemList, "Select Item", new { @class = "fselect-menu" })
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="row mb-3">
+                                <div class="col-3">
+                                    <label class="label-custom" for="">Select Date</label>
+                                </div>
+                                <div class="col-8">
+                                    <input type="text" class="input-field-custom" name="datetimes" id="dateRangePicker" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-3">
+                            <a class="btn cstm-primary float-end" onclick="GetSearchRecord()">Search</a>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </form>
+
+        <div class="table-responsive">
+            <table id="AccountLedgerDatatable" class="table table-dashboard dt-responsive nowrap" width="100%" cellspacing="0">
+                <thead>
+                    <tr>
+                        @*<th class="hide">Property Name</th>
+                        <th class="hide">Book#</th>*@
+                        <th>Property Name</th>
+                        <th>Book#</th>
+                        <th>Entry Date</th>
+                        <th class="width-60px">Narration</th>
+                        <th>Account Name</th>
+                        <th>Debit</th>
+                        <th>Credit</th>
+                    </tr>
+                </thead>
+                @*<tbody>
+                        @{int iteration1 = 0;}
+                        @foreach (var item in Model.AccountLedgerModel)
+                        {
+                            <tr>
+                                <td>
+                                    @Model.AccountLedgerModel[iteration1].PropertyName
+                                </td>
+                                <td>@Model.AccountLedgerModel[iteration1].BookNo</td>
+                                <td>
+                                    @Model.AccountLedgerModel[iteration1].EntryDate
+                                </td>
+                                <td>
+                                    @Model.AccountLedgerModel[iteration1].Narration
+                                </td>
+                                <td>
+                                    @Model.AccountLedgerModel[iteration1].AccountName
+                                </td>
+                                <td>
+                                    @Model.AccountLedgerModel[iteration1].DB
+                                </td>
+                                <td>
+                                    @Model.AccountLedgerModel[iteration1].CR
+                                </td>
+                            </tr>
+                            iteration1 = iteration1 + 1;
+                        }
+                    </tbody>*@
+            </table>
+        </div>
+        <div class="no-reocrd-img hide" id="norecoadpage">
+            <img src="~/media/Error-images/no-record-found.svg" />
+        </div>
+    </div>
+</div>
+
+@section scripts
+    {
+    <script src="~/view_Js/Report.js"></script>
+    <script type="text/Javascript">
+        let date = new Date();
+        let firstDate = new Date();
+        let lastDate = new Date();
+
+        $('#dateRangePicker').daterangepicker({
+            "showDropdowns": true,
+            ranges: {
+                'Today': [moment(), moment()],
+                'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
+                'Last 7 Days': [moment().subtract(6, 'days'), moment()],
+                'Last 30 Days': [moment().subtract(29, 'days'), moment()],
+                'This Month': [moment().startOf('month'), moment().endOf('month')],
+                'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')]
+            },
+            "alwaysShowCalendars": true,
+            "startDate": firstDate,
+            "endDate": lastDate,
+            "cancelClass": "btn-secondary"
+        }, function (start, end, label) {
+            console.log('New date range selected: ' + start.format('YYYY-MM-DD') + ' to ' + end.format('YYYY-MM-DD') + ' (predefined range: ' + label + ')');
+            firstDate = start.format('YYYY-MM-DD');
+            lastDate = end.format('YYYY-MM-DD');
+        });
+
+        $(document).ready(function () {
+            $('#PropertyID').select2();
+            $('#CounterID').select2();
+            $('#ReservationID').select2();
+            $('#AcctID').select2();
+            $('#UserID').select2();
+            $('#FolioID').select2();
+            $('#ItemID').select2();
+            $('#CounterID').prop("disabled", true);
+            $('#ReservationID').prop("disabled", true);
+            $('#FolioID').prop("disabled", true);
+            $('#ItemID').prop("disabled", true);
+            $('#UserID').val(getUserID());
+            $('#UserID').trigger('change');
+            $('#PropertyID').val(gePropertyID());
+            $('#PropertyID').trigger('change');
+            FillDropdown();
+            AccountLedger();
+            
+        });
+    </script>
+}

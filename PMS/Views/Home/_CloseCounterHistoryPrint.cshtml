@@ -1,0 +1,259 @@
+﻿@model List<dynamic>
+
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/css/bootstrap.min.css">
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+    <link href="~/css/bootstrap-datepicker.min.css" rel="stylesheet" />
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <script src="~/js/moment/bootstrap-datepicker.min.js"></script>
+    <script src="~/js/aes.js"></script>
+    <script src="~/view_Js/LocalStorage.js"></script>
+    <title>Counter History</title>
+
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-size: 0.9rem !important;
+        }
+
+        .padding-50px {
+            margin: 50px 50px;
+            padding: 1.5rem;
+        }
+
+        .outline-main {
+            outline: 3px solid black;
+        }
+
+        .buttonclass {
+            position: absolute;
+            padding: 4px 10px;
+        }
+
+        .btn.btn-primary {
+            background: #01136e;
+            color: #ffffff;
+            border-radius: 0;
+            border-color: #01136e;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            line-height: 1.33;
+            font-weight: 500;
+            width: 100px;
+            height: 40px;
+        }
+
+        .label-Color {
+            color: #000;
+        }
+
+        .table td {
+            border-top: none;
+            padding: 0;
+        }
+
+        .text-align-right {
+            text-align: right;
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            margin: 0;
+        }
+
+        tr.height-25px {
+            height: 25px !important;
+        }
+
+        @@media print {
+            .buttonclass {
+                display: none;
+            }
+        }
+
+        table tr {
+            height: 40px !IMPORTANT;
+        }
+
+            table tr td {
+                vertical-align: middle !important;
+            }
+    </style>
+
+    <script type="text/javascript">
+
+        function printClick() {
+            $(".btn-primary").hide();
+            window.print();
+            $(".btn-primary").show();
+        }
+    </script>
+</head>
+<body>
+    <div class="container-fluid position-relative">
+        <div class="row justify-content-center position-relative ">
+            <div class="col-11 buttonclass">
+                <input type="button" class="btn btn-primary float-right" value="Print" onclick="printClick()" />
+            </div>
+        </div>
+    </div>
+
+    <div class="padding-50px outline-main">
+        <table class="table">
+            <tbody>
+                <tr>
+                    <td colspan="2">
+                        <table class="table">
+                            <tr>
+                                <td colspan="3">
+                                    <h2 class="text-center"> Counter History </h2>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td colspan="2" style="vertical-align: middle;">
+                                    <img src="~/media/logos/logo-2-dark.svg" />
+                                </td>
+                                <td class="left-side-move" colspan="1" style="vertical-align: middle;">
+
+                                    <table class="table" style="max-width: 400px; min-width: 200px; margin-left: auto !important;">
+                                        <tbody>
+                                            <tr class="height-25px">
+                                                <td colspan="2">
+                                                    <h5><label class="label-Color">@ViewBag.PropertyName<span> Property</span></label></h5>
+                                                </td>
+                                            </tr>
+                                            <tr class="height-25px">
+                                                <td>
+                                                    <b>User Name : </b>
+                                                </td>
+                                                <td>
+                                                    <p class="m-0">@ViewBag.UserName</p>
+                                                </td>
+                                            </tr>
+                                            <tr class="height-25px">
+                                                <td>
+                                                    <b>Login Time : </b>
+                                                </td>
+                                                <td>
+                                                    <p class="m-0">@ViewBag.logintime</p>
+                                                </td>
+                                            </tr>
+                                            <tr class="height-25px">
+                                                <td>
+                                                    <b>Counter# : </b>
+                                                </td>
+                                                <td>
+                                                    <p class="m-0">@ViewBag.counterno</p>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+                <tr>
+                    <td colspan="2">
+                        <table id="CounterHistoryTable" class="table table-dashboard dt-responsive nowrap" width="100%" cellspacing="0">
+                            <thead>
+                                <tr>
+                                    <th>Description</th>
+                                    <th class="text-align-right"><lable class="mr-2">Amount</lable></th>
+                                    <th class="text-align-right"><lable class="mr-2">Net</lable></th>
+                                    <th class="text-align-right">Adjustment</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @{
+                                    decimal amtTotal = 0m;
+                                    decimal netTotal = 0m;
+                                    decimal adjustmentTotal = 0m;
+                                    var payType = "";
+                                }
+                                @{int iteration2 = 0;}
+                                @foreach (var item in Model)
+                                {
+                                    if (Model[iteration2].AcctID == null)
+                                    {
+                                        payType = @Model[iteration2].PayType;
+                                    }
+                                    if (Model[iteration2].Code == "")
+                                    {
+                                        <tr>
+                                            <td id="paytype_@iteration2"><b>@Model[iteration2].PayType</b></td>
+                                        </tr>
+
+                                    }
+                                    else
+                                    {
+                                        <tr>
+
+                                            @if (Model[iteration2].Code != "" && Model[iteration2].AcctID == "")
+                                            {
+                                                <td>
+                                                    <lable><b>@Model[iteration2].PayType</b></lable>
+                                                </td>
+                                                <td class="text-align-right">
+                                                    <lable class="mr-2">@Model[iteration2].SystemAmt.ToString("0.00")</lable>
+                                                </td>
+                                                <td class="text-align-right">
+                                                    <lable class="mr-2">@Model[iteration2].NeyAmt.ToString("0.00")</lable>
+                                                </td>
+                                                <td class="text-align-right">
+                                                    <lable class="mr-2">@Model[iteration2].AdjustmentAmt.ToString("0.00")</lable>
+                                                </td>
+                                            }
+                                            else
+                                            {
+                                                <td>
+                                                    <lable>@Model[iteration2].PayType</lable>
+                                                </td>
+                                                <td class="text-align-right">
+                                                    <lable class="mr-2">@Model[iteration2].SystemAmt.ToString("0.00")</lable>
+                                                </td>
+                                                <td class="text-align-right">
+                                                    <lable class="mr-2">@Model[iteration2].NeyAmt.ToString("0.00")</lable>
+                                                </td>
+                                                <td class="text-align-right">
+                                                    <lable class="mr-2">@Model[iteration2].AdjustmentAmt.ToString("0.00")</lable>
+                                                </td>
+                                            }
+
+                                        </tr>
+                                    }
+
+                                    amtTotal += decimal.Parse(string.IsNullOrEmpty(Model[iteration2].SystemAmt.ToString()) ? "0.00" : Model[iteration2].SystemAmt.ToString(), System.Globalization.NumberStyles.Any);
+                                    netTotal += decimal.Parse(string.IsNullOrEmpty(Model[iteration2].NeyAmt.ToString()) ? "0.00" : Model[iteration2].NeyAmt.ToString(), System.Globalization.NumberStyles.Any);
+                                    adjustmentTotal += decimal.Parse(string.IsNullOrEmpty(Model[iteration2].AdjustmentAmt.ToString()) ? "0.00" : Model[iteration2].AdjustmentAmt.ToString(), System.Globalization.NumberStyles.Any);
+                                    iteration2 = iteration2 + 1;
+                                }
+                                <tr>
+                                    <td><b>Total</b></td>
+                                    <td class="text-align-right"><lable id="nettotal" class="mr-2"><b>@amtTotal</b></lable></td>
+                                    <td class="text-align-right"><lable id="amttotal" class="mr-2"><b>@netTotal</b></lable></td>
+                                    <td class="text-align-right"><lable id="adjusttotal" class="mr-2"><b>@adjustmentTotal</b></lable></td>
+                                </tr>
+                            </tbody>
+
+                        </table>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>

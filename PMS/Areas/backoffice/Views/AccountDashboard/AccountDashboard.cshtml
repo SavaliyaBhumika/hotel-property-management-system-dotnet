@@ -1,0 +1,20 @@
+﻿
+@{
+    ViewData["Title"] = "AccountDashboard";
+    Layout = "~/Views/Shared/_BackOfficeHeaderMenu.cshtml";
+}
+
+<div class="content d-flex flex-column flex-column-fluid dashboard-housekeeping">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-xl-4 col-lg-12 col-md-12 col-sm-12 col-12 pr-0 pl-0">
+                <div class="row header-with-bg">
+                    <div class="col-12 p-0 d-flex align-items-center justify-content-between"><h3 class="arrival-text">Ticket List</h3><label class="float-right ticket_PriorityLabel mr-2">High <span class="dotred dotFixHeight mx-2"></span> | Medium <span class="dotorenge dotFixHeight mx-2"></span> | Low <span class="dotblue dotFixHeight mx-2"></span></label></div>
+                </div>
+                @Html.Partial("~/Views/Ticket/_TicketList.cshtml")
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="~/view_Js/AccountDashboard.js"></script>

@@ -1,0 +1,248 @@
+﻿<div id="chtOccupancyData">
+
+    <h2 class="header-with-bg line-height-collection d-flex align-items-center justify-content-between" id="chtDashboardOccupancy">
+        Occupancy Chart of
+        <span class="nav nav-tabs chart-wizard" id="nav-tab" role="tablist">
+            <a class="nav-link nav-tabs-chart" id="pre-month"></a>
+            <a class="nav-link nav-tabs-chart" id="cur-month"></a>
+            <a class="nav-link nav-tabs-chart" id="next-month"></a>
+        </span>
+    </h2>
+
+    <div class="occupancy-chart">
+        <canvas id="layanan_subbagian"></canvas>
+    </div>
+</div>
+
+
+<script>
+    let minValue = 0;
+    let maxValue = 0;
+    var timezoneOffset = new Date().getTimezoneOffset();
+    timezoneOffset = (timezoneOffset > 0) ? timezoneOffset : (-timezoneOffset);
+    timezoneOffset = timezoneOffset * 60 * 1000;
+
+
+    $(window).on('load', function () {
+        $("#pre-month").addClass("");
+        $("#cur-month").addClass("active");
+        $("#next-month").addClass("");
+        oneMonthDate = $.fn.datepicker.DPGlobal.formatDate(new Date(new Date(new Date().getFullYear(), new Date().getMonth(), 1).getTime() + timezoneOffset), getDateFormat(), "en")
+        OccupancyChart();
+    });
+    var ctx_2 = document.getElementById("layanan_subbagian").getContext("2d");
+    var myDoughnutChart_2 = new Chart(ctx_2, {
+        type: "bar",
+        data: [],
+        options: {
+            responsive: true,
+            label: false,
+            maintainAspectRatio: false,
+            legend: {
+                position: "bottom",
+                labels: {
+                    boxWidth: 12,
+                },
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    suggestedMin: 0,
+                    suggestedMax: maxValue,
+                    ticks: {
+                        stepSize: 30
+                    }
+                }
+            },
+
+        }
+    });
+
+    function OccupancyChart() {
+        BindSkeleton('line', $("#chtOccupancyData").parent());
+
+        //let timezoneOffset = new Date().getTimezoneOffset();
+
+        //timezoneOffset = (timezoneOffset > 0) ? timezoneOffset : (-timezoneOffset);
+
+        //timezoneOffset = timezoneOffset * 60 * 1000;
+
+        //oneMonthDate = new Date(new Date(new Date().getFullYear(), new Date().getMonth(), 1).getTime() + timezoneOffset);
+        //oneMonthDate = dpg.formatDate(new Date(new Date(new Date().getFullYear(), new Date().getMonth(), 1).getTime() + timezoneOffset), getDateFormat(), "en");
+        let data = {
+            CompanyID: getEncryptedCompanyID(),
+            PropertyID: gePropertyID(),
+            MonthDate: oneMonthDate
+        }
+
+        $.ajax({
+            type: "POST",
+            data: JSON.stringify(data),
+            url: `${getBaseURL()}/Widget/GetOccupancyChartList`,
+            contentType: "application/json;charset=utf-8",
+            dataType: "json",
+            headers: {
+                'Authorization': 'Bearer ' + getToken()
+            },
+            success: function (data) {
+                RemoveSkeleton($("#chtOccupancyData").parent());
+
+                if (data.statusCode == 401) {
+                    UnAuthorized();
+                }
+                else if (data.success) {
+                    //let timezoneOffset = new Date().getTimezoneOffset();
+
+                    //timezoneOffset = (timezoneOffset > 0) ? timezoneOffset : (-timezoneOffset);
+
+                    //timezoneOffset = timezoneOffset * 60 * 1000;
+
+                    if (data != null && data.data.length > 0) {
+                        //let dateFormat = getDateFormat();
+                        //let dpg = $.fn.datepicker.DPGlobal;
+                        //occupancyFirstDate = dpg.formatDate(new Date(new Date(data.data[0].date).getTime() + timezoneOffset), getDateFormat(), "en");
+
+                        //occupancyLastDate = dpg.formatDate(new Date(new Date(data.data[data.data.length - 1].date).getTime() + timezoneOffset), getDateFormat(), "en");
+
+                        occupancyCurrentMonth = moment(new Date()).format("MMM");
+                        occupancyCurrentYear = moment(new Date()).format("yyyy");
+
+                        occupancyPrevMonth = moment(new Date(new Date().getFullYear(), new Date().getMonth() - 1)).format("MMM");
+                        occupancyPrevYear = moment(new Date(new Date().getFullYear(), new Date().getMonth() - 1)).format("yyyy");
+
+                        occupancyNextMonth = moment(new Date(new Date().getFullYear(), new Date().getMonth() + 1)).format("MMM");
+                        occupancyNextYear = moment(new Date(new Date().getFullYear(), new Date().getMonth() + 1)).format("yyyy");
+
+                        //$("#chtDashboardOccupancy").text("Occupancy Chart of " + occupancyCurrentMonth + ", " + occupancyCurrentYear);
+                        $("#pre-month").text(occupancyPrevMonth + ", " + occupancyPrevYear);
+                        $("#cur-month").text(occupancyCurrentMonth + ", " + occupancyCurrentYear);
+                        $("#next-month").text(occupancyNextMonth + ", " + occupancyNextYear);
+
+                        var chartData = [];
+                        var chartLabel = [];
+                        var chartBeds = [];
+
+                        for (key in data.data) {
+                            chartData.push(data.data[key].Occupancy);
+                            chartLabel.push(new Date(data.data[key].date).getDate());
+                            chartBeds.push(data.data[key].Beds);
+                        }
+
+                        maxValue = Math.max(...chartBeds);
+
+                        var data_2 = {
+                            datasets: [{
+                                data: chartData,
+                                label: "Occupancy",
+                                backgroundColor: [
+                                    'rgba(2, 62, 247, 0.25)'
+                                ],
+                                borderColor: [
+                                    'rgba(2, 62, 247, 1)'
+                                ],
+                                borderWidth: 2,
+                            }],
+                            labels: chartLabel
+                        };
+
+                        myDoughnutChart_2.destroy();
+
+                        myDoughnutChart_2 = new Chart(ctx_2, {
+                            type: "bar",
+                            data: data_2,
+                            options: {
+                                responsive: true,
+                                label: false,
+                                maintainAspectRatio: false,
+                                plugins: {
+                                    datalabels: {
+                                        anchor : 'end',
+                                        align : 'end'
+                                    },
+                                },
+                                //animation: {
+                                //    onComplete: function () {
+                                //        var ctx = this.ctx;
+                                //        ctx.textAlign = "center";
+                                //        ctx.textBaseline = "middle";
+                                //        var chart = this;
+                                //        var datasets = this.config.data.datasets;
+
+                                //        datasets.forEach(function (dataset, i) {
+                                //            ctx.font = "10px Arial";
+
+
+                                //            ctx.fillStyle = "Black";
+                                //            chart.getDatasetMeta(i).data.forEach(function (p, j) {
+                                //                ctx.fillText(datasets[i].data[j], p.x, p.y-5);
+                                //            });
+
+                                //        });
+                                //    }
+                                //},
+                                legend: {
+                                    position: "bottom",
+                                    labels: {
+                                        boxWidth: 12,
+                                    },
+                                    
+                                },
+                                scales: {
+                                    y: {
+                                        beginAtZero: true,
+                                        suggestedMin: 0,
+                                        suggestedMax: maxValue,
+                                        ticks: {
+                                            stepSize: 30
+                                        }
+                                    }
+                                }
+
+                            }
+                        });
+                    }
+
+                }
+
+                else {
+                    RemoveSkeleton($("#chtOccupancyData").parent());
+                    notify("error", "Error", data.message);
+                }
+            },
+            error: function (response) {
+                RemoveSkeleton($("#chtOccupancyData").parent());
+                notify("error", "Error", response.responseText);
+            }
+        });
+
+    }
+
+
+    $('#pre-month').click(function () {
+        $("#pre-month").addClass("active");
+        $("#cur-month").removeClass("active");
+        $("#next-month").removeClass("active");
+        oneMonthDate = $.fn.datepicker.DPGlobal.formatDate(new Date(new Date(new Date().getFullYear(), new Date().getMonth() - 1, 1).getTime() + timezoneOffset), getDateFormat(), "en")
+        OccupancyChart();
+    });
+
+    $('#cur-month').click(function () {
+        $("#pre-month").removeClass("active");
+        $("#cur-month").addClass("active");
+        $("#next-month").removeClass("active");
+        oneMonthDate = $.fn.datepicker.DPGlobal.formatDate(new Date(new Date(new Date().getFullYear(), new Date().getMonth(), 1).getTime() + timezoneOffset), getDateFormat(), "en")
+        OccupancyChart();
+    });
+
+    $('#next-month').click(function () {
+        $("#pre-month").removeClass("active");
+        $("#cur-month").removeClass("active");
+        $("#next-month").addClass("active");
+
+
+        oneMonthDate = $.fn.datepicker.DPGlobal.formatDate(new Date(new Date(new Date().getFullYear(), new Date().getMonth() + 1, 1).getTime() + timezoneOffset), getDateFormat(), "en")
+        OccupancyChart();
+    });
+
+
+</script>

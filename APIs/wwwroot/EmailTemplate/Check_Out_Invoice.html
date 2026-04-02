@@ -1,0 +1,314 @@
+﻿<!DOCTYPE html>
+<html>
+
+<head>
+    <title></title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/css/bootstrap.min.css">
+
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <style>
+        .table td, .table th {
+            border-top: none;
+        }
+
+        .comapny-information {
+            line-height: 5px;
+        }
+
+        .img-Hight {
+            height: 100px !important;
+            margin-top: -45px;
+        }
+
+        .outline-main {
+            outline: 3px solid black !important;
+        }
+
+        .padding-50px {
+            margin: 50px 50px !important;
+            padding: 1.5rem !important;
+        }
+        /*table {
+            width: 93% !important;
+        }*/
+        .table td, .table th {
+            padding: 0 !important;
+            vertical-align: middle;
+            border-top: none !important;
+        }
+
+        .table tbody tr {
+            height: 30px;
+        }
+
+        .table thead tr {
+            height: 30px;
+        }
+
+        .height-25px {
+            height: 25px !important;
+        }
+
+        .table thead th, .table tfoot th {
+            vertical-align: middle;
+            border-bottom: 2px solid #dee2e6 !important;
+            border-top: 2px solid #dee2e6 !important;
+        }
+
+        .box-border {
+            border: 2px solid #dee2e6 !important;
+        }
+
+        .left-margin {
+            margin-left: 10px !important;
+            margin-right: 10px !important;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- HIDDEN PREHEADER TEXT -->
+
+
+    <div class="padding-50px outline-main">
+        <table class="table">
+            <tbody>
+                <tr>
+                    <td colspan="2" style="padding:0.75rem">
+                        <table class="table">
+                            <tbody>
+                                <tr>
+                                    <td>
+                                        <h2 class="text-center">Invoice Summary</h2>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="vertical-align: top;" class="float-right">
+                                        <img class="img-Hight" src="http://loclpms-web-live.ap-south-1.elasticbeanstalk.com/media/logos/Locl-Logo2.png" />
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </td>
+                </tr>
+                <tr class="comapny-information">
+                    <td style="padding-left:1.5rem">
+                        <table class="table">
+                            <tr>
+                                <td style="width: 30%;">Invoice Date:</td>
+                                <td>$INVOICEDATE$</td>
+                            </tr>
+                            <tr>
+                                <td style="width: 33%;">Room No:</td>
+                                <td>$ROOMNO$</td>
+                            </tr>
+                            <tr>
+                                <td style="width: 33%;">Room Type:</td>
+                                <td>$ROOMTYPE$</td>
+                            </tr>
+                            <tr>
+                                <td style="width: 33%;">Arrival Date:</td>
+                                <td>$ARRIVALDATE$</td>
+                            </tr>
+                            <tr>
+                                <td style="width: 33%;">Departure Date:</td>
+                                <td>$DEPATUREDATE$</td>
+                            </tr>
+                            <tr>
+                                <td style="width: 33%;">No. of Night:</td>
+                                <td>$DAYS$</td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+                <tr>
+                    <td style="padding-left:1.5rem">
+                        <table style="margin-top:1rem;" class="box-border">
+                            <tr class="comapny-information">
+                                <td><b class="left-margin">$COMPANY$</b></td>
+                            </tr>
+                            <tr class="comapny-information">
+                                <td><span class="left-margin">$ADDRESS1$</span> </td>
+                            </tr>
+                            <tr>
+                                <td><span class="left-margin">$ADDRESS2$</span></td>
+                            </tr>
+                            <tr class="comapny-information">
+                                <td><span class="left-margin">GSTIN: $GSTNO$</span></td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+                <tr>
+                    <td style="padding-left:1.5rem">
+                        <table style="margin:1rem 0;" class="box-border">
+                            <tr class="comapny-information">
+                                <td class="left-margin"><b class="left-margin">$GUESTNAME$</b></td>
+                            </tr>
+                            <tr class="comapny-information">
+                                <td class="left-margin"><span class="left-margin">$GUESTADDRESS1$</span></td>
+                            </tr>
+                            <tr class="comapny-information">
+                                <td class="left-margin"><span class="left-margin">GSTIN: $GUESTGST$</span></td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+                <tr>
+                    <td style="padding-left:1.5rem" colspan="2">
+                        <table width="100%" cellpadding="0">
+                            <thead>
+                                <tr>
+                                    <th width="60%" class="left-margin">
+                                        <b>Description</b>
+                                    </th>
+                                    <th width="20%" class="text-right">
+                                        <b>Charge</b>
+                                    </th>
+                                    <th width="20%" class="text-right">
+                                        <b>Credit</b>
+                                    </th>
+                                </tr>
+                            </thead>
+                        </table>
+                        <table width="100%" cellpadding="0">
+                            <tbody>
+                                $INVOICEDATA$
+                            </tbody>
+                        </table>
+                        <table width="100%" cellpadding="0">
+                            <tfoot>
+                                <tr border="1">
+                                    <th width="60%" class="left-margin">
+                                        <b>Total</b>
+                                    </th>
+                                    <th width="20%" class="text-right">
+                                        <b>$CHARGETOTAL$</b>
+                                    </th>
+                                    <th width="20%" class="text-right">
+                                        <b>$CREDITTOTAL$</b>
+                                    </th>
+                                </tr>
+                            </tfoot>
+                        </table>
+                        <table width="100%" cellpadding="0">
+                            <tbody>
+                                <tr border="1" style="border-bottom: 2px solid #dee2e6 !important;">
+                                    <th width="80%" colspan="2">
+                                        <b>Balance Amount</b>
+                                    </th>
+                                    <th width="20%" class="text-right">
+                                        <b>$BALANCE$</b>
+                                    </th>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </td>
+                </tr>
+                <tr>
+                    <td></td>
+                    <td>
+                        <table width="100%" cellpadding="0" style="margin: 1rem 0;">
+                            <thead>
+                                <tr>
+                                    <th class="left-margin">GST</th>
+                                    <th class="text-right">Rate</th>
+                                    <th class="text-right">TAX</th>
+                                </tr>
+                            </thead>
+                        </table>
+                        <table width="100%" cellpadding="0" style="margin: 1rem 0;">
+                            <tbody>
+                                $GSTDATA$
+                                <!--<tr>
+                        <td>SGST</td>
+                        <td>9.00</td>
+                        <td>1010.32</td>
+                    </tr>-->
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <th class="left-margin">Total</th>
+                                    <th></th>
+                                    <th class="text-right">$GSTTOTAL$</th>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td style="padding-left:1.5rem" colspan="2">
+
+                        <table width="100%" cellpadding="0">
+                            <tfoot>
+                                <tr>
+                                    <th class="left-margin">Grand Total</th>
+                                    <th></th>
+                                    <th class="text-right">$GRANDTOTAL$</th>
+                                </tr>
+                            </tfoot>
+                        </table>
+
+
+                    </td>
+                </tr>
+                <tr class="comapny-information">
+                    <td><b>Refund Voucher</b></td>
+                </tr>
+                <tr class="comapny-information">
+                    <td style="padding-left:1.5rem" colspan="2">
+                        <table class="table">
+                            <tr>
+                                <td style="width: 15%;">Name as per Bank :</td>
+                                <td>$BANKNAME$</td>
+                            </tr>
+                            <tr>
+                                <td style="width: 15%;">Account No :</td>
+                                <td>$ACCOUNTNO$</td>
+                            </tr>
+                            <tr>
+                                <td style="width: 15%;">IFSC Code :</td>
+                                <td>$IFSC$</td>
+                            </tr>
+                            <tr>
+                                <td style="width: 15%;">Branch :</td>
+                                <td>$BRANCH$</td>
+                            </tr>
+                            <tr>
+                                <td style="width: 15%;">Bank :</td>
+                                <td>$BANK$</td>
+                            </tr>
+                            <tr>
+                                <td style="width: 15%;">Refunded Amount :</td>
+                                <td>$REFUND$</td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+                <tr>
+                    <td style="padding-left:1.5rem;" colspan="2">Your deposit will be refunded within 7 working days to your bank account submitted during check-in. If you do not receive, please contact: sales@curatedlivingsolutions.com</td>
+                </tr>
+                <tr style="text-align: right;">
+                    <td></td>
+                    <td>Thank you for Choosing Curated Living Solutions</td>
+                </tr>
+                <tr style="margin-top:15px;text-align: right;">
+                    <td style="padding-left:1.5rem" colspan="2">
+                        <table class="table">
+                            <tr>
+                                <td style="padding-top: 6rem !important;text-align: left;">Guest Signature </td>
+                                <td style="padding-top: 6rem !important;text-align: center;">Manager Signature</td>
+                                <td style="vertical-align: bottom;padding-top: 6rem !important;text-align: right;">FOE Signature</td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</body>
+
+</html>

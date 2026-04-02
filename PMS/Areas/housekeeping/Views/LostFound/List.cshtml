@@ -1,0 +1,72 @@
+﻿
+@{
+    ViewData["Title"] = "List";
+    Layout = "~/Views/Shared/_HousekeepingHeaderMenu.cshtml";
+}
+
+<div class="content d-flex flex-column flex-column-fluid">
+    <div class="container-fluid">
+        <div class="caption font-dark pull-left d-flex">
+            <h1 class="main-header-name">Lost & Found List</h1>
+            <a class="btn btn-circle btn-icon-only btn-default" onclick="openLostFoundModal('', true)"><i class="fas fa-plus-circle"></i></a>
+        </div>
+
+        <div class="container-fluid pt-4">
+            <div class="position-relative">
+                <div class="row mx-0">
+                    <div class="col-2 px-2">
+                        <input class="input-field-listing" type="text" placeholder="Item Name" name="txtItemName" id="txtItemName">
+                    </div>
+                    <div class="col-2 px-2">
+                        @Html.DropDownList("ddlItemType", new SelectList(ViewBag.LostFoundTypeTerm, "TermName", "TermName"), "Item Type")
+                    </div>
+                    <div class="col-2 px-2">
+                        <input class="input-field-listing" type="text" placeholder="Color" name="txtColorName" id="txtColorName">
+                    </div>
+                    <div class="col-2 px-2">
+                        <input class="input-field-listing" type="text" placeholder="Lost At" name="txtLostAt" id="txtLostAt">
+                    </div>
+                    <div class="col-2 px-2">
+                        <input class="input-field-listing" type="text" placeholder="Found At" name="txtFoundAt" id="txtFoundAt">
+                    </div>
+                    @*<div class="col-2 px-2">
+            @Html.DropDownList("ddlItemStatus", new SelectList(ViewBag.lstLostFoundStatus, "Value", "Text"), "Status")
+        </div>*@
+                    <div class="col-2 px-2">
+                        <button onclick="LostFoundList();" class="btn btn-primary searching-btns">
+                            <img src="~/media/local-images/icons/search-white-icon.svg" />
+                        </button>
+                        <button onclick="fnClearSearch();" class="btn btn-primary searching-btns">
+                            <img src="~/media/local-images/icons/rotate-icon.svg" />
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+            <div class="container-fluid p-0">
+                <div class="table-responsive min-height-for-table-with-actionmenu mt-3">
+                    <table id="LostFoundListTable" class="table table-dashboard dt-responsive nowrap">
+                        <thead>
+                            <tr>
+                                <th>Item Name</th>
+                                <th>Item Type</th>
+                                <th>Item Color</th>
+                                <th>Lost Date</th>
+                                <th>Lost at</th>
+                                <th>Found at</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="LostFoundModal" role="dialog" data-backdrop="false"></div>
+
+<script src="~/view_Js/LostFound.js"></script>
+

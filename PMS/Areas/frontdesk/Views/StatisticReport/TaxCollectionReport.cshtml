@@ -1,0 +1,442 @@
+﻿@model List<dynamic>
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+
+<html>
+<head>
+    <meta name="viewport" content="width=device-width" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/css/bootstrap.min.css">
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+    <link href="~/css/bootstrap-datepicker.min.css" rel="stylesheet" />
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <script src="~/js/moment/bootstrap-datepicker.min.js"></script>
+    <script src="~/js/aes.js"></script>
+    <script src="~/view_Js/LocalStorage.js"></script>
+    <script src="~/js/ExportToExcel.js"></script>
+    <title>TaxcollectionReport</title>
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-size: 0.9rem !important;
+        }
+
+        .padding-50px {
+            margin: 50px 50px;
+            padding: 1.5rem;
+        }
+
+        .outline-main {
+            outline: 3px solid black;
+        }
+
+        .table td, .table th {
+            padding: 0 !important;
+            vertical-align: middle;
+            border-top: none !important;
+        }
+
+        .table tbody tr {
+            height: 30px;
+        }
+
+        .table thead tr {
+            height: 30px;
+        }
+
+        .height-25px {
+            height: 25px !important;
+        }
+
+        .table thead th, .table tfoot th {
+            vertical-align: middle;
+            border-bottom: 2px solid #dee2e6 !important;
+            border-top: 2px solid #dee2e6 !important;
+        }
+
+        .div-background {
+            background-color: #CFD2E3;
+        }
+
+            .div-background h4 {
+                line-height: 2;
+            }
+
+        .buttonclass {
+            position: absolute;
+        }
+
+        .btn.btn-primary {
+            background: #01136e;
+            color: #ffffff;
+            border-radius: 0;
+            border-color: #01136e;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            line-height: 1.33;
+            font-weight: 500;
+            width: 100px;
+            height: 40px;
+        }
+
+        .label-Color {
+            color: #01136e;
+        }
+
+        .img-Hight {
+            height: 100px !important;
+            margin-top: -58px;
+        }
+
+        .text-align-right {
+            text-align: right;
+        }
+
+        table {
+            width: 100%;
+        }
+
+        .width-30 {
+            width: 30%;
+        }
+
+        .width-40 {
+            width: 40%;
+        }
+
+        .width-60 {
+            width: 60%;
+        }
+
+        .removeSpace tr {
+            height: 27px !important;
+        }
+
+        .width-table th:first-child {
+            width: 60%;
+        }
+
+        .width-table th:nth-child(2) {
+            width: 20%;
+        }
+
+        .width-table th:last-child {
+            width: 20%;
+        }
+
+        .upper-btns {
+            font-size: 0;
+            position: absolute !important;
+            width: 50px;
+            height: 35px;
+            text-shadow: none !important;
+            color: #ffffff !important;
+            border-radius: 5px !important;
+            border: 2px solid transparent;
+        }
+
+            .upper-btns:hover {
+                border: 2px solid #01136e;
+            }
+
+        .buttons-pdf {
+            right: 0;
+            background: #ffffff url(../../../media/local-images/icons/printer.svg) no-repeat center center/20px;
+        }
+
+        .buttons-export {
+            right: 60px;
+            background: #ffffff url(../../../media/local-images/icons/pdf.svg) no-repeat center center/20px;
+        }
+        .buttons-excel {
+            right: 115px;
+            background: #ffffff url(../../../../../media/local-images/icons/xlsx.svg) no-repeat center center/20px;
+        }
+        @@media print {
+            body {
+                font-size: 0.6rem !important;
+            }
+        }
+    </style>
+    <script>
+        $(document).ready(function () {
+
+            $("[data-convert-date]").each(function () {
+                if ($(this).attr("data-convert-date") != "") {
+                    $(this).text($.fn.datepicker.DPGlobal.formatDate(new Date($(this).attr("data-convert-date")), getDateFormat(), "en"))
+                }
+            });
+
+        });
+        function printClick() {
+            $(".btn-primary").hide();
+            window.print();
+            $(".btn-primary").show();
+        }
+        function exportClick() {
+            var htmlString = document.documentElement.innerHTML;
+            let input = {
+                HtmlContent: htmlString
+            };
+
+            $.ajax({
+                type: "POST",
+                url: `${getBaseURL()}/FrontDeskReport/ExportReportToPDF`,
+                contentType: "application/json;charset=utf-8",
+                dataType: "json",
+                data: JSON.stringify(input),
+                cache: false,
+                headers: {
+                    'Authorization': 'Bearer ' + getToken()
+                },
+                success: function (res) {
+                    if (res.statusCode == 401) {
+                        UnAuthorized();
+                    }
+                    else {
+                        if (res.success) {
+                            if (res.data != null) {
+                                const linkSource = `data:application/pdf;base64,${res.data}`;
+                                const downloadLink = document.createElement("a");
+                                const fileName = "TaxCollection.pdf";
+                                downloadLink.href = linkSource;
+                                downloadLink.download = fileName;
+                                downloadLink.click();
+                            }
+                            notify("success", "Success", res.message);
+                        }
+                        else {
+                            notify("error", "Error", res.message);
+                        }
+                    }
+
+                },
+                error: function (err) {
+                    notify("error", "Error", err.responseText);
+                }
+            });
+        }
+        function ExportToExcel(type, fn, dl) {
+            var elt = document.getElementById('collection');
+            var wb = XLSX.utils.table_to_book(elt, { sheet: "sheet1" });
+            return dl ?
+                XLSX.write(wb, { bookType: type, bookSST: true, type: 'base64' }) :
+                XLSX.writeFile(wb, fn || ('TaxCollection.' + (type || 'xlsx')));
+        }
+    </script>
+</head>
+
+<body>
+    <div class="container-fluid position-relative">
+        <div class="row justify-content-center position-relative mt-3">
+            <div class="col-11 buttonclass">
+                <input type="button" class="upper-btns buttons-pdf float-right" value="Print" onclick="printClick()" />
+                <input type="button" class="upper-btns buttons-export float-right" value="Export" onclick="exportClick()" />
+                <input type="button" class="upper-btns buttons-excel float-right" value="Excel" onclick="ExportToExcel('xlsx')" />
+            </div>
+        </div>
+    </div>
+
+    <div class="padding-50px outline-main">
+        <table class="table">
+            <tbody>
+                <tr>
+                    <td>
+                        <table class="table">
+                            <tbody>
+                                <tr>
+                                    <td>
+                                        <h2 class="text-center">Tax Collection Report </h2>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="vertical-align: top;">
+                                        <img class="img-Hight" src="http://loclpms-web-live.ap-south-1.elasticbeanstalk.com/media/logos/Locl-Logo2.png" />
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>
+                        <table class="removeSpace">
+                            <tr>
+                                <td class="width-30">
+                                    <table>
+                                        <tr>
+                                            <td class="width-40">
+                                                <b>Ledger Acct:</b>
+                                            </td>
+                                            <td>
+                                                All
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="width-40">
+                                                <b>Guest:</b>
+                                            </td>
+                                            <td>
+                                                All
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="width-40">
+                                                <b> From:</b>
+                                            </td>
+                                            <td><span data-convert-date="@ViewBag.StartDate">@ViewBag.StartDate</span></td>
+                                        </tr>
+                                    </table>
+
+                                </td>
+                                <td class="width-30">
+                                    <table>
+                                        <tr>
+                                            <td>
+                                                <br />
+                                            </td>
+                                            <td>
+                                                <br />
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            @*<td class="width-40">
+                                                <b>IVN_NO:</b>
+                                            </td>
+                                            <td>
+                                                All
+                                            </td>*@
+                                        </tr>
+                                        <tr>
+                                            <td class="width-40">
+                                                <b>To:</b>
+                                            </td>
+                                            <td><span data-convert-date="@ViewBag.EndDate">@ViewBag.EndDate</span></td>
+                                        </tr>
+                                    </table>
+                                </td>
+                                <td class="width-40">
+                                    <table style="margin-left: 40%;width:calc(100% - 40%)">
+
+                                        <tr>
+                                            <td class="width-60">
+                                                <b>Total CGST:</b>
+                                            </td>
+                                            <td>
+                                                <b id="Bill"> 0.00</b>
+                                            </td>
+                                        </tr>
+
+
+                                        <tr>
+                                            <td class="width-60">
+                                                <b>Total SGST:</b>
+                                            </td>
+                                            <td>
+                                                <b id="Recevied">0.00</b>
+                                            </td>
+                                        </tr>
+
+
+                                        <tr>
+                                            <td class="width-60">
+                                                <b>Total TAX:</b>
+                                            </td>
+                                            <td>
+                                                <b id="Pending">0.00</b>
+                                            </td>
+                                        </tr>
+
+
+                                    </table>
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+
+        <table id="collection" class="table">
+            <thead>
+                <tr>
+                    <th>Account Ledger</th>
+                    <th>Amount</th>
+                    <th>CGST</th>
+                    <th>SGST</th>
+                    <th>Total </th>
+                </tr>
+            </thead>
+            <tbody>
+                @{
+                    decimal TotalCGST = 0m;
+                    decimal TotalSGST = 0m;
+                    decimal TotalTAX = 0m;
+                }
+
+                @{int RoomModeInteration = 0;}
+                @foreach (var item in Model)
+                {
+                    //object sumObject;
+                    // sumObject = Sum("@Model[RoomModeInteration].CGST) + (@Model[RoomModeInteration].SGST)", string.Empty);
+                    decimal TotalBillTotal = 0;
+
+
+                    decimal resultCGST = Model[RoomModeInteration].CGST.Value == null ? 0 : Convert.ToDecimal(Model[RoomModeInteration].CGST.Value);
+                    decimal resultSGST = Model[RoomModeInteration].SGST.Value == null ? 0 : Convert.ToDecimal(Model[RoomModeInteration].SGST.Value);
+
+
+                    TotalBillTotal =  resultCGST + resultSGST;
+                   
+                <tr>
+                    <td>@Model[RoomModeInteration].AccountName</td>
+                    <td>@Model[RoomModeInteration].Amt</td>
+                    <td>@Model[RoomModeInteration].CGST</td>
+                    <td>@Model[RoomModeInteration].SGST</td>
+                    <td>@Convert.ToString(TotalBillTotal)</td>
+
+                </tr>   
+                    TotalCGST += decimal.Parse((Model[RoomModeInteration].CGST == null ? "0" : Model[RoomModeInteration].CGST.ToString()), System.Globalization.NumberStyles.Any);
+                    TotalSGST += decimal.Parse((Model[RoomModeInteration].SGST == null ? "0" : Model[RoomModeInteration].SGST.ToString()), System.Globalization.NumberStyles.Any);
+                    TotalTAX += decimal.Parse(@Convert.ToString(TotalBillTotal), System.Globalization.NumberStyles.Any);
+                    RoomModeInteration = RoomModeInteration + 1;
+                }
+                <tr>
+                    <th colspan="2">Total</th>
+                    <th id="BillTotal">@TotalCGST.ToString("0.00")</th>
+                    <th id="ReceivedTotal">@TotalSGST.ToString("0.00")</th>
+                    <th id="DueTotal">@TotalTAX.ToString("0.00")</th>
+                </tr>
+            </tbody>
+
+        </table>
+
+    </div>
+</body>
+</html>
+<script type="text/javascript">
+
+    $(document).ready(function () {
+
+        var bill = $("#BillTotal").text()
+        var res = $("#ReceivedTotal").text()
+        var due = $("#DueTotal").text()
+
+        $("#Bill").text(bill)
+        $("#Recevied").text(res)
+        $("#Pending").text(due)
+    });
+</script>
